@@ -17,10 +17,12 @@
 </style>
 </head>
 <body>
-<h1>Stein Floor — tile gallery</h1>
+<h1>Stein Floor — tile gallery <span id="ver" style="font-weight:400;font-size:15px;color:#8c8a80"></span></h1>
 <p class="lead">Every tile with sample data (hole 7, a 7 iron that faded onto the green). Shown at half of the suggested OBS size; the black is what the projector leaves dark.</p>
 <div class="grid" id="grid"></div>
+<script src="js/pureplay.js"></script>
 <script>
+  document.getElementById("ver").textContent = "version " + SF.VERSION;
   var T = [
     ['player', 800, 220, 'Who is hitting'], ['next', 800, 260, 'Who is up next (multiplayer)'], ['hole', 1200, 140, 'Hole · par · yards'],
     ['shot', 600, 140, 'Shot number'], ['club', 900, 250, 'Club in hand'], ['pin', 700, 220, 'Distance to pin / cup'],

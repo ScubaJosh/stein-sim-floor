@@ -1,0 +1,10 @@
+Stein Sim Floor
+Version: 1.2
+Date: 2026-12-02
+
+Open this file in your D:\stein-sim-floor-main folder and compare it with
+VERSION.txt on GitHub (github.com/ScubaJosh/stein-sim-floor). If the numbers
+match, you have the latest files. The same number appears in the OBS log on
+each [stein-floor] line (v=1.2) and at the top of gallery.html.
+
+What changed in each version: see CHANGELOG.md.
