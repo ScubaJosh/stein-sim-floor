@@ -16,7 +16,7 @@ It reads live from the sim's Accessory API (`ws://127.0.0.1:9770`, read-only). I
 ## One-time setup
 
 ### 1. Get the files on the sim PC
-Clone or download this repo onto the sim PC, for example `C:\Stein\stein-sim-floor`.
+Clone or download this repo onto the sim PC, for example `D:\Stein-Sim-Floor` (the paths below assume that folder).
 
 ### 2. Turn on accessories in Pureplay
 **Settings > Accessories**
@@ -32,7 +32,7 @@ Create a scene named **Floor** and add three sources.
 **a) Stein logo** – *Sources > + > Image* and pick `assets/stein-logo-cream.png`. Drag it above the hitting area.
 
 **b) Data panel** – *Sources > + > Browser*
-- Tick **Local file** and pick `data.html`.
+- Tick **Local file** and pick `data.html` (or untick it and use `http://absolute/D:/Stein-Sim-Floor/data.html`).
 - Width **1600**, height **900**.
 - Leave **Custom CSS** as OBS fills it (that keeps the background transparent).
 - Place and size it where you want it on the mat.
@@ -46,8 +46,10 @@ Create a scene named **Floor** and add three sources.
 
 Turn on **Refresh browser when scene becomes active** for both browser sources. Then right-click the **Floor** scene and choose **Fullscreen Projector (Scene) → [the floor projector]**. In OBS Settings > General, turn on **Save projectors on exit** so the floor comes back on its own.
 
-**d) Single tiles (optional, instead of or alongside the data panel)** – one *Browser* source per item, *Local file* unticked, URL like
-`file:///C:/Stein/stein-sim-floor/tile.html?show=club`
+**d) Single tiles (optional, instead of or alongside the data panel)** – one *Browser* source per item, *Local file* **unticked**, URL like
+`http://absolute/D:/Stein-Sim-Floor/tile.html?show=club`
+
+> Use `http://absolute/` + the file's full path, not `file:///…`. OBS won't load `file:///` addresses typed into the URL box (you get a blank source and `chrome-error://chromewebdata` in the log), and its *Local file* option can't carry the `?show=` part. `http://absolute/` is how OBS serves local files, so it works and keeps the options. It also puts every Stein source on the same footing, so they all share one connection.
 
 | `show=` | Shows | Suggested size |
 |---|---|---|
@@ -77,7 +79,7 @@ Text faces "up" in each source. Use OBS's **Transform** (right-click → Transfo
 
 ## Testing without hitting balls
 
-- **Demo round:** add `?demo=1` to a source's file path (OBS: untick Local file and use the URL `file:///C:/Stein/stein-sim-floor/fx.html?demo=1`). It plays a 9-hole round that hits every animation. Use `?demo=fast` for a quicker one.
+- **Demo round:** add `?demo=1` to a source's file path (OBS: untick Local file and use the URL `http://absolute/D:/Stein-Sim-Floor/fx.html?demo=1`). It plays a 9-hole round that hits every animation. Use `?demo=fast` for a quicker one.
 - **Test keys:** right-click the Animations source → **Interact**, then press:
   `1` Ace · `2` Albatross · `3` Eagle · `4` Birdie · `5` Par · `6` Bogey · `7` Double · `8` Triple · `9` Snowman · `H` Hole intro · `R` Round summary
 - **Test keys on the tiles and data panel:** right-click a tile → **Interact**, click inside, then press:
@@ -86,6 +88,9 @@ Text faces "up" in each source. Use OBS's **Transform** (right-click → Transfo
 - **Tile gallery:** open `gallery.html` in Chrome to see every tile at its suggested size with sample data, so you can plan the layout.
 - **Preview everything at once:** open `preview.html` in Chrome. It shows the logo, the data panel and the animations together on a black "floor" with the demo round. Click once to turn on sound.
 - **Mock sim (developers):** `npm install`, then `npm run mock`. This runs a fake Accessory API on port 9770 that pairs and plays the demo round, so you can test the live connection code.
+
+## After updating the files
+OBS caches pages. After replacing the files, open each Stein source's properties and click **Refresh cache of current page**.
 
 ## Options (add to the URL)
 
