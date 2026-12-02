@@ -32,7 +32,7 @@ Create a scene named **Floor** and add three sources.
 **a) Stein logo** – *Sources > + > Image* and pick `assets/stein-logo-cream.png`. Drag it above the hitting area.
 
 **b) Data panel** – *Sources > + > Browser*
-- Tick **Local file** and pick `data.html` (or untick it and use `http://absolute/D:/Stein-Sim-Floor/data.html`).
+- Tick **Local file** and pick `data.html` (or untick it and use `http://absolute/D:/stein-sim-floor-main/data.html`).
 - Width **1600**, height **900**.
 - Leave **Custom CSS** as OBS fills it (that keeps the background transparent).
 - Place and size it where you want it on the mat.
@@ -82,7 +82,7 @@ Text faces "up" in each source. Use OBS's **Transform** (right-click → Transfo
 
 ## Testing without hitting balls
 
-- **Demo round:** add `?demo=1` to a source's file path (OBS: untick Local file and use the URL `http://absolute/D:/Stein-Sim-Floor/fx.html?demo=1`). It plays a 9-hole round that hits every animation. Use `?demo=fast` for a quicker one.
+- **Demo round:** add `?demo=1` to a source's file path (OBS: untick Local file and use the URL `http://absolute/D:/stein-sim-floor-main/fx.html?demo=1`). It plays a 9-hole round that hits every animation. Use `?demo=fast` for a quicker one.
 - **Test keys:** right-click the Animations source → **Interact**, then press:
   `1` Ace · `2` Albatross · `3` Eagle · `4` Birdie · `5` Par · `6` Bogey · `7` Double · `8` Triple · `9` Snowman · `H` Hole intro · `R` Round summary
 - **Test keys on the tiles and data panel** (live shots from the game always take over from a test shot): right-click a tile → **Interact**, click inside, then press:
