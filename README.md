@@ -46,12 +46,11 @@ Create a scene named **Floor** and add three sources.
 
 Turn on **Refresh browser when scene becomes active** for both browser sources. Then right-click the **Floor** scene and choose **Fullscreen Projector (Scene) → [the floor projector]**. In OBS Settings > General, turn on **Save projectors on exit** so the floor comes back on its own.
 
-**d) Single tiles (optional, instead of or alongside the data panel)** – one *Browser* source per item, *Local file* **unticked**, URL like
-`http://absolute/D:/Stein-Sim-Floor/tile.html?show=club`
+**d) Single tiles (optional, instead of or alongside the data panel)** – one *Browser* source per item: tick **Local file** and **Browse** to the tile's file in the `tiles` folder, e.g. `D:\Stein-Sim-Floor\tiles\shape.html`. The file name is the tile name in the table below (`club.html`, `tracer.html`, `ready.html`…).
 
-> Use `http://absolute/` + the file's full path, not `file:///…`. OBS won't load `file:///` addresses typed into the URL box (you get a blank source and `chrome-error://chromewebdata` in the log), and its *Local file* option can't carry the `?show=` part. `http://absolute/` is how OBS serves local files, so it works and keeps the options. It also puts every Stein source on the same footing, so they all share one connection.
+> Why separate files: OBS won't load `file:///` addresses typed into the URL box, and its *Local file* option drops anything after a `?`. One file per tile avoids both. The options further down (`&width=`, `&ring=`, `&align=`…) need the URL form `tile.html?show=…`, so if you want one of them baked into a tile, ask and it can be added as its own file.
 
-| `show=` | Shows | Suggested size |
+| Tile (`tiles/<name>.html`) | Shows | Suggested size |
 |---|---|---|
 | `club` | Club in hand (your bag's name for it) | 900 × 250 |
 | `pin` | Yards to pin, or feet to the cup on the green | 700 × 220 |
@@ -82,7 +81,7 @@ Text faces "up" in each source. Use OBS's **Transform** (right-click → Transfo
 - **Demo round:** add `?demo=1` to a source's file path (OBS: untick Local file and use the URL `http://absolute/D:/Stein-Sim-Floor/fx.html?demo=1`). It plays a 9-hole round that hits every animation. Use `?demo=fast` for a quicker one.
 - **Test keys:** right-click the Animations source → **Interact**, then press:
   `1` Ace · `2` Albatross · `3` Eagle · `4` Birdie · `5` Par · `6` Bogey · `7` Double · `8` Triple · `9` Snowman · `H` Hole intro · `R` Round summary
-- **Test keys on the tiles and data panel:** right-click a tile → **Interact**, click inside, then press:
+- **Test keys on the tiles and data panel** (live shots from the game always take over from a test shot): right-click a tile → **Interact**, click inside, then press:
   `1` Straight · `2` Fade · `3` Draw · `4` Slice · `5` Hook · `6` Push · `7` Pull · `8` Push Draw · `9` Pull Fade · `R` toggle the ready ring.
   Each key fakes a 7-iron on that one source: ready ring appears, then 1.5 s later the "hit" (ring vanishes, shape, tracer and ball numbers update), then the result numbers.
 - **Tile gallery:** open `gallery.html` in Chrome to see every tile at its suggested size with sample data, so you can plan the layout.

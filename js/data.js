@@ -196,13 +196,14 @@
   function testShot(dir, side) {
     var h = SF.data.handle, id = 'test' + (++testN), r = function (a, b) { return a + Math.random() * (b - a); };
     if (!st.hole) h('hole.started', { holeNumber: 7, par: 4, yards: 412, playerIds: [1] });
-    if (!player(1).name) h('player.joined', { playerId: 1, name: 'Joshua', handedness: 'RH' });
-    h('shot.initialized', { shotId: id, playerId: 1, strokeNumber: 1 + (testN % 3), club: 'Iron7', distanceToHoleM: 150 });
-    h('shot.ready_changed', { shotId: id, playerId: 1, ready: true });
+    // A separate pretend player, so a live round can't overwrite the test shot (e.g. switch it to a putter).
+    if (!player(99).name) h('player.joined', { playerId: 99, name: 'Test', handedness: 'RH' });
+    h('shot.initialized', { shotId: id, playerId: 99, strokeNumber: 1 + (testN % 3), club: 'Iron7', distanceToHoleM: 150 });
+    h('shot.ready_changed', { shotId: id, playerId: 99, ready: true });
     setTimeout(function () {
-      h('shot.launched', { shotId: id, playerId: 1, ballSpeedMs: r(50, 56), launchAngleDeg: r(15, 20), directionDeg: dir, backSpinRpm: Math.round(r(5800, 7000)), sideSpinRpm: side });
+      h('shot.launched', { shotId: id, playerId: 99, ballSpeedMs: r(50, 56), launchAngleDeg: r(15, 20), directionDeg: dir, backSpinRpm: Math.round(r(5800, 7000)), sideSpinRpm: side });
       setTimeout(function () {
-        h('shot.completed', { shotId: id, playerId: 1, strokeNumber: 1, outcome: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'InPlay' : 'Green', isPutt: false,
+        h('shot.completed', { shotId: id, playerId: 99, strokeNumber: 1, outcome: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'InPlay' : 'Green', isPutt: false,
           carryM: r(128, 136), totalM: r(132, 141), apexM: r(24, 30), startDistToHoleM: 150, endDistToHoleM: r(3, 25), lie: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'Rough' : 'Green' });
       }, 1600);
     }, 1500);

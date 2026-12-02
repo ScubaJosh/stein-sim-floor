@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stein Floor — Shot shape</title>
+<link rel="stylesheet" href="../css/floor.css">
+</head>
+<body class="tile-page">
+<!-- OBS: Browser source → tick Local file → Browse to this file. (Shot shape) -->
+<div id="tiles"></div>
+<div id="status"></div>
+<script>window.STEIN_TILE = 'shape';</script>
+<script src="../js/tile.js"></script>
+<script src="../js/pureplay.js"></script>
+<script src="../js/demo.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/boot.js"></script>
+<script>
+  SF.data.init();
+  SF.boot({ key: 'tile', name: 'Stein Floor - Tile', onEvent: SF.data.handle });
+</script>
+</body>
+</html>

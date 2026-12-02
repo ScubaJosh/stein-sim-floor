@@ -1,0 +1,34 @@
+/* Stein Sim Floor — builds a tile page. The tile comes from window.STEIN_TILE (tiles/*.html)
+   or from ?show= (tile.html?show=club). */
+(function () {
+    var P = new URLSearchParams(location.search);
+    var CELL = { ballspeed: ['c-speed', 'Ball speed'], launch: ['c-launch', 'Launch'], spin: ['c-spin', 'Back spin'], startline: ['c-dir', 'Start line'],
+                 carry: ['c-carry', 'Carry'], total: ['c-total', 'Total'], apex: ['c-apex', 'Apex'], left: ['c-left', 'To pin'] };
+    var OTHER = {
+      hole:   '<div class="t-hole" id="d-hole">Stein Golf</div>',
+      shot:   '<div class="t-shot" id="d-shot"></div>',
+      club:   '<div class="t-club" id="d-club">—</div>',
+      pin:    '<div class="t-pin d-pin" id="d-pin"></div>',
+      lie:    '<div class="t-lie d-lie" id="d-lie"></div>',
+      result: '<div class="t-result d-label"><span id="d-label-text">Last shot</span><span class="d-outcome" id="d-outcome" style="display:none"></span></div>',
+      player: '<div class="t-player" id="d-player"></div>',
+      next:   '<div class="t-next" id="d-next"></div>',
+      ready:  '<div class="t-ready" id="d-ready"><div class="ring"></div><div class="dot"></div></div>',
+      shape:  '<div class="t-shape" id="d-shape"><span class="shape-name">—</span></div>',
+      tracer: '<div class="t-tracer" id="d-tracer"></div>'
+    };
+    var show = (window.STEIN_TILE || P.get('show') || 'club').toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    var html = show.map(function (k) {
+      if (CELL[k]) return '<div class="cell t-cell" id="' + CELL[k][0] + '"><div class="k">' + CELL[k][1] + '</div><div class="v">—</div></div>';
+      return OTHER[k] || '<div class="t-lie">Unknown tile “' + k.replace(/[<>&"]/g, '') + '”</div>';
+    }).join('');
+    var box = document.getElementById('tiles');
+    box.innerHTML = html;
+    box.className = 'n' + show.length + ' align-' + (P.get('align') || (show.length === 1 && (show[0] === 'ready' || show[0] === 'shape') ? 'center' : 'left'));
+    if (show[0] === 'tracer') document.body.classList.add('tracer-page');
+    if (P.get('color')) document.documentElement.style.setProperty('--trace', '#' + P.get('color').replace(/[^0-9a-f]/gi, '').slice(0, 6));
+    if (P.get('width')) document.documentElement.style.setProperty('--trace-w', Math.max(1, Math.min(40, +P.get('width') || 4)) + 'px');
+    if (P.get('ring')) document.documentElement.style.setProperty('--ring', '#' + P.get('ring').replace(/[^0-9a-f]/gi, '').slice(0, 6));
+    if (P.get('label') === '0') document.body.classList.add('no-label');
+    document.title = 'Stein Floor — ' + show.join(', ');
+})();
