@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stein Floor — Data Panel</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/floor.css">
+</head>
+<body>
+<!-- OBS Browser Source: Local file → this file. Suggested size 1600 × 900. -->
+<div id="data">
+  <div class="d-top"><span id="d-hole">Stein Golf</span><span class="shot" id="d-shot"></span></div>
+  <div class="d-main"><div class="d-club" id="d-club">—</div><div class="d-pin" id="d-pin"></div></div>
+  <div class="d-lie" id="d-lie"></div>
+  <div class="d-rule"></div>
+  <div class="d-label"><span id="d-label-text">Last shot</span><span class="d-outcome" id="d-outcome" style="display:none"></span></div>
+  <div class="d-grid stale" id="d-grid">
+    <div class="cell" id="c-speed"><div class="k">Ball speed</div><div class="v">—</div></div>
+    <div class="cell" id="c-launch"><div class="k">Launch</div><div class="v">—</div></div>
+    <div class="cell" id="c-spin"><div class="k">Back spin</div><div class="v">—</div></div>
+    <div class="cell" id="c-dir"><div class="k">Start line</div><div class="v">—</div></div>
+    <div class="cell" id="c-carry"><div class="k">Carry</div><div class="v">—</div></div>
+    <div class="cell" id="c-total"><div class="k">Total</div><div class="v">—</div></div>
+    <div class="cell" id="c-apex"><div class="k">Apex</div><div class="v">—</div></div>
+    <div class="cell" id="c-left"><div class="k">To pin</div><div class="v">—</div></div>
+  </div>
+</div>
+<div id="status"></div>
+<script src="js/pureplay.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/data.js"></script>
+<script src="js/boot.js"></script>
+<script>
+  SF.data.init();
+  SF.boot({ key: 'data', name: 'Stein Floor - Data Panel', onEvent: SF.data.handle });
+</script>
+</body>
+</html>

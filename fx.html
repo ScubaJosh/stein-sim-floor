@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stein Floor — Animations</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/floor.css">
+</head>
+<body>
+<!-- OBS Browser Source: Local file → this file. Size = your floor projector's resolution (e.g. 1920 × 1080). -->
+<div id="fx"><canvas></canvas></div>
+<div id="status"></div>
+<div id="help" hidden>Test keys: 1 Ace · 2 Albatross · 3 Eagle · 4 Birdie · 5 Par · 6 Bogey · 7 Double · 8 Triple · 9 Snowman · H Hole intro · R Round end</div>
+<script src="js/pureplay.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/boot.js"></script>
+<script>
+  SF.fx.init();
+  SF.boot({ key: 'fx', name: 'Stein Floor - Animations', onEvent: SF.fxHandle, onRestart: SF.fxReset });
+
+  // Test keys (in OBS: right-click the source → Interact, then press a key).
+  var TEST = {
+    '1': ['ace', { strokes: 1, toPar: -2, hole: 7 }], '2': ['albatross', { strokes: 2, toPar: -3, hole: 7 }],
+    '3': ['eagle', { strokes: 3, toPar: -2, hole: 7 }], '4': ['birdie', { strokes: 3, toPar: -1, hole: 7 }],
+    '5': ['par', { strokes: 4, toPar: 0, hole: 7 }], '6': ['bogey', { strokes: 5, toPar: 1, hole: 7 }],
+    '7': ['double', { strokes: 6, toPar: 2, hole: 7 }], '8': ['triple', { strokes: 7, toPar: 3, hole: 7 }],
+    '9': ['triple', { strokes: 8, toPar: 4, hole: 7 }]
+  };
+  if (SF.params.get('help') === '1') document.getElementById('help').hidden = false;
+  window.addEventListener('keydown', function (e) {
+    var k = e.key.toLowerCase();
+    if (TEST[k]) SF.fx.celebrate(TEST[k][0], TEST[k][1]);
+    if (k === 'h') SF.fx.holeIntro({ number: 7, par: 4, yards: 412, strokeIndex: 3 }, 'Stein Demo Links');
+    if (k === 'r') SF.fx.roundEnd([{ playerId: 1, totalStrokes: 71, toPar: -1 }], { 1: 'Joshua' }, 'Stein Demo Links');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "stein-sim-floor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Floor projection for the Stein Golf sim bay: club and shot data plus score animations, as OBS Browser Sources.",
+  "scripts": { "mock": "node tools/mock-sim.js" },
+  "devDependencies": { "ws": "^8.18.0" }
+}

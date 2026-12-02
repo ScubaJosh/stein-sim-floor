@@ -1,0 +1,98 @@
+/* Stein Sim Floor — shared styles for the data panel and the animation layer.
+   Everything is sized in vmin so each OBS Browser Source can be any size. */
+
+@font-face{font-family:"Stein Golf";src:url("../assets/SteinGolf.otf") format("opentype")}
+@font-face{font-family:"Cormorant Garamond";font-weight:600;src:url("../assets/fonts/cormorant-600.woff") format("woff")}
+@font-face{font-family:"Instrument Sans";font-weight:500;src:url("../assets/fonts/instrument-500.woff") format("woff")}
+@font-face{font-family:"Instrument Sans";font-weight:600;src:url("../assets/fonts/instrument-600.woff") format("woff")}
+
+:root{
+  --cream:#EEECE2;
+  --gold:#D9B46A;
+  --gold-hi:#F3D58E;
+  --dim:#8C8A80;
+  --green:#3FA56B;
+  --red:#E0644F;
+  --script:"Stein Golf",cursive;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:"Instrument Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;color:var(--cream);
+  font-family:var(--sans);-webkit-font-smoothing:antialiased;user-select:none}
+body.preview-bg{background:#000}
+
+/* ---------- connection status (small, bottom-left; fades once connected) ---------- */
+#status{position:fixed;left:2vmin;bottom:2vmin;font-size:2.4vmin;letter-spacing:.06em;color:var(--dim);
+  display:flex;gap:1vmin;align-items:center;transition:opacity .8s;max-width:90vw}
+#status::before{content:"";width:1.4vmin;height:1.4vmin;border-radius:50%;background:var(--dim);flex:none}
+#status.ok::before{background:var(--green)}
+#status.wait::before{background:var(--gold);animation:blink 1.2s infinite}
+#status.err::before{background:var(--red)}
+#status.hide{opacity:0}
+@keyframes blink{50%{opacity:.25}}
+
+/* ================= DATA PANEL ================= */
+#data{position:absolute;inset:0;padding:4vmin 5vmin;display:flex;flex-direction:column;gap:2.6vmin}
+.d-top{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;
+  font-size:4vmin;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.d-top .shot{color:var(--cream);opacity:.8}
+.d-main{display:flex;align-items:baseline;gap:4vmin;flex-wrap:wrap}
+.d-club{font-family:var(--serif);font-weight:600;font-size:13vmin;line-height:.95;color:var(--cream)}
+.d-pin{font-size:7vmin;font-weight:600;color:var(--gold-hi);white-space:nowrap}
+.d-pin small{font-size:.5em;letter-spacing:.14em;color:var(--dim);margin-left:.4em}
+.d-lie{font-size:3.6vmin;letter-spacing:.06em;color:var(--cream);opacity:.85;min-height:4.4vmin}
+.d-lie b{color:var(--gold);font-weight:600}
+.d-rule{height:.35vmin;background:linear-gradient(90deg,var(--gold),transparent);opacity:.7}
+.d-label{font-size:2.8vmin;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);display:flex;gap:2vmin;align-items:center}
+.d-outcome{padding:.3vmin 1.6vmin;border:.3vmin solid currentColor;border-radius:1vmin;color:var(--gold);letter-spacing:.16em}
+.d-outcome.bad{color:var(--red)}
+.d-outcome.good{color:var(--green)}
+.d-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2.2vmin 3vmin;transition:opacity .5s}
+.d-grid.stale{opacity:.38}
+.cell .k{font-size:2.6vmin;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.cell .v{font-size:8.2vmin;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--cream)}
+.cell .v small{font-size:.38em;font-weight:500;color:var(--dim);margin-left:.25em;letter-spacing:.06em}
+.cell.flash .v{animation:pop .6s ease-out}
+@keyframes pop{0%{color:var(--gold-hi);transform:scale(1.12)}100%{color:var(--cream);transform:none}}
+#data.idle .d-main,#data.idle .d-lie{opacity:.35}
+
+/* ================= ANIMATION LAYER ================= */
+#fx{position:absolute;inset:0}
+#fx canvas{position:absolute;inset:0;width:100%;height:100%}
+.fx-text{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none}
+.fx-title{font-family:var(--script);font-size:24vmin;line-height:1;color:var(--gold-hi);
+  text-shadow:0 0 4vmin rgba(243,213,142,.55);opacity:0}
+.fx-title.serif{font-family:var(--serif);font-weight:600;letter-spacing:.12em;font-size:19vmin;text-transform:uppercase}
+.fx-sub{font-size:5vmin;letter-spacing:.2em;text-transform:uppercase;color:var(--cream);margin-top:2vmin;opacity:0}
+.fx-line{font-family:var(--serif);font-size:6vmin;font-style:italic;color:var(--cream);margin-top:2.4vmin;opacity:0}
+.fx-logo{position:absolute;left:50%;top:50%;width:46vmin;height:30vmin;transform:translate(-50%,-50%);
+  background:url("../assets/stein-logo-gold.png") center/contain no-repeat;opacity:0;filter:drop-shadow(0 0 3vmin rgba(243,213,142,.6))}
+
+.in-stamp{animation:stamp .7s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{0%{opacity:0;transform:scale(2.4)}100%{opacity:1;transform:scale(1)}}
+.in-rise{animation:rise .9s ease-out forwards}
+@keyframes rise{0%{opacity:0;transform:translateY(4vmin)}100%{opacity:1;transform:none}}
+.in-fade{animation:fadein 1.2s ease-out forwards}
+@keyframes fadein{to{opacity:1}}
+.in-glow{animation:glow 1.4s ease-out forwards}
+@keyframes glow{0%{opacity:0;transform:scale(.6);letter-spacing:.5em}60%{opacity:1}100%{opacity:1;transform:none}}
+.in-drop{animation:drop .8s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes drop{0%{opacity:0;transform:translateY(-30vmin)}100%{opacity:1;transform:none}}
+.in-shake{animation:shake .6s ease-out .1s both}
+@keyframes shake{0%{opacity:0}10%{opacity:1}20%,60%{transform:translateX(-2vmin)}40%,80%{transform:translateX(2vmin)}100%{opacity:1;transform:none}}
+.fx-out{transition:opacity .9s;opacity:0 !important}
+.fx-text.fx-out *{transition:opacity .9s;opacity:0 !important}
+
+/* hole intro + round summary cards on the animation layer */
+.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
+.card .big{font-family:var(--serif);font-weight:600;font-size:22vmin;line-height:1;color:var(--cream)}
+.card .meta{font-size:5.4vmin;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-top:2vmin}
+.card .course{font-size:3.4vmin;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);margin-top:1.6vmin}
+.standings{margin:3vmin auto 0;border-collapse:collapse;font-size:5vmin}
+.standings td{padding:.8vmin 3vmin;text-align:left}
+.standings td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.standings tr:first-child td{color:var(--gold-hi)}
+
+/* demo help */
+#help{position:fixed;right:2vmin;bottom:2vmin;font-size:2.2vmin;color:var(--dim);text-align:right;line-height:1.5}

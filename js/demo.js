@@ -1,0 +1,96 @@
+/* Stein Sim Floor — scripted demo round. Produces the same events the sim sends, so every
+   animation and the data panel can be seen without the sim running. Used by ?demo=1 in the
+   browser and by tools/mock-sim.js (Node). */
+(function (root) {
+  'use strict';
+
+  // Each hole: par, yards, and the shots as [club, carryYd, totalYd, outcome, lie]. The last shot is holed.
+  var HOLES = [
+    { par: 4, yards: 402, shots: [['Driver', 268, 285, 'InPlay', 'Fairway'], ['Iron8', 112, 114, 'Green', 'Green'], ['Putter', 0, 24, 'Green', 'Green'], ['Putter', 0, 4, 'Holed', 'Green']] }, // par (4)
+    { par: 3, yards: 168, shots: [['Iron7', 160, 168, 'Holed', 'Green']] },                                                                                     // hole in one
+    { par: 5, yards: 540, shots: [['Driver', 281, 300, 'InPlay', 'Fairway'], ['Wood3', 228, 240, 'Holed', 'Green']] },                                            // albatross (2)
+    { par: 4, yards: 365, shots: [['Driver', 262, 279, 'InPlay', 'Fairway'], ['GapWedge', 84, 86, 'Holed', 'Green']] },                                            // eagle (2)
+    { par: 5, yards: 525, shots: [['Driver', 275, 290, 'InPlay', 'Fairway'], ['Iron5', 182, 190, 'InPlay', 'Fringe'], ['GapWedge', 30, 33, 'Green', 'Green'], ['Putter', 0, 6, 'Holed', 'Green']] }, // birdie (4)
+    { par: 4, yards: 431, shots: [['Driver', 248, 262, 'InPlay', 'Rough'], ['Iron6', 158, 162, 'InPlay', 'Fringe'], ['SandWedge', 12, 14, 'Green', 'Green'], ['Putter', 0, 21, 'Green', 'Green'], ['Putter', 0, 3, 'Holed', 'Green']] }, // bogey (5)
+    { par: 4, yards: 395, shots: [['Driver', 230, 236, 'Water', 'Water'], ['Iron5', 170, 176, 'InPlay', 'Rough'], ['SandWedge', 58, 61, 'Green', 'Green'], ['Putter', 0, 14, 'Green', 'Green'], ['Putter', 0, 2, 'Holed', 'Green']] }, // double (5 + 1 penalty)
+    { par: 4, yards: 440, shots: [['Driver', 210, 214, 'OB', 'Rough'], ['Driver', 255, 268, 'InPlay', 'DeepRough'], ['Iron7', 120, 124, 'InPlay', 'Bunker'], ['SandWedge', 18, 22, 'InPlay', 'Fringe'], ['Putter', 0, 30, 'Green', 'Green'], ['Putter', 0, 6, 'Green', 'Green'], ['Putter', 0, 2, 'Holed', 'Green']] }, // snowman (7 + 1 penalty)
+    { par: 3, yards: 185, shots: [['Iron6', 179, 182, 'Green', 'Green'], ['Putter', 0, 12, 'Holed', 'Green']] }                                                    // birdie (2)
+  ];
+
+  var YD = 0.9144;
+  function r1(x) { return Math.round(x * 10) / 10; }
+  var BALL = { Driver: [70, 11, 2500], Wood3: [64, 12, 3400], Iron5: [59, 14, 4800], Iron6: [57, 16, 5600], Iron7: [54, 18, 6400], Iron8: [51, 20, 7300], Iron9: [48, 22, 8200], GapWedge: [43, 27, 9300], SandWedge: [33, 32, 9800], Putter: [3, 2, 0] };
+
+  /* Builds [[delayMs, eventName, data], ...] for one round. */
+  function makeRound(opt) {
+    opt = opt || {};
+    var only = opt.holes || HOLES, out = [], mid = 'demo-' + Date.now(), shotN = 0;
+    var totalPar = only.reduce(function (a, h) { return a + h.par; }, 0), total = 0, toPar = 0;
+    function ev(ms, name, data) { out.push([ms, name, data]); }
+
+    ev(500, 'match.started', { matchId: mid, courseId: 'SteinDemo', courseName: 'Stein Demo Links', holeCount: only.length, totalPar: totalPar, scoringModel: 'Stroke', isTeamGame: false, playerIds: [1] });
+    only.forEach(function (h, hi) {
+      var hn = hi + 1, dist = h.yards * YD, strokes = 0;
+      ev(300, 'hole.started', { matchId: mid, holeNumber: hn, par: h.par, strokeIndex: (hi * 7) % 18 + 1, yards: h.yards, pin: [0, 0, 0], playerIds: [1] });
+      ev(200, 'turn.changed', { matchId: mid, previousPlayerId: hi ? 1 : null, currentPlayerId: 1, holeNumber: hn, reason: 'new_hole' });
+      h.shots.forEach(function (s, si) {
+        var club = s[0], isPutt = club === 'Putter', sid = 'shot-' + (++shotN), outcome = s[3];
+        strokes++;
+        var start = dist;
+        var b = BALL[club] || [50, 18, 6000];
+        var totalM = isPutt ? s[2] * 0.3048 : s[2] * YD;
+        var end = outcome === 'Holed' ? 0 : (isPutt ? s[2] * 0.3048 : Math.max(0.6, Math.abs(start - totalM) + (outcome === 'Green' ? 0 : 3)));
+        if (outcome === 'OB' || outcome === 'Water') end = start;     // re-hit / drop from about the same place
+        var lie = si === 0 ? 'Tee' : (h.shots[si - 1][4] === 'Water' ? 'Rough' : h.shots[si - 1][4]);
+        ev(si === 0 ? 4800 : 3500, 'shot.initialized', { shotId: sid, matchId: mid, playerId: 1, holeNumber: hn, strokeNumber: strokes, ballLocation: [0, 0, 0], club: club, clubId: 'demo-' + club, distanceToHoleM: r1(start), replacesShotId: null });
+        ev(300, 'lie.changed', { shotId: sid, playerId: 1, surface: lie, normalWorld: [0, 0, 1], slopeUpDownDeg: lie === 'Tee' ? 0 : r1(Math.random() * 4 - 2), slopeLeftRightDeg: lie === 'Tee' ? 0 : r1(Math.random() * 3 - 1.5), slopeFrame: 'target_line', reason: lie === 'Tee' ? 'teed' : 'ball_at_rest' });
+        ev(400, 'shot.ready_changed', { shotId: sid, playerId: 1, ready: true, controllable: false, allowedCommands: [], blockers: ['controls_disabled'] });
+        ev(2600, 'shot.launched', { shotId: sid, playerId: 1, ballSpeedMs: r1(b[0] * (0.97 + Math.random() * 0.06) * (isPutt ? s[2] / 12 + 0.3 : 1)), launchAngleDeg: r1(b[1] + Math.random() * 2 - 1), directionDeg: r1(Math.random() * 6 - 3), backSpinRpm: Math.round(b[2] * (0.9 + Math.random() * 0.2)), sideSpinRpm: Math.round(Math.random() * 900 - 450) });
+        ev(isPutt ? 2200 : 4200, 'shot.completed', { shotId: sid, matchId: mid, playerId: 1, holeNumber: hn, strokeNumber: strokes, outcome: outcome, penaltyStrokes: (outcome === 'OB' || outcome === 'Water') ? 1 : 0, isPutt: isPutt, carryM: isPutt ? 0 : r1(s[1] * YD), totalM: r1(totalM), apexM: isPutt ? 0 : r1(b[1] * 1.6), startDistToHoleM: r1(start), endDistToHoleM: r1(end), start: [0, 0, 0], end: [0, 0, 0], lie: outcome === 'Holed' ? 'Green' : s[4], holeStrokes: strokes });
+        if (outcome === 'OB' || outcome === 'Water') strokes++;      // penalty stroke
+        var holed = outcome === 'Holed';
+        var g = strokes - h.par;
+        var res = holed ? (g <= -2 ? 'Eagle' : g === -1 ? 'Birdie' : g === 0 ? 'Par' : g === 1 ? 'Bogey' : 'DoubleBogey') : null;
+        ev(150, 'score.updated', { matchId: mid, shotId: sid, holeNumber: hn, playerId: 1, teamIndex: null, holeStrokes: strokes, totalStrokes: total + strokes, grossToPar: holed ? g : strokes - h.par, netToPar: null, holeResult: res || (strokes - h.par <= -2 ? 'Eagle' : strokes - h.par === -1 ? 'Birdie' : strokes - h.par === 0 ? 'Par' : strokes - h.par === 1 ? 'Bogey' : 'DoubleBogey'), holedOut: holed, final: false, reason: 'shot_completed' });
+        dist = end;
+        if (holed) {
+          total += strokes; toPar += g;
+          ev(2500, 'hole.completed', { matchId: mid, holeNumber: hn, results: [{ playerId: 1, holeStrokes: strokes, grossToPar: g, netToPar: g, holeResult: res, holedOut: true }] });
+          ev(100, 'score.updated', { matchId: mid, shotId: sid, holeNumber: hn, playerId: 1, teamIndex: null, holeStrokes: strokes, totalStrokes: total, grossToPar: g, netToPar: g, holeResult: res, holedOut: true, final: true, reason: 'hole_completed' });
+          ev(6500, 'phase.changed', { matchId: mid, previous: 'HoleScoring', current: 'InitHole' });
+        }
+      });
+    });
+    ev(1000, 'match.ended', { matchId: mid, reason: 'completed', standings: [{ playerId: 1, rank: 1, totalStrokes: total, toPar: toPar }] });
+    ev(18000, 'context.invalidated', { reason: 'ended', matchId: null });
+    return out;
+  }
+
+  function snapshot(name) {
+    return { session: { apiVersion: 1, matchId: null, phase: null, isTeamGame: false, scoringModel: null, matchActive: false, paused: false },
+      course: null, hole: null, turn: null, players: [], shot: null,
+      readiness: { shotId: null, playerId: null, ready: false, controllable: false, allowedCommands: [], blockers: ['not_in_play'] }, lie: null, ruling: null };
+  }
+
+  /* Browser: play the round into a handler. speed < 1 = faster. Loops forever. */
+  function play(handler, speed) {
+    speed = speed || 1;
+    var seq = 0, timer;
+    function loop() {
+      var round = makeRound(), i = 0;
+      handler('player.joined', { playerId: 1, name: 'Joshua', handedness: 'RH', isLocal: true, bag: null }, { seq: ++seq });
+      (function step() {
+        if (i >= round.length) { timer = setTimeout(loop, 3000); return; }
+        var e = round[i++];
+        timer = setTimeout(function () { handler(e[1], e[2], { seq: ++seq }); step(); }, e[0] * speed);
+      })();
+    }
+    handler('state.snapshot', snapshot(), { seq: ++seq });
+    loop();
+    return function stop() { clearTimeout(timer); };
+  }
+
+  var api = { makeRound: makeRound, snapshot: snapshot, play: play, HOLES: HOLES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else (root.SF = root.SF || {}).demo = api;
+})(typeof window !== 'undefined' ? window : globalThis);

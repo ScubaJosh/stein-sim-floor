@@ -1,0 +1,115 @@
+/* Stein Sim Floor — connection to the sim's Accessory API (WebSocket, protocol v1).
+   Classic script (not a module) so it loads from file:// inside an OBS Browser Source. */
+(function (SF) {
+  'use strict';
+
+  SF.VERSION = '1.0';
+
+  /* ---------- small shared helpers ---------- */
+  SF.params = new URLSearchParams(location.search);
+  SF.num = function (k, d) { var v = parseFloat(SF.params.get(k)); return isFinite(v) ? v : d; };
+  SF.M_TO_YD = 1.0936133; SF.M_TO_FT = 3.2808399; SF.MS_TO_MPH = 2.2369363;
+  SF.yd = function (m) { return m == null ? null : m * SF.M_TO_YD; };
+  SF.ft = function (m) { return m == null ? null : m * SF.M_TO_FT; };
+  SF.mph = function (ms) { return ms == null ? null : ms * SF.MS_TO_MPH; };
+  SF.clubName = function (t) {
+    if (!t) return '—';
+    var m;
+    if (t === 'Driver' || t === 'Putter') return t;
+    if ((m = /^Wood(\d)$/.exec(t))) return m[1] + ' Wood';
+    if ((m = /^Hybrid(\d)$/.exec(t))) return m[1] + ' Hybrid';
+    if ((m = /^Iron(\d)$/.exec(t))) return m[1] + ' Iron';
+    return ({ PitchingWedge: 'Pitching Wedge', GapWedge: 'Gap Wedge', SandWedge: 'Sand Wedge', LobWedge: 'Lob Wedge' })[t] || t;
+  };
+
+  /* ---------- status line ---------- */
+  var statusEl, hideTimer;
+  SF.status = function (text, kind) {
+    statusEl = statusEl || document.getElementById('status');
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.className = kind || '';
+    clearTimeout(hideTimer);
+    if (kind === 'ok') hideTimer = setTimeout(function () { statusEl.classList.add('hide'); }, 4000);
+  };
+
+  /* ---------- the connection ----------
+     opts: { key, name, onEvent(name, data, msg), onRestart() } */
+  SF.connect = function (opts) {
+    var host = SF.params.get('host') || '127.0.0.1';  // 127.0.0.1, not localhost: the sim is IPv4-only
+    var port = SF.num('port', 9770);
+    var tokenKey = 'steinfloor_token_' + opts.key;
+    var ws, timer, backoff = 1000, lastSeq = 0, serverId = null, retryAfter = 0;
+
+    function getToken() {
+      if (SF.params.get('token')) return SF.params.get('token');
+      try { return localStorage.getItem(tokenKey); } catch (e) { return null; }
+    }
+    function setToken(t) {
+      try { if (t) localStorage.setItem(tokenKey, t); else localStorage.removeItem(tokenKey); } catch (e) { /* storage off */ }
+    }
+    function send(obj) { try { ws.send(JSON.stringify(obj)); } catch (e) { /* socket gone */ } }
+
+    function retry(ms) {
+      clearTimeout(timer);
+      var wait = ms || backoff;
+      SF.status('Sim not reachable — retrying in ' + Math.round(wait / 1000) + 's', 'wait');
+      timer = setTimeout(open, wait);
+      backoff = Math.min(backoff * 2, 30000);
+    }
+
+    function open() {
+      SF.status('Connecting to sim at ' + host + ':' + port + '…', 'wait');
+      retryAfter = 0;
+      try {
+        ws = new WebSocket('ws://' + host + ':' + port + '/', 'binary'); // "binary" is the only subprotocol offered
+      } catch (e) { retry(); return; }
+      ws.binaryType = 'arraybuffer';
+
+      ws.onmessage = function (e) {
+        var text = (typeof e.data === 'string') ? e.data : new TextDecoder('utf-8').decode(e.data);
+        var m; try { m = JSON.parse(text); } catch (err) { return; }
+
+        switch (m.type) {
+          case 'hello':
+            if (serverId && m.data && m.data.serverInstanceId !== serverId && opts.onRestart) opts.onRestart();
+            serverId = m.data && m.data.serverInstanceId;
+            lastSeq = 0;
+            send({ type: 'pair', id: 'pair', data: { client: opts.name, version: SF.VERSION, token: getToken() } });
+            break;
+          case 'pairing.pending':
+            SF.status('Approve “' + opts.name + '” in the sim', 'wait');
+            break;
+          case 'paired':
+            setToken(m.data.token);
+            backoff = 1000;
+            SF.status('Connected', 'ok');
+            send({ type: 'subscribe', id: 'sub', data: { snapshot: true } });
+            break;
+          case 'response':
+            if (!m.ok && m.error) {
+              if (m.error.code === 'rate_limited') retryAfter = m.error.retryAfterMs || 120000;
+              if (m.error.code === 'unauthorised') setToken(null);
+            }
+            break;
+          case 'event':
+            if (lastSeq && m.seq !== lastSeq + 1) send({ type: 'state.get', id: 'resync' }); // missed something
+            lastSeq = m.seq;
+            if (SF.debug) SF.debug(m.event, m.data);
+            opts.onEvent(m.event, m.data || {}, m);
+            break;
+        }
+      };
+
+      ws.onclose = function (e) {
+        if (e.code === 4401) { setToken(null); retry(1000); return; }           // token rejected / app removed
+        if (e.code === 4403) { SF.status('The sim refused this app. Check Settings > Accessories, then refresh this source.', 'err'); return; }
+        if (e.code === 4408) { SF.status('Approval timed out — asking again shortly', 'wait'); retry(5000); return; }
+        if (e.code === 4429) { retry(retryAfter || 120000); return; }
+        retry();                                                                  // game closed or restarted
+      };
+    }
+
+    open();
+  };
+})(window.SF = window.SF || {});

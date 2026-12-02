@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stein Floor — Preview</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui;color:#8c8a80}
+  /* a rough stand-in for the mat as seen from the overhead projector */
+  #mat{position:absolute;inset:0}
+  #logo{position:absolute;left:50%;top:4%;width:22%;transform:translateX(-50%);opacity:.9}
+  #data{position:absolute;left:50%;top:31%;width:56%;aspect-ratio:16/9;transform:translateX(-50%);border:0}
+  #fx{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+  #ball{position:absolute;left:50%;bottom:8%;width:1.6%;aspect-ratio:1;border-radius:50%;background:#fff;transform:translateX(-50%);box-shadow:0 0 12px #fff8}
+  #note{position:absolute;left:1.5%;bottom:1.5%;font-size:13px}
+</style>
+</head>
+<body>
+<div id="mat">
+  <img id="logo" src="assets/stein-logo-cream.png" alt="Stein">
+  <iframe id="data" src="data.html?demo=fast"></iframe>
+  <div id="ball"></div>
+  <iframe id="fx" src="fx.html?demo=fast"></iframe>
+</div>
+<div id="note">Preview of the three OBS sources on one floor, playing the demo round. Click once to turn on sound.</div>
+<script>
+  // Forward the click into the animation layer so its audio unlocks in a normal browser.
+  addEventListener('pointerdown', function () { try { document.getElementById('fx').contentWindow.dispatchEvent(new Event('pointerdown')); } catch (e) {} });
+</script>
+</body>
+</html>

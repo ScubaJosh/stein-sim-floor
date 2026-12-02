@@ -1,0 +1,77 @@
+# Stein Sim Floor
+
+Floor projection for the Stein Golf sim bay. It works with Pureplay and runs as three OBS sources on the overhead (downward) projector:
+
+| Source | What it shows | File |
+|---|---|---|
+| **Stein logo** | Static logo above the hitting area | `assets/stein-logo-cream.png` (also `-white`, `-gold`) |
+| **Data panel** | Hole, club in hand, distance to pin, lie and slope, then ball speed, launch, spin, start line, carry, total, apex and what's left after each shot | `data.html` |
+| **Animations** | Hole intros, score celebrations (hole in one, albatross, eagle, birdie, par, bogey, double, triple+, snowman) and round summary, with sound | `fx.html` |
+
+It reads live from the sim's Accessory API (`ws://127.0.0.1:9770`, read-only). It cannot play shots or change anything in the game.
+
+## One-time setup
+
+### 1. Get the files on the sim PC
+Clone or download this repo onto the sim PC, for example `C:\Stein\stein-sim-floor`.
+
+### 2. Turn on accessories in Pureplay
+**Settings > Accessories**
+- **Allow apps from:** *This PC*
+- **Ask about new apps:** on (for the first connection; you can turn it off after)
+- **Let Apps Change Aim and Club:** off. These pages only read.
+
+Press **Apply**.
+
+### 3. Build the floor scene in OBS
+Create a scene named **Floor** and add three sources.
+
+**a) Stein logo** – *Sources > + > Image* and pick `assets/stein-logo-cream.png`. Drag it above the hitting area.
+
+**b) Data panel** – *Sources > + > Browser*
+- Tick **Local file** and pick `data.html`.
+- Width **1600**, height **900**.
+- Leave **Custom CSS** as OBS fills it (that keeps the background transparent).
+- Place and size it where you want it on the mat.
+
+**c) Animations** – *Sources > + > Browser*
+- Tick **Local file** and pick `fx.html`.
+- Width and height = your floor projector's resolution (for example **1920 × 1080**).
+- Untick **Control audio via OBS** so sound plays through the PC's speakers. (Tick it instead if you want to mix it in OBS.)
+- Untick **Shutdown source when not visible**.
+- Make it fill the whole canvas, and keep it at the **top** of the source list so celebrations play over everything.
+
+Turn on **Refresh browser when scene becomes active** for both browser sources. Then right-click the **Floor** scene and choose **Fullscreen Projector (Scene) → [the floor projector]**. In OBS Settings > General, turn on **Save projectors on exit** so the floor comes back on its own.
+
+### 4. Approve the two connections
+The first time each browser source loads, Pureplay asks you to approve **"Stein Floor - Data Panel"** and **"Stein Floor - Animations"**. Approve both. They save their keys and reconnect silently from then on, including after Pureplay restarts.
+
+### 5. Orientation
+Text faces "up" in each source. Use OBS's **Transform** (right-click → Transform → Rotate 90°/180°, or Flip) on each source so it reads correctly from your stance.
+
+## Testing without hitting balls
+
+- **Demo round:** add `?demo=1` to a source's file path (OBS: untick Local file and use the URL `file:///C:/Stein/stein-sim-floor/fx.html?demo=1`). It plays a 9-hole round that hits every animation. Use `?demo=fast` for a quicker one.
+- **Test keys:** right-click the Animations source → **Interact**, then press:
+  `1` Ace · `2` Albatross · `3` Eagle · `4` Birdie · `5` Par · `6` Bogey · `7` Double · `8` Triple · `9` Snowman · `H` Hole intro · `R` Round summary
+- **Preview everything at once:** open `preview.html` in Chrome. It shows the logo, the data panel and the animations together on a black "floor" with the demo round. Click once to turn on sound.
+- **Mock sim (developers):** `npm install`, then `npm run mock`. This runs a fake Accessory API on port 9770 that pairs and plays the demo round, so you can test the live connection code.
+
+## Options (add to the URL)
+
+| Option | Example | What it does |
+|---|---|---|
+| `sound` | `fx.html?sound=0` | Turn sounds off |
+| `volume` | `fx.html?volume=0.5` | Volume from 0 to 1 (default 0.8) |
+| `status` | `data.html?status=0` | Hide the small connection line in the corner |
+| `host` / `port` | `?host=192.168.1.20` | Point at a sim on another PC (that PC's Pureplay must allow *Your network*) |
+| `debug` | `?debug=1` | Show the raw event feed |
+| `demo` | `?demo=1` / `?demo=fast` | Play the scripted demo round |
+
+## Notes
+
+- **Celebrations** fire once per player per hole, when the ball goes in. A mulligan that undoes a hole-out allows the redo to celebrate again. In multiplayer, the player's name is shown.
+- **Hole in one** is any hole holed in 1. **Albatross** is 3 or more under par. **Snowman** is an 8.
+- **Club data:** the sim sends ball data (speed, launch, direction, spin) and shot results. It doesn't send club speed, path or face angle, so those aren't shown.
+- **Launch monitor light:** if you use a camera-based launch monitor, keep projected light off the ball and the area right around it. Bright light there can confuse the cameras.
+- **Missed events:** events that happen while a page is disconnected aren't replayed by the sim. A page that reconnects shows the current state, but it won't celebrate a hole it missed.
