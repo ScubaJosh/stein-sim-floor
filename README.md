@@ -16,7 +16,7 @@ It reads live from the sim's Accessory API (`ws://127.0.0.1:9770`, read-only). I
 ## One-time setup
 
 ### 1. Get the files on the sim PC
-Clone or download this repo onto the sim PC, for example `D:\Stein-Sim-Floor` (the paths below assume that folder).
+Clone or download this repo onto the sim PC, for example `D:\stein-sim-floor-main` (the paths below assume that folder, with `fx.html` directly inside it).
 
 ### 2. Turn on accessories in Pureplay
 **Settings > Accessories**
@@ -46,7 +46,7 @@ Create a scene named **Floor** and add three sources.
 
 Turn on **Refresh browser when scene becomes active** for both browser sources. Then right-click the **Floor** scene and choose **Fullscreen Projector (Scene) → [the floor projector]**. In OBS Settings > General, turn on **Save projectors on exit** so the floor comes back on its own.
 
-**d) Single tiles (optional, instead of or alongside the data panel)** – one *Browser* source per item: tick **Local file** and **Browse** to the tile's file in the `tiles` folder, e.g. `D:\Stein-Sim-Floor\tiles\shape.html`. The file name is the tile name in the table below (`club.html`, `tracer.html`, `ready.html`…).
+**d) Single tiles (optional, instead of or alongside the data panel)** – one *Browser* source per item: tick **Local file** and **Browse** to the tile's file in the `tiles` folder, e.g. `D:\stein-sim-floor-main\tiles\shape.html`. The file name is the tile name in the table below (`club.html`, `tracer.html`, `ready.html`…).
 
 > Why separate files: OBS won't load `file:///` addresses typed into the URL box, and its *Local file* option drops anything after a `?`. One file per tile avoids both. The options further down (`&width=`, `&ring=`, `&align=`…) need the URL form `tile.html?show=…`, so if you want one of them baked into a tile, ask and it can be added as its own file.
 
