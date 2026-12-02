@@ -22,7 +22,7 @@
     var shared = SF.params.get('shared') !== '0' && 'BroadcastChannel' in window;
     var myId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     var isLeader = false, ch = null, source = null, beatTimer = null, lastBeat = 0;
-    var cache = [], lastStatus = null;
+    var cache = [], lastStatus = null, followLogged = false;
     var baseStatus = SF.status;
 
     if (SF.params.get('bg') === 'black') document.body.classList.add('preview-bg');
@@ -34,6 +34,10 @@
       SF.debug = function (name, data) { log.textContent = name + ' ' + JSON.stringify(data).slice(0, 140) + '\n' + log.textContent.slice(0, 4000); };
     }
 
+    var page = (window.STEIN_TILE || SF.params.get('show') || location.pathname.split('/').pop() || '?');
+    function diag(msg) {
+      try { console.error('[stein-floor] ' + page + ': ' + msg + ' | origin=' + location.origin + ' bc=' + ('BroadcastChannel' in window) + ' ls=' + (function () { try { localStorage.setItem('_t', '1'); return 'ok'; } catch (e) { return 'off'; } })() + ' v=' + SF.VERSION); } catch (e) { /* ignore */ }
+    }
     function deliver(name, data, meta) {
       if (SF.debug) SF.debug(name, data);
       try { opts.onEvent(name, data || {}, meta || {}); } catch (e) { if (window.console) console.error(e); }
@@ -68,6 +72,7 @@
     function lead() {
       if (isLeader) return;
       isLeader = true;
+      diag(shared ? 'leading (connecting for everyone as "Stein Floor")' : 'sharing unavailable, connecting on its own');
       SF.status = function (text, kind) {
         lastStatus = [text, kind];
         baseStatus(text, kind);
@@ -91,6 +96,7 @@
     function beat() { if (ch && isLeader) ch.postMessage({ t: 'beat', id: myId }); }
     function stepDown() {
       if (!isLeader) return;
+      diag('another source is leading, handing over');
       isLeader = false;
       clearInterval(beatTimer); beatTimer = null;
       if (source && source.stop) source.stop();
@@ -115,6 +121,7 @@
         return;
       }
       if (isLeader) return;
+      if (!followLogged && (m.t === 'ev' || m.t === 'replay' || m.t === 'status')) { followLogged = true; diag('following the leader (sharing works)'); }
       if (m.t === 'ev') { lastBeat = Date.now(); remember(m.name, m.data, m.refresh ? { requestId: 'turns' } : null); deliver(m.name, m.data); }
       else if (m.t === 'status') { lastBeat = Date.now(); baseStatus(m.text, m.kind); }
       else if (m.t === 'replay' && m.to === myId) {
