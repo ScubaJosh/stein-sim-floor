@@ -1,24 +1,29 @@
 /* Stein Sim Floor — starts a layer and shares ONE connection to the sim across every source.
 
-   All Stein Floor sources (data panel, each tile, animations) open at the same time in OBS.
-   The first one to start becomes the "leader": it connects to the sim (or plays the demo round)
-   and passes every event to the others over a BroadcastChannel. If the leader source is closed
-   or refreshed, another source takes over automatically. Result: the sim sees a single app,
-   "Stein Floor", no matter how many tiles you place.
+   All Stein Floor sources (data panel, each tile, animations) run at the same time in OBS.
+   They elect a "leader" among themselves over a BroadcastChannel: the leader connects to the
+   sim (or plays the demo round) and passes every event to the others. The leader sends a
+   heartbeat every second; if it stops (source closed or refreshed), another source takes over
+   within a few seconds using the saved key, so there is no new approval. If two sources ever
+   both lead, the one with the lower id keeps the job and the other steps down.
 
-   If sharing is not available (very old browser engine), each source connects on its own. */
+   No browser locks are used: OBS serves local pages from http://absolute/, which is not a
+   "secure context", so features like navigator.locks are switched off there.
+
+   Only if BroadcastChannel itself is missing does each source connect on its own. */
 (function (SF) {
   'use strict';
 
-  var CHANNEL = 'stein-floor', LOCK = 'stein-floor-leader';
-  var CACHE_MAX = 500;
+  var CHANNEL = 'stein-floor';
+  var CACHE_MAX = 500, BEAT_MS = 1000, DEAD_MS = 3500, ELECT_MS = 1200;
 
   SF.boot = function (opts) {
     var demo = SF.params.get('demo');
-    var shared = SF.params.get('shared') !== '0' && 'BroadcastChannel' in window && navigator.locks && navigator.locks.request;
-    var myId = Math.random().toString(36).slice(2);
-    var isLeader = false, heardLeader = false, ch = null;
+    var shared = SF.params.get('shared') !== '0' && 'BroadcastChannel' in window;
+    var myId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    var isLeader = false, ch = null, source = null, beatTimer = null, lastBeat = 0;
     var cache = [], lastStatus = null;
+    var baseStatus = SF.status;
 
     if (SF.params.get('bg') === 'black') document.body.classList.add('preview-bg');
     if (SF.params.get('status') === '0') { var s = document.getElementById('status'); if (s) s.style.display = 'none'; }
@@ -34,40 +39,17 @@
       try { opts.onEvent(name, data || {}, meta || {}); } catch (e) { if (window.console) console.error(e); }
     }
 
-    // Keep enough history that a source opened mid-round can catch up to the current state.
+    // Everyone keeps recent history, so whoever leads next can catch late joiners up.
     function remember(name, data, msg) {
-      var turnRefresh = msg && msg.requestId === 'turns';   // routine refresh: keep the shot history for late joiners
+      var turnRefresh = msg && msg.requestId === 'turns';   // routine refresh: keep the shot history
       if ((name === 'state.snapshot' && !turnRefresh) || name === 'context.invalidated') cache = [];
       cache.push([name, data]);
       if (cache.length > CACHE_MAX) cache.splice(1, cache.length - CACHE_MAX);
     }
 
-    // The leader's job: get events (sim or demo), use them here, and pass them on.
-    function lead() {
-      if (isLeader) return;
-      isLeader = true;
-      var origStatus = SF.status;
-      SF.status = function (text, kind) {
-        lastStatus = [text, kind];
-        origStatus(text, kind);
-        if (ch) ch.postMessage({ t: 'status', text: text, kind: kind });
-      };
-      var onEvent = function (name, data, msg) {
-        remember(name, data, msg);
-        if (ch) ch.postMessage({ t: 'ev', name: name, data: data });
-        deliver(name, data);
-      };
-      if (demo) {
-        SF.status('Demo round', 'ok');
-        SF.demo.play(onEvent, demo === 'fast' ? 0.4 : 1);
-      } else {
-        SF.connect({ key: shared ? 'hub' : opts.key, name: shared ? 'Stein Floor' : opts.name, onEvent: onEvent, onRestart: opts.onRestart });
-      }
-    }
-
-    // ?sample=1 — show a fixed example shot (for gallery.html and layout planning). No connection.
+    /* ?sample=1 — show a fixed example shot (for gallery.html and layout planning). No connection. */
     if (SF.params.get('sample') === '1') {
-      SF.status('Sample data', 'ok');
+      baseStatus('Sample data', 'ok');
       var P1 = { playerId: 1, name: 'Joshua', handedness: 'RH', club: 'Iron7', clubId: null, distanceToHoleM: 139, lie: 'Fairway' };
       var P2 = { playerId: 2, name: 'Will', handedness: 'RH', club: 'Driver', clubId: null, distanceToHoleM: 160, lie: 'Rough' };
       [
@@ -82,32 +64,80 @@
       return;
     }
 
+    /* ---------- leading: get events (sim or demo), use them here, pass them on ---------- */
+    function lead() {
+      if (isLeader) return;
+      isLeader = true;
+      SF.status = function (text, kind) {
+        lastStatus = [text, kind];
+        baseStatus(text, kind);
+        if (ch && isLeader) ch.postMessage({ t: 'status', text: text, kind: kind });
+      };
+      var onEvent = function (name, data, msg) {
+        if (!isLeader) return;
+        remember(name, data, msg);
+        if (ch) ch.postMessage({ t: 'ev', name: name, data: data, refresh: !!(msg && msg.requestId === 'turns') });
+        deliver(name, data);
+      };
+      if (demo) {
+        SF.status('Demo round', 'ok');
+        var stopDemo = SF.demo.play(onEvent, demo === 'fast' ? 0.4 : 1);
+        source = { stop: stopDemo };
+      } else {
+        source = SF.connect({ key: shared ? 'hub' : opts.key, name: shared ? 'Stein Floor' : opts.name, onEvent: onEvent, onRestart: opts.onRestart });
+      }
+      if (ch) { beat(); beatTimer = setInterval(beat, BEAT_MS); }
+    }
+    function beat() { if (ch && isLeader) ch.postMessage({ t: 'beat', id: myId }); }
+    function stepDown() {
+      if (!isLeader) return;
+      isLeader = false;
+      clearInterval(beatTimer); beatTimer = null;
+      if (source && source.stop) source.stop();
+      source = null;
+      SF.status = baseStatus;
+      lastBeat = Date.now();
+    }
+
     if (!shared) { lead(); return; }
 
     ch = new BroadcastChannel(CHANNEL + (demo ? '-demo' : ''));
     ch.onmessage = function (e) {
       var m = e.data || {};
-      if (isLeader) {
-        if (m.t === 'sync') ch.postMessage({ t: 'replay', to: m.from, events: cache, status: lastStatus });
+      if (m.t === 'beat') {
+        if (m.id === myId) return;
+        if (isLeader) { if (m.id < myId) stepDown(); else { beat(); return; } }   // two leaders: lower id wins
+        lastBeat = Date.now();
         return;
       }
-      if (m.t === 'ev') { heardLeader = true; deliver(m.name, m.data); }
-      else if (m.t === 'status') { heardLeader = true; SF.status(m.text, m.kind); }
+      if (m.t === 'sync') {
+        if (isLeader) { beat(); ch.postMessage({ t: 'replay', to: m.from, events: cache, status: lastStatus }); }
+        return;
+      }
+      if (isLeader) return;
+      if (m.t === 'ev') { lastBeat = Date.now(); remember(m.name, m.data, m.refresh ? { requestId: 'turns' } : null); deliver(m.name, m.data); }
+      else if (m.t === 'status') { lastBeat = Date.now(); baseStatus(m.text, m.kind); }
       else if (m.t === 'replay' && m.to === myId) {
-        heardLeader = true;
-        if (m.status) SF.status(m.status[0], m.status[1]);
-        (m.events || []).forEach(function (ev) { deliver(ev[0], ev[1], { replay: true }); });
+        lastBeat = Date.now();
+        if (m.status) baseStatus(m.status[0], m.status[1]);
+        cache = (m.events || []).slice();
+        cache.forEach(function (ev) { deliver(ev[0], ev[1], { replay: true }); });
       }
     };
 
-    // Whoever gets the lock leads. The lock is held until this source closes.
-    navigator.locks.request(LOCK + (demo ? '-demo' : ''), function () { lead(); return new Promise(function () {}); });
-
-    // Not the leader? Ask the leader for the current state.
-    setTimeout(function () { if (!isLeader) { SF.status('Joining Stein Floor…', 'wait'); ch.postMessage({ t: 'sync', from: myId }); } }, 250);
-    // Safety net: if no leader answers (sharing blocked), connect on our own.
+    // On start: ask whether anyone already leads. If nobody answers, take the job.
+    baseStatus('Joining Stein Floor…', 'wait');
+    ch.postMessage({ t: 'sync', from: myId });
     setTimeout(function () {
-      if (!isLeader && !heardLeader) { shared = false; ch.close(); ch = null; lead(); }
-    }, 5000);
+      if (!isLeader && Date.now() - lastBeat > ELECT_MS) lead();
+    }, ELECT_MS + Math.random() * 1500);
+
+    // Watchdog: if the leader goes quiet, step in (with a little random delay so sources don't all jump at once).
+    setInterval(function () {
+      if (isLeader || !lastBeat) return;
+      if (Date.now() - lastBeat > DEAD_MS) {
+        setTimeout(function () { if (!isLeader && Date.now() - lastBeat > DEAD_MS) { lead(); } }, Math.random() * 800);
+      }
+    }, BEAT_MS);
   };
 })(window.SF = window.SF || {});

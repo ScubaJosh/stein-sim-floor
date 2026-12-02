@@ -50,7 +50,9 @@
     }
     function send(obj) { try { ws.send(JSON.stringify(obj)); } catch (e) { /* socket gone */ } }
 
+    var stopped = false;
     function retry(ms) {
+      if (stopped) return;
       clearTimeout(timer);
       var wait = ms || backoff;
       SF.status('Sim not reachable — retrying in ' + Math.round(wait / 1000) + 's', 'wait');
@@ -90,6 +92,8 @@
             if (!m.ok && m.error) {
               if (m.error.code === 'rate_limited') retryAfter = m.error.retryAfterMs || 120000;
               if (m.error.code === 'unauthorised') setToken(null);
+              // Another source's approval prompt was already showing: back off and try again (by then the key is saved).
+              if (m.id === 'pair' && m.error.code === 'bad_request') { try { ws.close(); } catch (err) { /* ignore */ } }
             }
             break;
           case 'event':
@@ -107,6 +111,7 @@
       };
 
       ws.onclose = function (e) {
+        if (stopped) return;
         if (e.code === 4401) { setToken(null); retry(1000); return; }           // token rejected / app removed
         if (e.code === 4403) { SF.status('The sim refused this app. Check Settings > Accessories, then refresh this source.', 'err'); return; }
         if (e.code === 4408) { SF.status('Approval timed out — asking again shortly', 'wait'); retry(5000); return; }
@@ -116,5 +121,6 @@
     }
 
     open();
+    return { stop: function () { stopped = true; clearTimeout(timer); clearTimeout(refreshTimer); try { ws.close(1000); } catch (e) { /* already closed */ } } };
   };
 })(window.SF = window.SF || {});
