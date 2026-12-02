@@ -66,6 +66,8 @@ Turn on **Refresh browser when scene becomes active** for both browser sources. 
 | `ballspeed` `launch` `spin` `startline` | Ball data, the instant it's hit | 600 × 300 each |
 | `carry` `total` `apex` `left` | Shot result when the ball stops (on putts: putt length, starting distance, side spin, feet left) | 600 × 300 each |
 
+**Which way is the target?** By default the shape arrow and the tracer point "up" the box. If your sim screen is to one side of the canvas, add `&target=left` (or `right` / `down`) to the `shape` and `tracer` URLs. Only the arrow turns, the text stays upright. With `target=left` the ball is the right end of the arrow (and the right-middle edge of the tracer box), the line travels left toward the screen, and a right-hander's fade bends toward the top of the canvas.
+
 **Shot shape rules** (right-handed; left-handed is mirrored): start line within 2° is "on line", right of that is a push, left a pull. Side spin under 300 rpm is straight, 300–1,200 a fade or draw, over 1,200 a slice or hook. Tune with `&startdeg=`, `&fade=` and `&slice=`. If shapes come out backwards on real shots (the game's side-spin sign isn't documented), tell Claude and it's a one-line flip.
 
 Extras: `&align=center` or `&align=right`; `&label=0` hides the small label for a bigger number; `show=carry,total` stacks two in one source. Text scales to the box you draw, so resize freely in OBS.

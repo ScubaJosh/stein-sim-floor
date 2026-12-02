@@ -156,3 +156,5 @@ body.preview-bg{background:#000}
 .t-tracer.fade{opacity:0}
 .tracer-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .tracer-svg path{fill:none;stroke:var(--trace);stroke-width:var(--trace-w);stroke-linecap:round;filter:drop-shadow(0 0 3px var(--trace))}
+
+.tile-page .t-shape .shape-svg.horiz{height:62vh}

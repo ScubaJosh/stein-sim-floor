@@ -86,27 +86,46 @@
     var name = (start && curve) ? start + ' ' + curve : (start || curve || 'Straight');
     return { name: name, dir: dirDeg, side: sideRpm };
   };
+  /* Which way the target is on the floor canvas: up (default), left, right or down. Set with
+     ?target=left. Only the arrow turns; text stays upright. Lateral +l means the golfer's right
+     (right-handed golfer), which is where a fade or slice bends. */
+  var TARGET = (SF.params.get('target') || 'up').toLowerCase();
+  function frame(W, H, pad) {
+    // returns map(a, l): a = 0 at the ball .. 1 at the target, l = sideways offset in "cross units"
+    pad = pad || 0;
+    if (TARGET === 'left')  return function (a, l) { return [W - pad - a * (W - 2 * pad), H / 2 - l]; };
+    if (TARGET === 'right') return function (a, l) { return [pad + a * (W - 2 * pad), H / 2 + l]; };
+    if (TARGET === 'down')  return function (a, l) { return [W / 2 - l, pad + a * (H - 2 * pad)]; };
+    return function (a, l) { return [W / 2 + l, H - pad - a * (H - 2 * pad)]; };
+  }
+  function pt(xy) { return xy[0].toFixed(1) + ' ' + xy[1].toFixed(1); }
   function shapeSvg(sh) {
-    // Seen from behind the ball: starts at the bottom, heads up the screen, bends with the spin.
+    // Seen from above with the target in the chosen direction; bends with the spin.
+    var horiz = TARGET === 'left' || TARGET === 'right';
+    var W = horiz ? 160 : 100, H = horiz ? 100 : 160 * 0 + 100, cross = 100;
+    var m = frame(W, H, 6);
     var dx = Math.max(-26, Math.min(26, sh.dir * 4)), cx = Math.max(-34, Math.min(34, sh.side / 45));
-    var end = 50 + dx * 1.6 + cx, mid = 50 + dx;
-    return '<svg viewBox="0 0 100 100" class="shape-svg" aria-hidden="true">' +
-      '<line x1="50" y1="96" x2="50" y2="6" class="tl"/>' +
-      '<path d="M50 94 Q ' + mid.toFixed(1) + ' 46 ' + end.toFixed(1) + ' 10" class="fl"/>' +
-      '<circle cx="' + end.toFixed(1) + '" cy="10" r="4" class="bl"/></svg>';
+    var s0 = m(0, 0), c1 = m(0.5, dx), e1 = m(0.95, dx * 1.6 + cx), t1 = m(1, 0);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="shape-svg' + (horiz ? ' horiz' : '') + '" aria-hidden="true">' +
+      '<line x1="' + s0[0] + '" y1="' + s0[1] + '" x2="' + t1[0] + '" y2="' + t1[1] + '" class="tl"/>' +
+      '<path d="M' + pt(s0) + ' Q ' + pt(c1) + ' ' + pt(e1) + '" class="fl"/>' +
+      '<circle cx="' + e1[0].toFixed(1) + '" cy="' + e1[1].toFixed(1) + '" r="4" class="bl"/></svg>';
   }
   /* ---------- tracer: a thin line that draws itself from the ball outward ----------
-     Fills its OBS box: the ball is at the bottom-centre, the target straight up. */
+     Fills its OBS box. The ball sits on the edge opposite the target (bottom-centre for
+     target=up, right-centre for target=left). */
   var TRACE_MS = SF.num('ms', 1200);
   function renderTracer(sh) {
     var e = $('d-tracer'); if (!e) return;
     if (!sh) { e.innerHTML = ''; return; }
     // Drawn in real pixels of this box so the line stays thin and solid. Start angle is real; the bend is scaled for visibility.
     var W = e.clientWidth || 400, H = e.clientHeight || 800;
-    var dx = Math.max(-0.3, Math.min(0.3, sh.dir * 0.022)), cx = Math.max(-0.4, Math.min(0.4, sh.side / 4000));
-    var mid = W * (0.5 + dx), end = W * (0.5 + dx * 2 + cx);
+    var horiz = TARGET === 'left' || TARGET === 'right', cross = horiz ? H : W;
+    var dx = Math.max(-0.3, Math.min(0.3, sh.dir * 0.022)) * cross, cx = Math.max(-0.4, Math.min(0.4, sh.side / 4000)) * cross;
+    var m = frame(W, H, 0);
+    var s0 = m(0, 0), c1 = m(0.5, dx), e1 = m(0.98, dx * 2 + cx);
     e.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="tracer-svg">' +
-      '<path d="M' + (W / 2) + ' ' + H + ' Q ' + mid.toFixed(1) + ' ' + (H / 2) + ' ' + end.toFixed(1) + ' ' + (H * 0.02).toFixed(1) + '"/></svg>';
+      '<path d="M' + pt(s0) + ' Q ' + pt(c1) + ' ' + pt(e1) + '"/></svg>';
     var path = e.querySelector('path'), len = path.getTotalLength();
     path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
     path.getBoundingClientRect();
