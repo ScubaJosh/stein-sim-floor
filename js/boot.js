@@ -35,8 +35,9 @@
     }
 
     // Keep enough history that a source opened mid-round can catch up to the current state.
-    function remember(name, data) {
-      if (name === 'state.snapshot' || name === 'context.invalidated') cache = [];
+    function remember(name, data, msg) {
+      var turnRefresh = msg && msg.requestId === 'turns';   // routine refresh: keep the shot history for late joiners
+      if ((name === 'state.snapshot' && !turnRefresh) || name === 'context.invalidated') cache = [];
       cache.push([name, data]);
       if (cache.length > CACHE_MAX) cache.splice(1, cache.length - CACHE_MAX);
     }
@@ -51,8 +52,8 @@
         origStatus(text, kind);
         if (ch) ch.postMessage({ t: 'status', text: text, kind: kind });
       };
-      var onEvent = function (name, data) {
-        remember(name, data);
+      var onEvent = function (name, data, msg) {
+        remember(name, data, msg);
         if (ch) ch.postMessage({ t: 'ev', name: name, data: data });
         deliver(name, data);
       };

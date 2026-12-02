@@ -9,7 +9,7 @@
     el('d-grid').classList.toggle('stale', on);
     Array.prototype.forEach.call(document.querySelectorAll('.cell'), function (c) { c.classList.toggle('stale', on); });
   }
-  var st = { hole: null, players: {}, active: null, stroke: null, multi: false };
+  var st = { hole: null, players: {}, active: null, stroke: null, multi: false, remaining: [], order: [] };
 
   function player(id) { return st.players[id] || (st.players[id] = { name: null, club: null, clubId: null, bag: null, distM: null, lie: null, ud: null, lr: null, hand: 'RH' }); }
   function cur() { return st.active != null ? player(st.active) : null; }
@@ -47,6 +47,82 @@
     }
     el('d-lie').innerHTML = lie.join(' · ');
     el('data').classList.toggle('idle', !h);
+
+    el('d-player').textContent = p && p.name ? p.name : '';
+    var nx = nextPlayer();
+    el('d-next').innerHTML = nx ? '<small>Up next</small>' + esc(nx) : '';
+  }
+
+  /* Who's up after the current player. The game decides the real order (usually farthest from
+     the hole), so this follows the game's list of players still to play, then the round order. */
+  function nextPlayer() {
+    if (!st.multi) return null;
+    var pool = st.remaining.filter(function (id) { return id !== st.active && !(player(id).holed); });
+    if (!pool.length) {
+      var i = st.order.indexOf(st.active);
+      for (var k = 1; k < st.order.length; k++) { var id = st.order[(i + k) % st.order.length]; if (!player(id).holed) { pool = [id]; break; } }
+    }
+    return pool.length ? (player(pool[0]).name || ('Player ' + pool[0])) : null;
+  }
+
+  /* ---------- ready-to-hit ring ---------- */
+  function setReady(on) {
+    var r = $('d-ready'); if (!r) return;
+    if (on) { r.classList.add('on'); } else { r.classList.remove('on'); }
+  }
+
+  /* ---------- shot shape (from start direction + side spin) ----------
+     Start: within ±2° is on line; right of that is a push, left is a pull (right-handed).
+     Curve: side spin under 300 rpm is straight, 300-1200 a fade/draw, over 1200 a slice/hook.
+     Left-handers are mirrored. Thresholds can be tuned with ?startdeg= and ?fade= / ?slice=. */
+  var START_DEG = SF.num('startdeg', 2), FADE_RPM = SF.num('fade', 300), SLICE_RPM = SF.num('slice', 1200);
+  SF.shotShape = function (dirDeg, sideRpm, hand) {
+    if (dirDeg == null || sideRpm == null) return null;
+    var lh = hand === 'LH', d = lh ? -dirDeg : dirDeg, sp = lh ? -sideRpm : sideRpm;   // mirror so "right" means away from a lefty's body too
+    var start = d > START_DEG ? 'Push' : (d < -START_DEG ? 'Pull' : '');
+    var a = Math.abs(sp), curve = '';
+    if (a >= SLICE_RPM) curve = sp > 0 ? 'Slice' : 'Hook';
+    else if (a >= FADE_RPM) curve = sp > 0 ? 'Fade' : 'Draw';
+    var name = (start && curve) ? start + ' ' + curve : (start || curve || 'Straight');
+    return { name: name, dir: dirDeg, side: sideRpm };
+  };
+  function shapeSvg(sh) {
+    // Seen from behind the ball: starts at the bottom, heads up the screen, bends with the spin.
+    var dx = Math.max(-26, Math.min(26, sh.dir * 4)), cx = Math.max(-34, Math.min(34, sh.side / 45));
+    var end = 50 + dx * 1.6 + cx, mid = 50 + dx;
+    return '<svg viewBox="0 0 100 100" class="shape-svg" aria-hidden="true">' +
+      '<line x1="50" y1="96" x2="50" y2="6" class="tl"/>' +
+      '<path d="M50 94 Q ' + mid.toFixed(1) + ' 46 ' + end.toFixed(1) + ' 10" class="fl"/>' +
+      '<circle cx="' + end.toFixed(1) + '" cy="10" r="4" class="bl"/></svg>';
+  }
+  /* ---------- tracer: a thin line that draws itself from the ball outward ----------
+     Fills its OBS box: the ball is at the bottom-centre, the target straight up. */
+  var TRACE_MS = SF.num('ms', 1200);
+  function renderTracer(sh) {
+    var e = $('d-tracer'); if (!e) return;
+    if (!sh) { e.innerHTML = ''; return; }
+    // Drawn in real pixels of this box so the line stays thin and solid. Start angle is real; the bend is scaled for visibility.
+    var W = e.clientWidth || 400, H = e.clientHeight || 800;
+    var dx = Math.max(-0.3, Math.min(0.3, sh.dir * 0.022)), cx = Math.max(-0.4, Math.min(0.4, sh.side / 4000));
+    var mid = W * (0.5 + dx), end = W * (0.5 + dx * 2 + cx);
+    e.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="tracer-svg">' +
+      '<path d="M' + (W / 2) + ' ' + H + ' Q ' + mid.toFixed(1) + ' ' + (H / 2) + ' ' + end.toFixed(1) + ' ' + (H * 0.02).toFixed(1) + '"/></svg>';
+    var path = e.querySelector('path'), len = path.getTotalLength();
+    path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+    path.getBoundingClientRect();
+    path.style.transition = 'stroke-dashoffset ' + TRACE_MS + 'ms cubic-bezier(.25,.6,.35,1)';
+    path.style.strokeDashoffset = 0;
+    e.classList.remove('fade');
+  }
+  function fadeTracer() { var e = $('d-tracer'); if (e) e.classList.add('fade'); }
+
+  function renderShape(sh, putt) {
+    var e = $('d-shape'); if (!e) return;
+    e.classList.remove('stale');
+    if (putt) { e.innerHTML = '<span class="shape-name">Putt</span>'; return; }
+    if (!sh) { e.innerHTML = '<span class="shape-name">—</span>'; return; }
+    e.innerHTML = shapeSvg(sh) + '<span class="shape-name">' + sh.name + '</span>';
+    e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash');
   }
 
   /* ---------- shot numbers ---------- */
@@ -64,6 +140,7 @@
     o.textContent = outcome || '';
     o.className = 'd-outcome' + (kind ? ' ' + kind : '');
   }
+  function setShapeTag(sh) { var t = $('d-shape-tag'); if (t) { t.textContent = sh ? sh.name : ''; t.style.display = sh ? '' : 'none'; } }
   function launch(d, flash) {
     setCell('c-speed', 'Ball speed', fmt(SF.mph(d.ballSpeedMs), 1), 'mph', flash);
     setCell('c-launch', 'Launch', fmt(d.launchAngleDeg, 1), '°', flash);
@@ -101,7 +178,9 @@
   }
 
   function resetAll() {
-    st = { hole: null, players: {}, active: null, stroke: null, multi: false };
+    st = { hole: null, players: {}, active: null, stroke: null, multi: false, remaining: [], order: [] };
+    setReady(false); setShapeTag(null); fadeTracer();
+    var se = $('d-shape'); if (se) se.innerHTML = '<span class="shape-name">—</span>';
     CELLS.forEach(function (id) { var c = $(id); if (c) setCell(id, c.querySelector('.k').textContent, '—'); });
     setLabel('Last shot', null); setStale(true);
     renderAddress();
@@ -120,27 +199,36 @@
             p.name = x.name; p.club = x.club; p.clubId = x.clubId; p.bag = x.bag; p.distM = x.distanceToHoleM; p.lie = x.lie; p.hand = x.handedness;
           });
           st.multi = (d.players || []).length > 1;
-          if (d.turn) st.active = d.turn.activeShooterId;
+          st.order = (d.players || []).map(function (x) { return x.playerId; });
+          (d.players || []).forEach(function (x) { player(x.playerId).holed = !!(x.hole && x.hole.holedOut); });
+          if (d.turn) { st.active = d.turn.activeShooterId; st.remaining = d.turn.remainingPlayerIds || []; }
+          if (d.readiness) setReady(!!d.readiness.ready && !!d.readiness.shotId);
           if (d.shot) st.stroke = d.shot.strokeNumber;
           if (d.lie && cur()) { cur().ud = d.lie.slopeUpDownDeg; cur().lr = d.lie.slopeLeftRightDeg; }
           renderAddress();
           break;
-        case 'match.started': st.multi = (d.playerIds || []).length > 1; break;
+        case 'match.started': st.multi = (d.playerIds || []).length > 1; st.order = d.playerIds || []; break;
+        case 'shot.ready_changed': setReady(!!d.ready && !!d.shotId); break;
         case 'player.joined': p = player(d.playerId); p.name = d.name; p.hand = d.handedness || p.hand; p.bag = d.bag || p.bag; break;
         case 'player.changed': if (d.current) { p = player(d.playerId); p.name = d.current.name; p.hand = d.current.handedness; } renderAddress(); break;
         case 'player.bag_changed': player(d.playerId).bag = d.bag; renderAddress(); break;
         case 'hole.started':
           st.hole = { number: d.holeNumber, par: d.par, yards: d.yards }; st.stroke = null;
+          Object.keys(st.players).forEach(function (id) { st.players[id].holed = false; });
+          st.remaining = d.playerIds || st.remaining;
           st.multi = (d.playerIds || []).length > 1 || st.multi;
           renderAddress();
           break;
         case 'turn.changed': st.active = d.currentPlayerId; renderAddress(); break;
+        case 'player.left': st.order = st.order.filter(function (id) { return id !== d.playerId; }); st.remaining = st.remaining.filter(function (id) { return id !== d.playerId; }); renderAddress(); break;
         case 'shot.initialized':
           st.active = d.playerId; st.stroke = d.strokeNumber;
           p = player(d.playerId);
           if (d.club) { p.club = d.club; p.clubId = d.clubId; }
           p.distM = d.distanceToHoleM; p.ud = p.lr = null;
           setStale(true); setLabel('Last shot', null);
+          var se2 = $('d-shape'); if (se2) se2.classList.add('stale');
+          fadeTracer();
           renderAddress();
           break;
         case 'player.club_changed':
@@ -150,17 +238,24 @@
           p = player(d.playerId); if (d.surface) p.lie = d.surface; p.ud = d.slopeUpDownDeg; p.lr = d.slopeLeftRightDeg; renderAddress();
           break;
         case 'shot.launched':
+          setReady(false);                       // ball is struck: the ring goes away immediately
           st.lastSide = d.sideSpinRpm;
+          var pl = player(d.playerId), putt = pl.club === 'Putter';
+          var sh = putt ? null : SF.shotShape(d.directionDeg, d.sideSpinRpm, pl.hand);
+          renderShape(sh, putt); setShapeTag(sh); renderTracer(sh);
           setStale(false); setLabel('This shot', null);
           launch(d, true); clearResult();
           break;
         case 'shot.completed':
+          setReady(false);
           p = player(d.playerId); p.distM = d.endDistToHoleM; if (d.lie) p.lie = d.lie;
+          if (d.outcome === 'Holed') { p.holed = true; st.remaining = st.remaining.filter(function (id) { return id !== d.playerId; }); }
           setStale(false);
           var b = outcomeBadge(d); setLabel(d.isPutt ? 'Putt' : 'This shot', b[0], b[1]);
           result(d, true); renderAddress();
           break;
         case 'context.invalidated': resetAll(); break;
+        case 'match.ended': setReady(false); break;
       }
     }
   };

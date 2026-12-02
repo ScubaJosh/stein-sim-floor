@@ -39,7 +39,7 @@
     var host = SF.params.get('host') || '127.0.0.1';  // 127.0.0.1, not localhost: the sim is IPv4-only
     var port = SF.num('port', 9770);
     var tokenKey = 'steinfloor_token_' + opts.key;
-    var ws, timer, backoff = 1000, lastSeq = 0, serverId = null, retryAfter = 0;
+    var ws, timer, refreshTimer, backoff = 1000, lastSeq = 0, serverId = null, retryAfter = 0;
 
     function getToken() {
       if (SF.params.get('token')) return SF.params.get('token');
@@ -97,6 +97,11 @@
             lastSeq = m.seq;
             if (SF.debug) SF.debug(m.event, m.data);
             opts.onEvent(m.event, m.data || {}, m);
+            // The turn list ("who's still to play") lives only in the snapshot, so refresh it after turns.
+            if (/^(turn\.changed|shot\.completed|hole\.started)$/.test(m.event)) {
+              clearTimeout(refreshTimer);
+              refreshTimer = setTimeout(function () { send({ type: 'state.get', id: 'turns' }); }, 400);
+            }
             break;
         }
       };
