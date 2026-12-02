@@ -301,7 +301,8 @@
     return ({ '-2': 'eagle', '-1': 'birdie', '0': 'par', '1': 'bogey', '2': 'double' })[g2] || 'triple';
   };
 
-  SF.fxHandle = function (ev, d) {
+  SF.fxHandle = function (ev, d, meta) {
+    var live = !(meta && meta.replay);   // caught-up history updates state but never replays an animation
     switch (ev) {
       case 'state.snapshot':
         if (d.session) st.matchId = d.session.matchId;
@@ -318,7 +319,7 @@
       case 'hole.started':
         st.hole = { number: d.holeNumber, par: d.par, yards: d.yards, strokeIndex: d.strokeIndex };
         st.players = (d.playerIds || []).length || st.players;
-        SF.fx.holeIntro(st.hole, d.holeNumber === 1 ? st.course : null);
+        if (live) SF.fx.holeIntro(st.hole, d.holeNumber === 1 ? st.course : null);
         break;
       case 'score.updated': {
         if (!d.holedOut || d.reason === 'corrected') break;
@@ -326,7 +327,7 @@
         if (st.celebrated[key]) break;               // once per player per hole
         st.celebrated[key] = 1;
         var kind = SF.classify(d);
-        if (kind) SF.fx.celebrate(kind, {
+        if (kind && live) SF.fx.celebrate(kind, {
           strokes: d.holeStrokes, toPar: d.grossToPar, hole: d.holeNumber,
           name: st.players > 1 ? st.names[d.playerId] : null
         });
@@ -336,7 +337,7 @@
         Object.keys(st.celebrated).forEach(function (k) { if (k.split('|')[2] === String(d.playerId)) delete st.celebrated[k]; });
         break;
       case 'match.ended':
-        if (d.reason === 'completed') SF.fx.roundEnd(d.standings, st.names, st.course);
+        if (d.reason === 'completed' && live) SF.fx.roundEnd(d.standings, st.names, st.course);
         break;
     }
   };

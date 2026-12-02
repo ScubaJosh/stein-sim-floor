@@ -3,6 +3,12 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
+  var NOOP = { textContent: '', innerHTML: '', style: {}, className: '', classList: { add: function () {}, remove: function () {}, toggle: function () {} }, querySelector: function () { return null; } };
+  var el = function (id) { return $(id) || NOOP; };   // pages that show only some tiles simply skip the rest
+  function setStale(on) {
+    el('d-grid').classList.toggle('stale', on);
+    Array.prototype.forEach.call(document.querySelectorAll('.cell'), function (c) { c.classList.toggle('stale', on); });
+  }
   var st = { hole: null, players: {}, active: null, stroke: null, multi: false };
 
   function player(id) { return st.players[id] || (st.players[id] = { name: null, club: null, clubId: null, bag: null, distM: null, lie: null, ud: null, lr: null, hand: 'RH' }); }
@@ -18,14 +24,14 @@
   /* ---------- top + address section ---------- */
   function renderAddress() {
     var h = st.hole, p = cur();
-    $('d-hole').textContent = h ? ('Hole ' + h.number + ' · Par ' + h.par + (h.yards ? ' · ' + h.yards + ' yds' : '')) : 'Stein Golf';
+    el('d-hole').textContent = h ? ('Hole ' + h.number + ' · Par ' + h.par + (h.yards ? ' · ' + h.yards + ' yds' : '')) : 'Stein Golf';
     var right = [];
     if (st.multi && p && p.name) right.push(p.name);
     if (st.stroke) right.push('Shot ' + st.stroke);
-    $('d-shot').textContent = right.join(' · ');
-    $('d-club').textContent = clubLabel(p);
+    el('d-shot').textContent = right.join(' · ');
+    el('d-club').textContent = clubLabel(p);
 
-    var pin = $('d-pin');
+    var pin = el('d-pin');
     if (p && p.distM === 0) pin.innerHTML = 'In the cup';
     else if (p && p.distM != null) {
       pin.innerHTML = onGreen(p) ? fmt(SF.ft(p.distM)) + '<small>FT TO CUP</small>' : fmt(SF.yd(p.distM)) + '<small>YDS TO PIN</small>';
@@ -39,20 +45,21 @@
       var above = (p.lr > 0) === (p.hand !== 'LH');
       lie.push('Ball ' + (above ? 'above' : 'below') + ' feet ' + Math.abs(p.lr).toFixed(1) + '°');
     }
-    $('d-lie').innerHTML = lie.join(' · ');
-    $('data').classList.toggle('idle', !h);
+    el('d-lie').innerHTML = lie.join(' · ');
+    el('data').classList.toggle('idle', !h);
   }
 
   /* ---------- shot numbers ---------- */
   var CELLS = ['c-speed', 'c-launch', 'c-spin', 'c-dir', 'c-carry', 'c-total', 'c-apex', 'c-left'];
   function setCell(id, k, v, unit, flash) {
-    var c = $(id); c.querySelector('.k').textContent = k;
+    var c = $(id); if (!c) return;
+    c.querySelector('.k').textContent = k;
     c.querySelector('.v').innerHTML = v + (unit && v !== '—' ? '<small>' + unit + '</small>' : '');
     if (flash && v !== '—') { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
   }
   function setLabel(text, outcome, kind) {
-    $('d-label-text').textContent = text;
-    var o = $('d-outcome');
+    el('d-label-text').textContent = text;
+    var o = el('d-outcome');
     o.style.display = outcome ? '' : 'none';
     o.textContent = outcome || '';
     o.className = 'd-outcome' + (kind ? ' ' + kind : '');
@@ -95,8 +102,8 @@
 
   function resetAll() {
     st = { hole: null, players: {}, active: null, stroke: null, multi: false };
-    CELLS.forEach(function (id) { setCell(id, $(id).querySelector('.k').textContent, '—'); });
-    setLabel('Last shot', null); $('d-grid').classList.add('stale');
+    CELLS.forEach(function (id) { var c = $(id); if (c) setCell(id, c.querySelector('.k').textContent, '—'); });
+    setLabel('Last shot', null); setStale(true);
     renderAddress();
   }
 
@@ -133,7 +140,7 @@
           p = player(d.playerId);
           if (d.club) { p.club = d.club; p.clubId = d.clubId; }
           p.distM = d.distanceToHoleM; p.ud = p.lr = null;
-          $('d-grid').classList.add('stale'); setLabel('Last shot', null);
+          setStale(true); setLabel('Last shot', null);
           renderAddress();
           break;
         case 'player.club_changed':
@@ -144,12 +151,12 @@
           break;
         case 'shot.launched':
           st.lastSide = d.sideSpinRpm;
-          $('d-grid').classList.remove('stale'); setLabel('This shot', null);
+          setStale(false); setLabel('This shot', null);
           launch(d, true); clearResult();
           break;
         case 'shot.completed':
           p = player(d.playerId); p.distM = d.endDistToHoleM; if (d.lie) p.lie = d.lie;
-          $('d-grid').classList.remove('stale');
+          setStale(false);
           var b = outcomeBadge(d); setLabel(d.isPutt ? 'Putt' : 'This shot', b[0], b[1]);
           result(d, true); renderAddress();
           break;

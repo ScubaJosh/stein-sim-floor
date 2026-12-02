@@ -5,10 +5,13 @@ Floor projection for the Stein Golf sim bay. It works with Pureplay and runs as 
 | Source | What it shows | File |
 |---|---|---|
 | **Stein logo** | Static logo above the hitting area | `assets/stein-logo-cream.png` (also `-white`, `-gold`) |
-| **Data panel** | Hole, club in hand, distance to pin, lie and slope, then ball speed, launch, spin, start line, carry, total, apex and what's left after each shot | `data.html` |
+| **Data panel** | Hole, club in hand, distance to pin, lie and slope, then ball speed, launch, spin, start line, carry, total, apex and what's left after each shot, all in one block | `data.html` |
+| **Single tiles** | Any one of those items on its own, so you can place each one anywhere | `tile.html?show=…` |
 | **Animations** | Hole intros, score celebrations (hole in one, albatross, eagle, birdie, par, bogey, double, triple+, snowman) and round summary, with sound | `fx.html` |
 
 It reads live from the sim's Accessory API (`ws://127.0.0.1:9770`, read-only). It cannot play shots or change anything in the game.
+
+**One connection for everything.** However many tiles you add, the sim sees one app, **"Stein Floor"**. The first Stein source to load connects and passes events to the others. If that source is refreshed or removed, another takes over on its own with the saved key, so there is no new approval.
 
 ## One-time setup
 
@@ -43,8 +46,24 @@ Create a scene named **Floor** and add three sources.
 
 Turn on **Refresh browser when scene becomes active** for both browser sources. Then right-click the **Floor** scene and choose **Fullscreen Projector (Scene) → [the floor projector]**. In OBS Settings > General, turn on **Save projectors on exit** so the floor comes back on its own.
 
-### 4. Approve the two connections
-The first time each browser source loads, Pureplay asks you to approve **"Stein Floor - Data Panel"** and **"Stein Floor - Animations"**. Approve both. They save their keys and reconnect silently from then on, including after Pureplay restarts.
+**d) Single tiles (optional, instead of or alongside the data panel)** – one *Browser* source per item, *Local file* unticked, URL like
+`file:///C:/Stein/stein-sim-floor/tile.html?show=club`
+
+| `show=` | Shows | Suggested size |
+|---|---|---|
+| `club` | Club in hand (your bag's name for it) | 900 × 250 |
+| `pin` | Yards to pin, or feet to the cup on the green | 700 × 220 |
+| `hole` | Hole · Par · Yards | 1200 × 140 |
+| `shot` | Shot number (and player name in multiplayer) | 600 × 140 |
+| `lie` | Lie, uphill/downhill, ball above/below feet | 1300 × 110 |
+| `result` | "This shot" / "Last shot" plus where it finished (Fairway, Green, Holed, OB…) | 900 × 120 |
+| `ballspeed` `launch` `spin` `startline` | Ball data, the instant it's hit | 600 × 300 each |
+| `carry` `total` `apex` `left` | Shot result when the ball stops (on putts: putt length, starting distance, side spin, feet left) | 600 × 300 each |
+
+Extras: `&align=center` or `&align=right`; `&label=0` hides the small label for a bigger number; `show=carry,total` stacks two in one source. Text scales to the box you draw, so resize freely in OBS.
+
+### 4. Approve the connection
+The first Stein source to load makes Pureplay ask you to approve **"Stein Floor"**. Approve it once. It saves its key and reconnects silently from then on, including after Pureplay restarts.
 
 ### 5. Orientation
 Text faces "up" in each source. Use OBS's **Transform** (right-click → Transform → Rotate 90°/180°, or Flip) on each source so it reads correctly from your stance.
@@ -66,6 +85,7 @@ Text faces "up" in each source. Use OBS's **Transform** (right-click → Transfo
 | `status` | `data.html?status=0` | Hide the small connection line in the corner |
 | `host` / `port` | `?host=192.168.1.20` | Point at a sim on another PC (that PC's Pureplay must allow *Your network*) |
 | `debug` | `?debug=1` | Show the raw event feed |
+| `shared` | `?shared=0` | Make this source connect on its own instead of sharing |
 | `demo` | `?demo=1` / `?demo=fast` | Play the scripted demo round |
 
 ## Notes

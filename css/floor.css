@@ -96,3 +96,28 @@ body.preview-bg{background:#000}
 
 /* demo help */
 #help{position:fixed;right:2vmin;bottom:2vmin;font-size:2.2vmin;color:var(--dim);text-align:right;line-height:1.5}
+
+/* ================= SINGLE TILES (tile.html) =================
+   Sized from the source's height (vh) so text fills whatever box you draw in OBS. */
+.tile-page #tiles{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:3vh 3vw;gap:2vh}
+.tile-page #tiles.align-center{align-items:center;text-align:center}
+.tile-page #tiles.align-right{align-items:flex-end;text-align:right}
+.tile-page .t-cell .k{font-size:17vh;letter-spacing:.2em}
+.tile-page .t-cell .v{font-size:58vh;line-height:1}
+.tile-page.no-label .t-cell .k{display:none}
+.tile-page.no-label .t-cell .v{font-size:78vh}
+.tile-page .cell.stale{opacity:.38;transition:opacity .5s}
+.tile-page .t-club{font-family:var(--serif);font-weight:600;font-size:72vh;line-height:1;color:var(--cream);white-space:nowrap}
+.tile-page .t-pin{font-size:60vh;line-height:1}
+.tile-page .t-pin small{font-size:.3em}
+.tile-page .t-hole{font-size:42vh;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.tile-page .t-shot{font-size:42vh;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--cream);white-space:nowrap}
+.tile-page .t-lie{font-size:34vh;min-height:0;white-space:nowrap}
+.tile-page .t-result{font-size:30vh}
+/* stacking two or more tiles in one source: shrink to share the height */
+.tile-page #tiles.n2 > *{zoom:.48}
+.tile-page #tiles.n3 > *{zoom:.32}
+.tile-page #tiles.n4 > *{zoom:.24}
+.cell .v{transform-origin:left center}
+.tile-page #tiles.align-center .cell .v{transform-origin:center}
+.tile-page #tiles.align-right .cell .v{transform-origin:right center}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stein Floor — Tile</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/floor.css">
+</head>
+<body class="tile-page">
+<!-- One OBS Browser Source per tile:  tile.html?show=club   (see README for the list and sizes).
+     Combine with commas to stack several in one source: tile.html?show=carry,total -->
+<div id="tiles"></div>
+<div id="status"></div>
+<script>
+  (function () {
+    var P = new URLSearchParams(location.search);
+    var CELL = { ballspeed: ['c-speed', 'Ball speed'], launch: ['c-launch', 'Launch'], spin: ['c-spin', 'Back spin'], startline: ['c-dir', 'Start line'],
+                 carry: ['c-carry', 'Carry'], total: ['c-total', 'Total'], apex: ['c-apex', 'Apex'], left: ['c-left', 'To pin'] };
+    var OTHER = {
+      hole:   '<div class="t-hole" id="d-hole">Stein Golf</div>',
+      shot:   '<div class="t-shot" id="d-shot"></div>',
+      club:   '<div class="t-club" id="d-club">—</div>',
+      pin:    '<div class="t-pin d-pin" id="d-pin"></div>',
+      lie:    '<div class="t-lie d-lie" id="d-lie"></div>',
+      result: '<div class="t-result d-label"><span id="d-label-text">Last shot</span><span class="d-outcome" id="d-outcome" style="display:none"></span></div>'
+    };
+    var show = (P.get('show') || 'club').toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    var html = show.map(function (k) {
+      if (CELL[k]) return '<div class="cell t-cell" id="' + CELL[k][0] + '"><div class="k">' + CELL[k][1] + '</div><div class="v">—</div></div>';
+      return OTHER[k] || '<div class="t-lie">Unknown tile “' + k.replace(/[<>&"]/g, '') + '”</div>';
+    }).join('');
+    var box = document.getElementById('tiles');
+    box.innerHTML = html;
+    box.className = 'n' + show.length + ' align-' + (P.get('align') || 'left');
+    if (P.get('label') === '0') document.body.classList.add('no-label');
+    document.title = 'Stein Floor — ' + show.join(', ');
+  })();
+</script>
+<script src="js/pureplay.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/data.js"></script>
+<script src="js/boot.js"></script>
+<script>
+  SF.data.init();
+  SF.boot({ key: 'tile', name: 'Stein Floor - Tile', onEvent: SF.data.handle });
+</script>
+</body>
+</html>
