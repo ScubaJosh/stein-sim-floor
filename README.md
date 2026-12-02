@@ -80,6 +80,10 @@ Text faces "up" in each source. Use OBS's **Transform** (right-click → Transfo
 - **Demo round:** add `?demo=1` to a source's file path (OBS: untick Local file and use the URL `file:///C:/Stein/stein-sim-floor/fx.html?demo=1`). It plays a 9-hole round that hits every animation. Use `?demo=fast` for a quicker one.
 - **Test keys:** right-click the Animations source → **Interact**, then press:
   `1` Ace · `2` Albatross · `3` Eagle · `4` Birdie · `5` Par · `6` Bogey · `7` Double · `8` Triple · `9` Snowman · `H` Hole intro · `R` Round summary
+- **Test keys on the tiles and data panel:** right-click a tile → **Interact**, click inside, then press:
+  `1` Straight · `2` Fade · `3` Draw · `4` Slice · `5` Hook · `6` Push · `7` Pull · `8` Push Draw · `9` Pull Fade · `R` toggle the ready ring.
+  Each key fakes a 7-iron on that one source: ready ring appears, then 1.5 s later the "hit" (ring vanishes, shape, tracer and ball numbers update), then the result numbers.
+- **Tile gallery:** open `gallery.html` in Chrome to see every tile at its suggested size with sample data, so you can plan the layout.
 - **Preview everything at once:** open `preview.html` in Chrome. It shows the logo, the data panel and the animations together on a black "floor" with the demo round. Click once to turn on sound.
 - **Mock sim (developers):** `npm install`, then `npm run mock`. This runs a fake Accessory API on port 9770 that pairs and plays the demo round, so you can test the live connection code.
 

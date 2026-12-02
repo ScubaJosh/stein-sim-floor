@@ -65,6 +65,23 @@
       }
     }
 
+    // ?sample=1 — show a fixed example shot (for gallery.html and layout planning). No connection.
+    if (SF.params.get('sample') === '1') {
+      SF.status('Sample data', 'ok');
+      var P1 = { playerId: 1, name: 'Joshua', handedness: 'RH', club: 'Iron7', clubId: null, distanceToHoleM: 139, lie: 'Fairway' };
+      var P2 = { playerId: 2, name: 'Will', handedness: 'RH', club: 'Driver', clubId: null, distanceToHoleM: 160, lie: 'Rough' };
+      [
+        ['state.snapshot', { session: { matchActive: true, matchId: 'sample' }, course: { displayName: 'Stein Demo Links' }, hole: { number: 7, par: 4, yards: 412 },
+          turn: { activeShooterId: 1, remainingPlayerIds: [1, 2] }, players: [P1, P2], lie: { surface: 'Fairway', slopeUpDownDeg: 1.8, slopeLeftRightDeg: -0.9 }, readiness: { ready: false, shotId: null } }],
+        ['shot.initialized', { shotId: 's', playerId: 1, strokeNumber: 2, club: 'Iron7', distanceToHoleM: 139 }],
+        ['lie.changed', { shotId: 's', playerId: 1, surface: 'Fairway', slopeUpDownDeg: 1.8, slopeLeftRightDeg: -0.9 }],
+        ['shot.launched', { shotId: 's', playerId: 1, ballSpeedMs: 53.4, launchAngleDeg: 17.6, directionDeg: 1.4, backSpinRpm: 6480, sideSpinRpm: 650 }],
+        ['shot.completed', { shotId: 's', playerId: 1, strokeNumber: 2, outcome: 'Green', isPutt: false, carryM: 133.2, totalM: 137.5, apexM: 27.4, startDistToHoleM: 139, endDistToHoleM: 5.5, lie: 'Green', holeStrokes: 2 }],
+        ['shot.ready_changed', { shotId: 's2', playerId: 1, ready: true }]
+      ].forEach(function (e, i) { setTimeout(function () { deliver(e[0], e[1]); }, 150 + i * 120); });
+      return;
+    }
+
     if (!shared) { lead(); return; }
 
     ch = new BroadcastChannel(CHANNEL + (demo ? '-demo' : ''));

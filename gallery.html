@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stein Floor — Tile Gallery</title>
+<style>
+  html,body{margin:0;background:#1b1c1a;color:#c9c6ba;font:15px/1.4 system-ui,sans-serif}
+  h1{font-weight:600;font-size:22px;margin:24px 28px 4px;color:#eeece2}
+  p.lead{margin:0 28px 20px;color:#8c8a80}
+  .grid{display:flex;flex-wrap:wrap;gap:22px;padding:0 28px 40px;align-items:flex-start}
+  figure{margin:0;background:#262724;border-radius:10px;padding:12px}
+  figcaption{font-size:13px;margin-top:8px;color:#8c8a80}
+  figcaption b{color:#eeece2;font-weight:600}
+  figcaption code{color:#d9b46a}
+  .frame{overflow:hidden;background:#000;border-radius:4px;position:relative}
+  .frame iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0}
+</style>
+</head>
+<body>
+<h1>Stein Floor — tile gallery</h1>
+<p class="lead">Every tile with sample data (hole 7, a 7 iron that faded onto the green). Shown at half of the suggested OBS size; the black is what the projector leaves dark.</p>
+<div class="grid" id="grid"></div>
+<script>
+  var T = [
+    ['player', 800, 220, 'Who is hitting'], ['next', 800, 260, 'Who is up next (multiplayer)'], ['hole', 1200, 140, 'Hole · par · yards'],
+    ['shot', 600, 140, 'Shot number'], ['club', 900, 250, 'Club in hand'], ['pin', 700, 220, 'Distance to pin / cup'],
+    ['lie', 1300, 110, 'Lie and slope'], ['ready', 400, 400, 'Ready to hit (vanishes on impact)'], ['shape', 800, 300, 'Shot shape'],
+    ['tracer', 400, 1000, 'Tracer (ball at bottom centre)'], ['result', 900, 120, 'This shot + where it finished'],
+    ['ballspeed', 600, 300, 'Ball speed'], ['launch', 600, 300, 'Launch angle'], ['spin', 600, 300, 'Back spin'], ['startline', 600, 300, 'Start line'],
+    ['carry', 600, 300, 'Carry'], ['total', 600, 300, 'Total'], ['apex', 600, 300, 'Apex'], ['left', 600, 300, 'Left to pin']
+  ];
+  var S = 0.5, g = document.getElementById('grid');
+  T.forEach(function (t) {
+    var w = t[1], h = t[2], f = document.createElement('figure');
+    f.innerHTML = '<div class="frame" style="width:' + w * S + 'px;height:' + h * S + 'px">' +
+      '<iframe src="tile.html?show=' + t[0] + '&sample=1&status=0" width="' + w + '" height="' + h + '" style="transform:scale(' + S + ')"></iframe></div>' +
+      '<figcaption><b>' + t[3] + '</b><br><code>tile.html?show=' + t[0] + '</code> · ' + w + ' × ' + h + '</figcaption>';
+    g.appendChild(f);
+  });
+  // full data panel, for comparison
+  var f = document.createElement('figure');
+  f.innerHTML = '<div class="frame" style="width:800px;height:450px"><iframe src="data.html?sample=1&status=0" width="1600" height="900" style="transform:scale(.5)"></iframe></div>' +
+    '<figcaption><b>Full data panel (everything in one block)</b><br><code>data.html</code> · 1600 × 900</figcaption>';
+  g.appendChild(f);
+</script>
+</body>
+</html>

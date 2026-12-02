@@ -103,17 +103,17 @@ body.preview-bg{background:#000}
 .tile-page #tiles.align-center{align-items:center;text-align:center}
 .tile-page #tiles.align-right{align-items:flex-end;text-align:right}
 .tile-page .t-cell .k{font-size:17vh;letter-spacing:.2em}
-.tile-page .t-cell .v{font-size:58vh;line-height:1}
+.tile-page .t-cell .v{font-size:min(58vh,15vw);line-height:1}
 .tile-page.no-label .t-cell .k{display:none}
-.tile-page.no-label .t-cell .v{font-size:78vh}
+.tile-page.no-label .t-cell .v{font-size:min(78vh,20vw)}
 .tile-page .cell.stale{opacity:.38;transition:opacity .5s}
 .tile-page .t-club{font-family:var(--serif);font-weight:600;font-size:72vh;line-height:1;color:var(--cream);white-space:nowrap}
 .tile-page .t-pin{font-size:60vh;line-height:1}
 .tile-page .t-pin small{font-size:.3em}
-.tile-page .t-hole{font-size:42vh;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
-.tile-page .t-shot{font-size:42vh;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--cream);white-space:nowrap}
+.tile-page .t-hole{font-size:min(42vh,4.4vw);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.tile-page .t-shot{font-size:min(42vh,5.4vw);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--cream);white-space:nowrap}
 .tile-page .t-lie{font-size:34vh;min-height:0;white-space:nowrap}
-.tile-page .t-result{font-size:30vh}
+.tile-page .t-result{font-size:30vh;gap:.8em}
 /* stacking two or more tiles in one source: shrink to share the height */
 .tile-page #tiles.n2 > *{zoom:.48}
 .tile-page #tiles.n3 > *{zoom:.32}
