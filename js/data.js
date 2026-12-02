@@ -90,9 +90,14 @@
      ?target=left. Only the arrow turns; text stays upright. Lateral +l means the golfer's right
      (right-handed golfer), which is where a fade or slice bends. */
   var TARGET = (SF.params.get('target') || 'up').toLowerCase();
+  var MIRROR = SF.params.get('mirror') === '1';   // projector image flipped: bend the other way
   function frame(W, H, pad) {
     // returns map(a, l): a = 0 at the ball .. 1 at the target, l = sideways offset in "cross units"
     pad = pad || 0;
+    var f = rawFrame(W, H, pad);
+    return MIRROR ? function (a, l) { return f(a, -l); } : f;
+  }
+  function rawFrame(W, H, pad) {
     if (TARGET === 'left')  return function (a, l) { return [W - pad - a * (W - 2 * pad), H / 2 - l]; };
     if (TARGET === 'right') return function (a, l) { return [pad + a * (W - 2 * pad), H / 2 + l]; };
     if (TARGET === 'down')  return function (a, l) { return [W / 2 - l, pad + a * (H - 2 * pad)]; };
