@@ -203,16 +203,22 @@
       add({ t: 'streak', x: W * rnd(0.55, 0.95), y: H * rnd(0.2, 0.8), vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: U() * rnd(0.3, 0.7), c: pick(colors), life: rnd(0.6, 1.2), max: 1.2 });
     }
   }
-  function eagles(n) {
+  function eagles(n, dir) {
+    // dir: 'up' (bottom to top) or 'ltr' (left to right). Custom art is drawn head-up.
+    dir = dir || 'ltr';
     if (SF.art.eagle) {
       for (var j = 0; j < n; j++) (function (j) {
         setTimeout(function () {
-          var fromLeft = Math.random() < 0.5;
-          var e = el('fx-eagle-fly ' + (fromLeft ? 'ltr' : 'rtl'), '<div class="inner">' + SF.art.eagle + '</div>');
-          e.style.top = rnd(12, 62) + '%';
-          e.style.animationDuration = rnd(4.2, 5.4) + 's';
+          var e = el('fx-eagle-fly dir-' + dir, '<div class="inner">' + SF.art.eagle + '</div>', null);
+          var size = rnd(16, 30);                                     // vmin: near birds big, far birds small
+          e.style.width = size + 'vmin'; e.style.height = (size * 0.5) + 'vmin';
+          e.style.zIndex = Math.round(size);
+          if (dir === 'up') e.style.left = 'calc(' + rnd(4, 84) + '% )'; else e.style.top = rnd(6, 80) + '%';
+          e.style.animationDuration = (5.6 - size / 12 + rnd(-0.4, 0.4)).toFixed(2) + 's';   // nearer = faster
+          var flapMs = rnd(0.32, 0.46).toFixed(2) + 's';
           if (!wireWings(e, [['wing-left', 'cw-left', '100% 50%'], ['wing-right', 'cw-right', '0% 50%']])) e.classList.add('squash');
-        }, j * 700);
+          Array.prototype.forEach.call(e.querySelectorAll('.custom-fold'), function (w) { w.style.animationDuration = flapMs; });
+        }, j * rnd(180, 330));
       })(j);
       return;
     }
@@ -283,6 +289,7 @@
     albatross: function (i) {
       add({ t: 'flash', c: '#FFF4D6', a: 0.8, life: 0.7, max: 0.7 });
       add({ t: 'rays', bg: true, x: W / 2, y: H / 2, a0: 0, life: 9, max: 9 });
+      if (SF.art.albatross) el('fx-albatross', SF.art.albatross, null);
       fireworks(7000, 280, PARTY); confetti(140, PARTY);
       text([{ cls: 'fx-title', anim: 'in-stamp', text: 'Albatross', delay: 0.3 }, { cls: 'fx-sub', anim: 'in-rise', text: sub(i, over(i.toPar)), delay: 1 }, { cls: 'fx-line', anim: 'in-fade', text: 'Rarer than an ace.', delay: 2.2 }]);
       snd('albatross'); return 9000;
@@ -292,7 +299,7 @@
       add({ t: 'flash', c: '#FFF4D6', a: 0.6, life: 0.6, max: 0.6 });
       var head = el('fx-eaglehead', SF.art['eagle-head'] || EAGLE_HEAD, 0.2);
       setTimeout(function () { head.classList.add('away'); }, 1900);
-      setTimeout(function () { fireworks(5200, 380, GOLD.concat(['#3FA56B'])); confetti(90, GOLD); }, 1900);
+      setTimeout(function () { eagles(9, 'up'); fireworks(5200, 380, GOLD.concat(['#3FA56B'])); confetti(90, GOLD); }, 1900);
       text([{ cls: 'fx-title', anim: 'in-stamp', text: 'Eagle', delay: 2.1 }, { cls: 'fx-sub', anim: 'in-rise', text: sub(i, over(i.toPar)), delay: 2.7 }]);
       snd('eagle'); return 9000;
     },
@@ -354,7 +361,7 @@
       el('fx-eaglehead side left', art, null);
       el('fx-eaglehead side right', art, null);
       streaks(50, GOLD);
-      setTimeout(function () { eagles(3); streaks(50, PARTY); fireworks(6000, 300, PARTY); confetti(120, PARTY); }, 1600);
+      setTimeout(function () { eagles(10, 'ltr'); streaks(50, PARTY); fireworks(6000, 300, PARTY); confetti(120, PARTY); }, 1600);
       text([{ cls: 'fx-title', anim: 'in-stamp', text: 'Amazing Drive', style: 'font-size:12vmin', delay: 1.4 },
         { cls: 'fx-sub', anim: 'in-rise', text: driveSub(i), delay: 2 }, { cls: 'fx-line', anim: 'in-fade', text: pick(DRIVE_LINES), delay: 2.8 }]);
       snd('driveAmazing'); return 9500;
@@ -366,10 +373,11 @@
                        set data-origin="80% 90%" on it to say where the shoulder is. No wing group: the whole bird flutters.
        eagle.svg       eagle that flies across the floor on Amazing Drive. Groups id="wing-left" / id="wing-right" flap;
                        none: the whole bird flaps. Draw it facing right; it is mirrored when flying left.
-       eagle-head.svg  screaming head that slams in on Amazing Drive.
+       eagle-head.svg  screaming head that slams in on Eagle and (two of them) on Amazing Drive.
+       albatross.svg   bird that glides across on Albatross (draw it flying left).
      A transparent .png with the same name works too. Missing files fall back to the built-in art. */
   SF.art = {};
-  ['birdie', 'eagle', 'eagle-head'].forEach(function (n) {
+  ['birdie', 'eagle', 'eagle-head', 'albatross'].forEach(function (n) {
     function tryPng() {   // no SVG: a transparent PNG works too (no separate wings, so the whole bird flaps)
       var img = new Image();
       img.onload = function () { if (!SF.art[n]) SF.art[n] = '<img class="art-img" alt="" src="assets/art/' + n + '.png">'; };
@@ -396,6 +404,8 @@
         w.style.setProperty('--fa', fl[0] + 'deg'); w.style.setProperty('--fb', fl[1] + 'deg'); w.style.setProperty('--fs', isFinite(fl[2]) ? fl[2] : 1);
         w.classList.add('custom-flap');
       }
+      var fold = parseFloat(w.getAttribute('data-fold'));
+      if (isFinite(fold)) { w.style.setProperty('--fold', fold); w.classList.add('custom-fold'); }   // seen from above: the wing folds in toward the body
     });
     return found;
   }

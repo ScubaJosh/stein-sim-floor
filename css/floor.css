@@ -186,27 +186,10 @@ body.preview-bg{background:#000}
 /* custom artwork */
 .fx-birdie.squash .bob svg{animation:flutter .14s ease-in-out infinite alternate}
 @keyframes flutter{0%{transform:scaleY(1)}100%{transform:scaleY(.86) translateY(2%)}}
-.fx-eagle-fly{position:absolute;width:24vmin;height:20vmin;filter:drop-shadow(0 0 1.6vmin rgba(243,213,142,.6));animation:fly-ltr 5s linear forwards}
-.fx-eagle-fly.rtl{animation-name:fly-rtl}
-.fx-eagle-fly .inner{width:100%;height:100%;animation:bird-bob 1.1s ease-in-out infinite alternate}
-.fx-eagle-fly svg{width:100%;height:100%;display:block;overflow:visible}
-.fx-eagle-fly.rtl svg{transform:scaleX(-1)}
-.fx-eagle-fly.squash svg{animation:eagle-squash .3s ease-in-out infinite alternate}
-.fx-eagle-fly.rtl.squash svg{animation-name:eagle-squash-r}
-.fx-eagle-fly .cw-left{animation:cw-left .3s ease-in-out infinite alternate}
-.fx-eagle-fly .cw-right{animation:cw-right .3s ease-in-out infinite alternate}
-@keyframes fly-ltr{0%{left:-30vmin}100%{left:110%}}
-@keyframes fly-rtl{0%{left:110%}100%{left:-30vmin}}
-@keyframes eagle-squash{0%{transform:scaleY(1)}100%{transform:scaleY(.7)}}
-@keyframes eagle-squash-r{0%{transform:scaleX(-1) scaleY(1)}100%{transform:scaleX(-1) scaleY(.7)}}
-@keyframes cw-left{0%{transform:rotate(14deg)}100%{transform:rotate(-22deg)}}
-@keyframes cw-right{0%{transform:rotate(-14deg)}100%{transform:rotate(22deg)}}
 
-.fx-eaglehead .art-img,.fx-birdie .art-img,.fx-eagle-fly .art-img{width:100%;height:100%;object-fit:contain;display:block}
+.fx-eaglehead .art-img,.fx-birdie .art-img,.fx-eagle-fly .art-img,.fx-albatross .art-img{width:100%;height:100%;object-fit:contain;display:block}
 .fx-birdie.squash .bob .art-img{animation:flutter .14s ease-in-out infinite alternate}
-.fx-eagle-fly.squash .art-img{animation:eagle-squash .3s ease-in-out infinite alternate}
-.fx-eagle-fly.rtl .art-img{transform:scaleX(-1)}
-.fx-eagle-fly.rtl.squash .art-img{animation-name:eagle-squash-r}
+
 
 /* custom wing stroke from data-flap */
 .fx-birdie .custom-flap{animation:custom-flap .16s ease-in-out infinite alternate !important}
@@ -224,3 +207,34 @@ body.preview-bg{background:#000}
 .fx-eaglehead.side.right{left:88%}
 .fx-eaglehead.side.right > *{transform:scaleX(-1)}
 @keyframes side-out{to{opacity:0}}
+
+/* flock of overhead eagles (custom art is drawn head-up) */
+.fx-eagle-fly{position:absolute;filter:drop-shadow(0 0 1.4vmin rgba(243,213,142,.55));animation-timing-function:linear;animation-fill-mode:forwards}
+.fx-eagle-fly .inner{width:100%;height:100%}
+.fx-eagle-fly svg,.fx-eagle-fly .art-img{width:100%;height:100%;display:block;overflow:visible}
+.fx-eagle-fly.dir-up{animation-name:fly-up;top:110%}
+.fx-eagle-fly.dir-ltr{animation-name:fly-ltr;left:-40vmin}
+.fx-eagle-fly.dir-ltr .inner{transform:rotate(90deg)}
+.fx-eagle-fly .inner{animation:bird-sway 1.6s ease-in-out infinite alternate}
+.fx-eagle-fly.dir-ltr .inner{animation-name:bird-sway-ltr}
+@keyframes fly-up{0%{top:110%}100%{top:-40%}}
+@keyframes fly-ltr{0%{left:-40vmin}100%{left:115%}}
+@keyframes bird-sway{0%{transform:translateX(-1vmin) rotate(-3deg)}100%{transform:translateX(1vmin) rotate(3deg)}}
+@keyframes bird-sway-ltr{0%{transform:rotate(87deg) translateX(-1vmin)}100%{transform:rotate(93deg) translateX(1vmin)}}
+.fx-eagle-fly .custom-fold{animation:wing-fold .4s ease-in-out infinite alternate}
+@keyframes wing-fold{0%{transform:scaleX(1) scaleY(1)}100%{transform:scaleX(var(--fold)) scaleY(1.06)}}
+.fx-eagle-fly.squash .inner > *{animation:eagle-squash .35s ease-in-out infinite alternate}
+@keyframes eagle-squash{0%{transform:scaleX(1)}100%{transform:scaleX(.7)}}
+
+/* albatross gliding across (art faces left) */
+.fx-albatross{position:absolute;width:78vmin;height:45vmin;top:40%;left:110%;filter:drop-shadow(0 0 1.8vmin rgba(255,255,255,.35));
+  animation:albatross-glide 7.5s cubic-bezier(.35,.1,.5,.9) .2s forwards}
+.fx-albatross > *{animation:albatross-bank 2.6s ease-in-out infinite alternate;transform-origin:50% 55%}
+@keyframes albatross-glide{0%{left:110%;top:52%}100%{left:-90vmin;top:6%}}
+@keyframes albatross-bank{0%{transform:rotate(-3deg) translateY(-1vmin)}100%{transform:rotate(4deg) translateY(1.5vmin)}}
+
+/* layering: titles always on top, eagle heads next, birds and particles behind */
+.fx-text{z-index:60}
+.card{z-index:60}
+.fx-eaglehead{z-index:55}
+.fx-albatross,.fx-birdie{z-index:40}

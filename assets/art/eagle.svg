@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 949 470">
+  <!-- Joshua's overhead bald eagle (background removed), head pointing up; wings beat from the shoulders. -->
+  <g id="wing-left" data-origin="44.7% 30.4%" data-fold="0.5"><image href="assets/art/eagle-wing-left.png" width="949" height="470"/></g>
+  <g id="wing-right" data-origin="55.3% 30.4%" data-fold="0.5"><image href="assets/art/eagle-wing-right.png" width="949" height="470"/></g>
+  <image href="assets/art/eagle-body.png" width="949" height="470"/>
+</svg>

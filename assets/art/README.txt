@@ -10,7 +10,11 @@ Put your own SVG artwork here (a transparent PNG with the same name works too, e
                   when it flies left). Optional groups id="wing-left" and id="wing-right" flap.
                   No wing groups: the whole bird flaps.
 
-  eagle-head.svg  Screaming eagle head that slams in at the start of Amazing Drive.
+  eagle-head.svg  Screaming eagle head: one on Eagle, two (mirrored) on Amazing Drive.
+
+  albatross.svg   Albatross that glides across on the Albatross celebration (draw it flying left).
+
+Overhead wings (seen from above) can fold instead of rotate: add data-fold="0.5" to the wing group.
 
 Tips: a transparent background, a viewBox, and bright colors with light edges show up best on a black floor.
 After adding or changing files, click "Refresh cache of current page" on the Animations source in OBS.

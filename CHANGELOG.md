@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7 — 2026-12-03
+- Joshua's overhead bald eagle replaces the drawn flying eagles; wings split from the body so they beat from the shoulders.
+- Eagle score: one eagle head, then a flock of 9 eagles flies bottom to top.
+- Amazing Drive (300+): two eagle heads, then a flock of 10 eagles flies left to right.
+- Albatross: Joshua's albatross glides across the floor, banking gently.
+- Titles stay on top of the birds.
+
 ## 1.6 — 2026-12-03
 - Birdie uses Joshua's songbird (background removed, wing split from the body so it flaps from the shoulder); it hovers beside the title.
 - Eagle score: the eagle head slams in screaming before the title.
