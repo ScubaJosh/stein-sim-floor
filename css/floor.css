@@ -238,3 +238,4 @@ body.preview-bg{background:#000}
 .card{z-index:60}
 .fx-eaglehead{z-index:55}
 .fx-albatross,.fx-birdie{z-index:40}
+.fx-eagle-fly.hero{filter:drop-shadow(0 0 2.4vmin rgba(243,213,142,.7)) drop-shadow(0 2vmin 2vmin rgba(0,0,0,.6))}

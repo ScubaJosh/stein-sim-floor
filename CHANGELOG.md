@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8 — 2026-12-03
+- Eagle flocks: one big eagle flies over the title, the rest under it, for depth.
+
 ## 1.7 — 2026-12-03
 - Joshua's overhead bald eagle replaces the drawn flying eagles; wings split from the body so they beat from the shoulders.
 - Eagle score: one eagle head, then a flock of 9 eagles flies bottom to top.

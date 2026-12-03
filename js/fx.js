@@ -207,13 +207,15 @@
     // dir: 'up' (bottom to top) or 'ltr' (left to right). Custom art is drawn head-up.
     dir = dir || 'ltr';
     if (SF.art.eagle) {
+      var hero = Math.floor(n / 2);                                     // one bird flies OVER the title, the rest under it, for depth
       for (var j = 0; j < n; j++) (function (j) {
         setTimeout(function () {
           var e = el('fx-eagle-fly dir-' + dir, '<div class="inner">' + SF.art.eagle + '</div>', null);
-          var size = rnd(16, 30);                                     // vmin: near birds big, far birds small
+          var size = j === hero ? rnd(36, 42) : rnd(14, 28);          // vmin: near birds big, far birds small
           e.style.width = size + 'vmin'; e.style.height = (size * 0.5) + 'vmin';
-          e.style.zIndex = Math.round(size);
-          if (dir === 'up') e.style.left = 'calc(' + rnd(4, 84) + '% )'; else e.style.top = rnd(6, 80) + '%';
+          e.style.zIndex = j === hero ? 70 : Math.round(size);
+          if (j === hero) e.classList.add('hero');
+          if (dir === 'up') e.style.left = (j === hero ? rnd(35, 50) : rnd(4, 84)) + '%'; else e.style.top = (j === hero ? rnd(30, 42) : rnd(6, 80)) + '%';
           e.style.animationDuration = (5.6 - size / 12 + rnd(-0.4, 0.4)).toFixed(2) + 's';   // nearer = faster
           var flapMs = rnd(0.32, 0.46).toFixed(2) + 's';
           if (!wireWings(e, [['wing-left', 'cw-left', '100% 50%'], ['wing-right', 'cw-right', '0% 50%']])) e.classList.add('squash');
