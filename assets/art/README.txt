@@ -32,4 +32,5 @@ Tips: a transparent background, a viewBox, and bright colors with light edges sh
 After adding or changing files, click "Refresh cache of current page" on the Animations source in OBS.
 Use artwork you own or are licensed to use.
 
-Sounds: assets/sound/local/rev.mp3 (also kept on this computer only) replaces the synthesized rev on the speed gauge.
+Sounds: assets/sound/rev.mp3 is the speed gauge's new-best rev (Joshua's Ferrari 599 GTO). A file at
+assets/sound/local/rev.mp3 (kept on this computer only) overrides it; with neither, a synthesized rev plays.
