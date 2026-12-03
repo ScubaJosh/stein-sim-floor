@@ -28,22 +28,28 @@ def url(page, q=''):
 # Animations stay 1920 x 1080 and are turned 270 so their top faces the screen: they fill the strip
 # x 0-608 along the screen side (x 0 is the screen edge on the calibration grid). &logo=1 shows the Stein logo between animations.
 IN_ROUND = [
-    ('Animations',         'fx.html',                'logo=1',      (0, 1080, 1080, 607.5), 1920 / 1080, 270),   # Stein logo rests here between animations
-    ('Ready',              'tiles/ready.html',       '',            (600, 400, 200, 200),  2),
-    ('Club',               'tiles/club.html',        '',            (680, 20, 210, 120),   3),
-    ('To Pin',             'tiles/pin.html',         '',            (900, 10, 380, 110),   2.4),
-    ('Lie',                'tiles/lie.html',         '',            (1290, 10, 380, 110),  2.4),
-    ('Hole',               'tiles/hole.html',        '',            (900, 128, 380, 50),   2.4),
-    ('Wind',               'tiles/wind.html',        '',            (900, 190, 150, 150),  3),
-    ('Distance',           'tiles/distance.html',    '',            (1060, 190, 300, 150), 2.4),
-    ('Shot Shape',         'tiles/shape.html',       'target=left', (1370, 190, 300, 150), 2.4),
-    ('Gauge - Ball Speed', 'tiles/gauge.html',       '',            (1285, 365, 230, 230), 2.6),
-    ('Gauge - Smash',      'tiles/gauge-smash.html', '',            (1285, 600, 230, 230), 2.6),
-    ('Gauge - Club Speed', 'tiles/gauge-club.html',  '',            (1285, 835, 230, 230), 2.6),
-    # behind the border: for everyone, so turned 270 like the animations (top toward the screen)
-    ('Next Player',        'tiles/next.html',        '',            (1705, 1065, 520, 210), 2, 270),   # fills y 545-1065
-    ('Leaderboard',        'tiles/leaderboard.html', '',            (1705, 525, 520, 210),  2, 270),   # fills y 5-525
+    # Joshua's layout, set on the floor over the calibration grid (2026-12-03). Squares are column-row in hundreds.
+    # screen side, for everyone (turned 270): fills x 0-500 along the whole strip. The page is widened to
+    # 2330 x 1080 (still landscape) so it runs the full length instead of stopping short like 1920 x 1080 would.
+    ('Animations',         'fx.html',                'logo=1',      (0, 1080, 1080, 500),  2330 / 1080, 270),
+    # golfer's side, facing the Eye Mini
+    ('Shot Shape',         'tiles/shape.html',       'target=left', (0, 320, 810, 360),    2.2),        # straight line sits on the aim line (y 500)
+    ('Hole',               'tiles/hole.html',        '',            (399, 839, 595, 255),  2.2, 270),   # x 399-654, y 244-839
+    ('To Pin',             'tiles/pin.html',         '',            (528, 839, 383, 126),  2.4, 270),   # x 528-654, y 456-839, under Hole
+    ('Wind',               'tiles/wind.html',        'target=up',   (499, 1001, 201, 202), 2.5, 270),   # 5-8 to 5-9 / 6-8; turned, so target=up
+    ('Lie',                'tiles/lie.html',         '',            (705, 120, 380, 110),  2.4),        # text along the bottom of 7-1 into 8-1
+    ('Club',               'tiles/club.html',        '',            (705, 180, 215, 120),  2.8),        # under Lie, centred on row 2, 7 to 9
+    ('Ready',              'tiles/ready.html',       '',            (700, 300, 350, 300),  2),          # 7-3 to halfway through 10-5
+    ('Distance',           'tiles/distance.html',    '',            (1100, 300, 650, 300), 1.8),        # 11-3 to the middle of 17-5
+    ('Gauge - Ball Speed', 'tiles/gauge.html',       '',            (1435, 300, 200, 200), 3),          # gauges stacked: bottom of 14-2
+    ('Gauge - Smash',      'tiles/gauge-smash.html', '',            (1435, 500, 200, 200), 3),
+    ('Gauge - Club Speed', 'tiles/gauge-club.html',  '',            (1435, 700, 200, 200), 3),          # ... to the top of 16-9
+    # behind the border, for everyone (turned 270)
+    ('Next Player',        'tiles/next.html',        '',            (1700, 650, 550, 220), 2, 270),     # 17-1 to the right edge, halfway down 18-6
+    ('Leaderboard',        'tiles/leaderboard.html', '',            (1705, 1065, 400, 210), 2, 270, False),   # off for now (hidden in OBS)
 ]
+# Bay guides (from the same grid): Eye Mini and kit along row 0 from 5-0 to 14-0; the launch square on the
+# mat is x 700-1000, y 400-500 (7-5 to 9-4); the aim line is the line between rows 4 and 5 (y 500).
 CALIBRATION = [('Calibration Grid', 'grid.html', '', (0, 0, 1920, 1080), 1)]
 
 COMMON = {'prev_ver': 553648131, 'mixers': 255, 'sync': 0, 'flags': 0, 'volume': 1.0, 'balance': 0.5,
@@ -66,9 +72,9 @@ def image(name, path):
              settings={'file': BASE + '/' + path, 'unload': False, 'linear_alpha': False})
     sources.append(s); return s
 
-def item(src, box, n, rot=0):
+def item(src, box, n, rot=0, visible=True):
     x, y, w, h = box
-    return {'name': src['name'], 'source_uuid': src['uuid'], 'visible': True, 'locked': False, 'rot': float(rot),
+    return {'name': src['name'], 'source_uuid': src['uuid'], 'visible': visible, 'locked': False, 'rot': float(rot),
             'pos': {'x': float(x), 'y': float(y)}, 'scale': {'x': 1.0, 'y': 1.0}, 'align': 5,
             'bounds_type': 2, 'bounds_align': 0, 'bounds_crop': False, 'bounds': {'x': float(w), 'y': float(h)},
             'crop_left': 0, 'crop_top': 0, 'crop_right': 0, 'crop_bottom': 0, 'id': n, 'group_item_backup': False,
@@ -78,9 +84,9 @@ def item(src, box, n, rot=0):
 def scene(name, rows):
     items = []
     for n, row in enumerate(rows, 1):
-        nm, page, q, box, k = row[:5]; rot = row[5] if len(row) > 5 else 0
+        nm, page, q, box, k = row[:5]; rot = row[5] if len(row) > 5 else 0; vis = row[6] if len(row) > 6 else True
         src = image(nm, 'assets/stein-logo-cream.png') if page is None else browser(nm, page, q, box, k)
-        items.append(item(src, box, n, rot))
+        items.append(item(src, box, n, rot, vis))
     s = dict(COMMON, name=name, uuid=str(uuid.uuid4()), id='scene', versioned_id='scene',
              settings={'id_counter': len(items), 'custom_size': False, 'items': items})
     sources.append(s); return s
@@ -100,6 +106,7 @@ def preview_html():
     parts = []
     for row in IN_ROUND:
         nm, page, q, box, k = row[:5]; rot = row[5] if len(row) > 5 else 0
+        if len(row) > 6 and not row[6]: continue
         x, y, w, h = box
         turn = 'transform-origin:0 0;transform:rotate(%ddeg);' % rot if rot else ''
         if page is None:
@@ -114,8 +121,9 @@ def preview_html():
 <!-- Generated by tools/make-obs-scenes.py: the In Round boxes with sample data. The dashed green shapes are the bay
      as estimated from a photo (mat, ball, Eye Mini, border); they are guides only and never appear in OBS. -->
 <div id="c">
-<div class="guide" style="left:427px;top:69px;width:693px;height:526px">hitting mat</div>
-<div class="guide" style="left:440px;top:0;width:110px;height:40px">Eye Mini</div>
+<div class="guide" style="left:500px;top:0;width:1000px;height:96px">Eye Mini and kit (row 0)</div>
+<div class="guide" style="left:700px;top:400px;width:300px;height:100px">launch square</div>
+<div class="guide" style="left:0;top:500px;width:1690px;height:0;border-width:2px 0 0 0">aim line</div>
 <div class="guide" style="left:1690px;top:0;width:0;height:1076px;border-width:0 0 0 3px"></div>
 <div class="guide" style="left:1580px;top:1040px;border:0">border</div>
 <div class="guide" style="left:8px;top:1040px;border:0">screen side</div>

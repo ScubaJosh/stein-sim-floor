@@ -30,14 +30,14 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "Animations",
-      "uuid": "3aacdaf4-8da5-46cd-8dd2-361c83ae38d5",
+      "uuid": "3d7eecfa-96fb-41fe-812f-bb6b2f0e1999",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
         "url": "http://absolute/D:/stein-sim-floor-main/fx.html?logo=1",
-        "width": 1920,
-        "height": 1080,
+        "width": 2330,
+        "height": 1079,
         "css": "",
         "reroute_audio": false,
         "shutdown": false,
@@ -63,15 +63,15 @@
       "deinterlace_field_order": 0,
       "monitoring_type": 0,
       "private_settings": {},
-      "name": "Ready",
-      "uuid": "68ab3dd5-43ed-4c4a-917a-67dabc575c88",
+      "name": "Shot Shape",
+      "uuid": "a572ea79-37ff-450e-8dd2-b80b0b7706e9",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
-        "url": "http://absolute/D:/stein-sim-floor-main/tiles/ready.html",
-        "width": 400,
-        "height": 400,
+        "url": "http://absolute/D:/stein-sim-floor-main/tiles/shape.html?target=left",
+        "width": 1782,
+        "height": 792,
         "css": "",
         "reroute_audio": false,
         "shutdown": false,
@@ -97,15 +97,15 @@
       "deinterlace_field_order": 0,
       "monitoring_type": 0,
       "private_settings": {},
-      "name": "Club",
-      "uuid": "208f1a59-ee6d-40c8-b5d4-8037b4d7d215",
+      "name": "Hole",
+      "uuid": "45c1aa22-3b0a-4bf7-a1f0-b21f11c800bf",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
-        "url": "http://absolute/D:/stein-sim-floor-main/tiles/club.html",
-        "width": 630,
-        "height": 360,
+        "url": "http://absolute/D:/stein-sim-floor-main/tiles/hole.html",
+        "width": 1309,
+        "height": 561,
         "css": "",
         "reroute_audio": false,
         "shutdown": false,
@@ -132,14 +132,48 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "To Pin",
-      "uuid": "ff4c8de5-ba31-4548-a1e3-9c951e05ee9a",
+      "uuid": "c03d00f5-3f0c-46ae-b919-280919db939c",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
         "url": "http://absolute/D:/stein-sim-floor-main/tiles/pin.html",
-        "width": 912,
-        "height": 264,
+        "width": 919,
+        "height": 302,
+        "css": "",
+        "reroute_audio": false,
+        "shutdown": false,
+        "restart_when_active": false,
+        "fps_custom": false
+      }
+    },
+    {
+      "prev_ver": 553648131,
+      "mixers": 255,
+      "sync": 0,
+      "flags": 0,
+      "volume": 1.0,
+      "balance": 0.5,
+      "enabled": true,
+      "muted": false,
+      "push-to-mute": false,
+      "push-to-mute-delay": 0,
+      "push-to-talk": false,
+      "push-to-talk-delay": 0,
+      "hotkeys": {},
+      "deinterlace_mode": 0,
+      "deinterlace_field_order": 0,
+      "monitoring_type": 0,
+      "private_settings": {},
+      "name": "Wind",
+      "uuid": "0747bed8-a8b2-47ed-9cf4-2128b80794f2",
+      "id": "browser_source",
+      "versioned_id": "browser_source",
+      "settings": {
+        "is_local_file": false,
+        "url": "http://absolute/D:/stein-sim-floor-main/tiles/wind.html?target=up",
+        "width": 502,
+        "height": 505,
         "css": "",
         "reroute_audio": false,
         "shutdown": false,
@@ -166,7 +200,7 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "Lie",
-      "uuid": "99bf1f2b-5a00-47fc-9c92-8b36d6a5ecaf",
+      "uuid": "e9cc1237-4c49-452b-98d8-6fcf2cf2a7d7",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
@@ -199,15 +233,15 @@
       "deinterlace_field_order": 0,
       "monitoring_type": 0,
       "private_settings": {},
-      "name": "Hole",
-      "uuid": "3a1fff8f-4c60-4ce9-be06-2b05825ffd6a",
+      "name": "Club",
+      "uuid": "d4733d33-97d4-4a20-a61e-9c11eb17bd8a",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
-        "url": "http://absolute/D:/stein-sim-floor-main/tiles/hole.html",
-        "width": 912,
-        "height": 120,
+        "url": "http://absolute/D:/stein-sim-floor-main/tiles/club.html",
+        "width": 602,
+        "height": 336,
         "css": "",
         "reroute_audio": false,
         "shutdown": false,
@@ -233,15 +267,15 @@
       "deinterlace_field_order": 0,
       "monitoring_type": 0,
       "private_settings": {},
-      "name": "Wind",
-      "uuid": "ab54c8d2-8793-43cf-8065-a5bd39d919d7",
+      "name": "Ready",
+      "uuid": "89e1644f-7fad-4f3b-8bb5-ad9075e34bd3",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
-        "url": "http://absolute/D:/stein-sim-floor-main/tiles/wind.html",
-        "width": 450,
-        "height": 450,
+        "url": "http://absolute/D:/stein-sim-floor-main/tiles/ready.html",
+        "width": 700,
+        "height": 600,
         "css": "",
         "reroute_audio": false,
         "shutdown": false,
@@ -268,48 +302,14 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "Distance",
-      "uuid": "aeff98e9-f208-4356-935c-9c0fe6bd9316",
+      "uuid": "b02635e8-47b5-4f0f-abcd-6a7844bedcec",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
         "url": "http://absolute/D:/stein-sim-floor-main/tiles/distance.html",
-        "width": 720,
-        "height": 360,
-        "css": "",
-        "reroute_audio": false,
-        "shutdown": false,
-        "restart_when_active": false,
-        "fps_custom": false
-      }
-    },
-    {
-      "prev_ver": 553648131,
-      "mixers": 255,
-      "sync": 0,
-      "flags": 0,
-      "volume": 1.0,
-      "balance": 0.5,
-      "enabled": true,
-      "muted": false,
-      "push-to-mute": false,
-      "push-to-mute-delay": 0,
-      "push-to-talk": false,
-      "push-to-talk-delay": 0,
-      "hotkeys": {},
-      "deinterlace_mode": 0,
-      "deinterlace_field_order": 0,
-      "monitoring_type": 0,
-      "private_settings": {},
-      "name": "Shot Shape",
-      "uuid": "b53125b5-8e55-4729-998a-aee4c97439b8",
-      "id": "browser_source",
-      "versioned_id": "browser_source",
-      "settings": {
-        "is_local_file": false,
-        "url": "http://absolute/D:/stein-sim-floor-main/tiles/shape.html?target=left",
-        "width": 720,
-        "height": 360,
+        "width": 1170,
+        "height": 540,
         "css": "",
         "reroute_audio": false,
         "shutdown": false,
@@ -336,14 +336,14 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "Gauge - Ball Speed",
-      "uuid": "74f2540b-d84d-4bd5-ba10-795673a7804e",
+      "uuid": "7286bdd7-6459-426c-94ce-002d08ae0ddf",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
         "url": "http://absolute/D:/stein-sim-floor-main/tiles/gauge.html",
-        "width": 598,
-        "height": 598,
+        "width": 600,
+        "height": 600,
         "css": "",
         "reroute_audio": false,
         "shutdown": false,
@@ -370,14 +370,14 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "Gauge - Smash",
-      "uuid": "15e03535-fb5a-45ac-97aa-98f5faeacd2a",
+      "uuid": "c88e6206-819d-4316-b067-28ef23d61992",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
         "url": "http://absolute/D:/stein-sim-floor-main/tiles/gauge-smash.html",
-        "width": 598,
-        "height": 598,
+        "width": 600,
+        "height": 600,
         "css": "",
         "reroute_audio": false,
         "shutdown": false,
@@ -404,14 +404,14 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "Gauge - Club Speed",
-      "uuid": "5cae8119-a2f2-44ac-a9de-11641a211629",
+      "uuid": "0507efa1-92c2-4d33-bcc6-0948186ce1e2",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
         "url": "http://absolute/D:/stein-sim-floor-main/tiles/gauge-club.html",
-        "width": 598,
-        "height": 598,
+        "width": 600,
+        "height": 600,
         "css": "",
         "reroute_audio": false,
         "shutdown": false,
@@ -438,14 +438,14 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "Next Player",
-      "uuid": "261233ff-a2ed-4c6e-bd08-b724e8f035a2",
+      "uuid": "d78fae5d-024e-46f5-bb6b-e55450e13714",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
         "url": "http://absolute/D:/stein-sim-floor-main/tiles/next.html",
-        "width": 1040,
-        "height": 420,
+        "width": 1100,
+        "height": 440,
         "css": "",
         "reroute_audio": false,
         "shutdown": false,
@@ -472,13 +472,13 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "Leaderboard",
-      "uuid": "638d8b8c-7ee2-48de-8859-f4bcf45f3d4c",
+      "uuid": "8066ff3f-5470-42d3-94c7-c692305c6112",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
         "is_local_file": false,
         "url": "http://absolute/D:/stein-sim-floor-main/tiles/leaderboard.html",
-        "width": 1040,
+        "width": 800,
         "height": 420,
         "css": "",
         "reroute_audio": false,
@@ -506,7 +506,7 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "Stein - In Round",
-      "uuid": "dc2f6394-5d49-4c80-918d-59659da97f89",
+      "uuid": "ba3d4ba7-1abb-462b-8dcb-5368a7c5a812",
       "id": "scene",
       "versioned_id": "scene",
       "settings": {
@@ -515,7 +515,7 @@
         "items": [
           {
             "name": "Animations",
-            "source_uuid": "3aacdaf4-8da5-46cd-8dd2-361c83ae38d5",
+            "source_uuid": "3d7eecfa-96fb-41fe-812f-bb6b2f0e1999",
             "visible": true,
             "locked": false,
             "rot": 270.0,
@@ -533,7 +533,7 @@
             "bounds_crop": false,
             "bounds": {
               "x": 1080.0,
-              "y": 607.5
+              "y": 500.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -553,14 +553,14 @@
             "private_settings": {}
           },
           {
-            "name": "Ready",
-            "source_uuid": "68ab3dd5-43ed-4c4a-917a-67dabc575c88",
+            "name": "Shot Shape",
+            "source_uuid": "a572ea79-37ff-450e-8dd2-b80b0b7706e9",
             "visible": true,
             "locked": false,
             "rot": 0.0,
             "pos": {
-              "x": 600.0,
-              "y": 400.0
+              "x": 0.0,
+              "y": 320.0
             },
             "scale": {
               "x": 1.0,
@@ -571,8 +571,8 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 200.0,
-              "y": 200.0
+              "x": 810.0,
+              "y": 360.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -592,14 +592,14 @@
             "private_settings": {}
           },
           {
-            "name": "Club",
-            "source_uuid": "208f1a59-ee6d-40c8-b5d4-8037b4d7d215",
+            "name": "Hole",
+            "source_uuid": "45c1aa22-3b0a-4bf7-a1f0-b21f11c800bf",
             "visible": true,
             "locked": false,
-            "rot": 0.0,
+            "rot": 270.0,
             "pos": {
-              "x": 680.0,
-              "y": 20.0
+              "x": 399.0,
+              "y": 839.0
             },
             "scale": {
               "x": 1.0,
@@ -610,8 +610,8 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 210.0,
-              "y": 120.0
+              "x": 595.0,
+              "y": 255.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -632,13 +632,13 @@
           },
           {
             "name": "To Pin",
-            "source_uuid": "ff4c8de5-ba31-4548-a1e3-9c951e05ee9a",
+            "source_uuid": "c03d00f5-3f0c-46ae-b919-280919db939c",
             "visible": true,
             "locked": false,
-            "rot": 0.0,
+            "rot": 270.0,
             "pos": {
-              "x": 900.0,
-              "y": 10.0
+              "x": 528.0,
+              "y": 839.0
             },
             "scale": {
               "x": 1.0,
@@ -649,8 +649,8 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 380.0,
-              "y": 110.0
+              "x": 383.0,
+              "y": 126.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -670,14 +670,14 @@
             "private_settings": {}
           },
           {
-            "name": "Lie",
-            "source_uuid": "99bf1f2b-5a00-47fc-9c92-8b36d6a5ecaf",
+            "name": "Wind",
+            "source_uuid": "0747bed8-a8b2-47ed-9cf4-2128b80794f2",
             "visible": true,
             "locked": false,
-            "rot": 0.0,
+            "rot": 270.0,
             "pos": {
-              "x": 1290.0,
-              "y": 10.0
+              "x": 499.0,
+              "y": 1001.0
             },
             "scale": {
               "x": 1.0,
@@ -688,8 +688,8 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 380.0,
-              "y": 110.0
+              "x": 201.0,
+              "y": 202.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -709,14 +709,14 @@
             "private_settings": {}
           },
           {
-            "name": "Hole",
-            "source_uuid": "3a1fff8f-4c60-4ce9-be06-2b05825ffd6a",
+            "name": "Lie",
+            "source_uuid": "e9cc1237-4c49-452b-98d8-6fcf2cf2a7d7",
             "visible": true,
             "locked": false,
             "rot": 0.0,
             "pos": {
-              "x": 900.0,
-              "y": 128.0
+              "x": 705.0,
+              "y": 120.0
             },
             "scale": {
               "x": 1.0,
@@ -728,7 +728,7 @@
             "bounds_crop": false,
             "bounds": {
               "x": 380.0,
-              "y": 50.0
+              "y": 110.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -748,14 +748,14 @@
             "private_settings": {}
           },
           {
-            "name": "Wind",
-            "source_uuid": "ab54c8d2-8793-43cf-8065-a5bd39d919d7",
+            "name": "Club",
+            "source_uuid": "d4733d33-97d4-4a20-a61e-9c11eb17bd8a",
             "visible": true,
             "locked": false,
             "rot": 0.0,
             "pos": {
-              "x": 900.0,
-              "y": 190.0
+              "x": 705.0,
+              "y": 180.0
             },
             "scale": {
               "x": 1.0,
@@ -766,8 +766,8 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 150.0,
-              "y": 150.0
+              "x": 215.0,
+              "y": 120.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -787,14 +787,14 @@
             "private_settings": {}
           },
           {
-            "name": "Distance",
-            "source_uuid": "aeff98e9-f208-4356-935c-9c0fe6bd9316",
+            "name": "Ready",
+            "source_uuid": "89e1644f-7fad-4f3b-8bb5-ad9075e34bd3",
             "visible": true,
             "locked": false,
             "rot": 0.0,
             "pos": {
-              "x": 1060.0,
-              "y": 190.0
+              "x": 700.0,
+              "y": 300.0
             },
             "scale": {
               "x": 1.0,
@@ -805,8 +805,8 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 300.0,
-              "y": 150.0
+              "x": 350.0,
+              "y": 300.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -826,14 +826,14 @@
             "private_settings": {}
           },
           {
-            "name": "Shot Shape",
-            "source_uuid": "b53125b5-8e55-4729-998a-aee4c97439b8",
+            "name": "Distance",
+            "source_uuid": "b02635e8-47b5-4f0f-abcd-6a7844bedcec",
             "visible": true,
             "locked": false,
             "rot": 0.0,
             "pos": {
-              "x": 1370.0,
-              "y": 190.0
+              "x": 1100.0,
+              "y": 300.0
             },
             "scale": {
               "x": 1.0,
@@ -844,8 +844,8 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 300.0,
-              "y": 150.0
+              "x": 650.0,
+              "y": 300.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -866,13 +866,13 @@
           },
           {
             "name": "Gauge - Ball Speed",
-            "source_uuid": "74f2540b-d84d-4bd5-ba10-795673a7804e",
+            "source_uuid": "7286bdd7-6459-426c-94ce-002d08ae0ddf",
             "visible": true,
             "locked": false,
             "rot": 0.0,
             "pos": {
-              "x": 1285.0,
-              "y": 365.0
+              "x": 1435.0,
+              "y": 300.0
             },
             "scale": {
               "x": 1.0,
@@ -883,8 +883,8 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 230.0,
-              "y": 230.0
+              "x": 200.0,
+              "y": 200.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -905,13 +905,13 @@
           },
           {
             "name": "Gauge - Smash",
-            "source_uuid": "15e03535-fb5a-45ac-97aa-98f5faeacd2a",
+            "source_uuid": "c88e6206-819d-4316-b067-28ef23d61992",
             "visible": true,
             "locked": false,
             "rot": 0.0,
             "pos": {
-              "x": 1285.0,
-              "y": 600.0
+              "x": 1435.0,
+              "y": 500.0
             },
             "scale": {
               "x": 1.0,
@@ -922,8 +922,8 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 230.0,
-              "y": 230.0
+              "x": 200.0,
+              "y": 200.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -944,13 +944,13 @@
           },
           {
             "name": "Gauge - Club Speed",
-            "source_uuid": "5cae8119-a2f2-44ac-a9de-11641a211629",
+            "source_uuid": "0507efa1-92c2-4d33-bcc6-0948186ce1e2",
             "visible": true,
             "locked": false,
             "rot": 0.0,
             "pos": {
-              "x": 1285.0,
-              "y": 835.0
+              "x": 1435.0,
+              "y": 700.0
             },
             "scale": {
               "x": 1.0,
@@ -961,8 +961,8 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 230.0,
-              "y": 230.0
+              "x": 200.0,
+              "y": 200.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -983,13 +983,13 @@
           },
           {
             "name": "Next Player",
-            "source_uuid": "261233ff-a2ed-4c6e-bd08-b724e8f035a2",
+            "source_uuid": "d78fae5d-024e-46f5-bb6b-e55450e13714",
             "visible": true,
             "locked": false,
             "rot": 270.0,
             "pos": {
-              "x": 1705.0,
-              "y": 1065.0
+              "x": 1700.0,
+              "y": 650.0
             },
             "scale": {
               "x": 1.0,
@@ -1000,8 +1000,8 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 520.0,
-              "y": 210.0
+              "x": 550.0,
+              "y": 220.0
             },
             "crop_left": 0,
             "crop_top": 0,
@@ -1022,13 +1022,13 @@
           },
           {
             "name": "Leaderboard",
-            "source_uuid": "638d8b8c-7ee2-48de-8859-f4bcf45f3d4c",
-            "visible": true,
+            "source_uuid": "8066ff3f-5470-42d3-94c7-c692305c6112",
+            "visible": false,
             "locked": false,
             "rot": 270.0,
             "pos": {
               "x": 1705.0,
-              "y": 525.0
+              "y": 1065.0
             },
             "scale": {
               "x": 1.0,
@@ -1039,7 +1039,7 @@
             "bounds_align": 0,
             "bounds_crop": false,
             "bounds": {
-              "x": 520.0,
+              "x": 400.0,
               "y": 210.0
             },
             "crop_left": 0,
@@ -1081,7 +1081,7 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "Calibration Grid",
-      "uuid": "df27a849-1fc1-4c50-969c-872401129aa9",
+      "uuid": "cf6ca2a0-c59c-48b4-9bf9-7be80ddd9de0",
       "id": "browser_source",
       "versioned_id": "browser_source",
       "settings": {
@@ -1115,7 +1115,7 @@
       "monitoring_type": 0,
       "private_settings": {},
       "name": "Stein - Calibration",
-      "uuid": "1beed2f6-8eac-4e7e-9bb2-ebd81cf5be75",
+      "uuid": "4c6b917e-997b-42e5-8af5-46e8f7d331af",
       "id": "scene",
       "versioned_id": "scene",
       "settings": {
@@ -1124,7 +1124,7 @@
         "items": [
           {
             "name": "Calibration Grid",
-            "source_uuid": "df27a849-1fc1-4c50-969c-872401129aa9",
+            "source_uuid": "cf6ca2a0-c59c-48b4-9bf9-7be80ddd9de0",
             "visible": true,
             "locked": false,
             "rot": 0.0,

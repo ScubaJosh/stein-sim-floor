@@ -58,6 +58,7 @@
   }
   // A synthesized raptor cry: a high, raspy downward glide with fast warble.
   function screech(at) {
+    if (clips.screech) { setTimeout(function () { playClip('screech'); }, (at || 0) * 1000); return; }   // your recording, if there is one
     var c = ac(); if (!c) return;
     var t = c.currentTime + at, dur = 1.0;
     [1, 1.5].forEach(function (mult, j) {
@@ -121,7 +122,8 @@
   }
 
   /* A recording beats the synth: assets/sound/local/<name>.mp3 (your own override, kept off GitHub; used with &local=1),
-     then assets/sound/<name>.mp3 (in the project). Right now only "rev" (Joshua's Ferrari 599 GTO). */
+     then assets/sound/<name>.mp3 (in the project): "rev" (Joshua's Ferrari 599 GTO) and "screech" (the eagle
+     cry on Eagle and Amazing Drive; until there's a file, the synthesized cry plays). */
   var BASE = (function () { var cs = document.currentScript && document.currentScript.src; return cs ? cs.replace(/js\/sound\.js(\?.*)?$/, '') : ''; })();
   var clips = {};
   function loadClip(name) {
@@ -141,7 +143,7 @@
     var r = p.play(); if (r && r.catch) r.catch(function () {});
     return true;
   }
-  loadClip('rev');
+  loadClip('rev'); loadClip('screech');
 
   SF.sound = {
     rev: function () { if (!enabled) return; if (!playClip('rev')) rev(0); },

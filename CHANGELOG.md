@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (next version)
+- Floor layout: Joshua's positions from the calibration grid are now the In Round scene and `layout.html` (shot shape on the aim line, hole / to pin / wind turned along the screen side, lie and club under the Eye Mini, distance and the gauge stack by the Tour Caddy, next player behind the border; leaderboard hidden). The animations page is widened to 2330 × 1080 so it fills the whole screen-side strip. The preview shows the launch square and aim line.
+- Animations use your own art even when OBS stalls on a missing file (the eagle head PNG no longer falls back to the drawn one).
+- Eagle screech: a recording at `assets/sound/screech.mp3` replaces the synthesized cry on Eagle and Amazing Drive.
+
 ## 2.1 — 2026-12-03
 
 Floor layout release: OBS scene collection, calibration grid, ready ring fix for the Eye Mini.

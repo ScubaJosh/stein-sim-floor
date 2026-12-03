@@ -380,17 +380,16 @@
      A transparent .png with the same name works too. Missing files fall back to the built-in art. */
   SF.art = {};
   ['birdie', 'eagle', 'eagle-head', 'albatross'].forEach(function (n) {
-    function tryPng() {   // no SVG: a transparent PNG works too (no separate wings, so the whole bird flaps)
-      var img = new Image();
-      img.onload = function () { if (!SF.art[n]) SF.art[n] = '<img class="art-img" alt="" src="assets/art/' + n + '.png">'; };
-      img.src = 'assets/art/' + n + '.png';
-    }
+    // Load the PNG straight away (in OBS a request for a missing file can hang instead of failing, which
+    // used to leave the built-in drawing showing). An SVG of the same name, if there is one, replaces it.
+    var img = new Image();
+    img.onload = function () { if (!SF.art[n] || SF.art[n].indexOf('<svg') < 0) SF.art[n] = '<img class="art-img" alt="" src="assets/art/' + n + '.png">'; };
+    img.src = 'assets/art/' + n + '.png';
     try {
       fetch('assets/art/' + n + '.svg', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
         if (t && /<svg[\s>]/i.test(t)) SF.art[n] = t.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '');
-        else tryPng();
-      }).catch(tryPng);
-    } catch (e) { tryPng(); }
+      }).catch(function () {});
+    } catch (e) {}
   });
   function wireWings(root, pairs) {   // give custom wing groups the flap animation
     var found = false;
