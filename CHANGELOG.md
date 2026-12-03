@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Shot shape: a ball projected to finish within 5 yards of the line is called Straight whatever the spin. Change the window with `?straight=` (yards) on any page that names the shape; `?straight=0` turns it off.
 - Hole intro shows the standings (position, strokes, to par; ties as T2) from hole 2 on when two or more are playing. `?standings=0` on the Animations source turns it off.
 - Club tile only shows real clubs from Pureplay's club list (or the bag's name for the club in hand), never a stray word.
 - Driving range, training center and course practice count as a live session (Pureplay's `session.mode`): the club, ready ring and other tiles no longer blank out when there's no round. With one player and no turn order, that player is the one shown. A mode change refreshes the full state.

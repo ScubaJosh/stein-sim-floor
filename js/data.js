@@ -139,10 +139,14 @@
   /* ---------- shot shape (from start direction + side spin) ----------
      Start: within ±2° is on line; right of that is a push, left is a pull (right-handed).
      Curve: side spin under 300 rpm is straight, 300-1200 a fade/draw, over 1200 a slice/hook.
-     Left-handers are mirrored. Thresholds can be tuned with ?startdeg= and ?fade= / ?slice=. */
+     Left-handers are mirrored. Thresholds can be tuned with ?startdeg= and ?fade= / ?slice=.
+     Whatever the spin, a ball that finishes within ?straight= yards of the line (default 5) is called
+     Straight (uses Pureplay's projected offline; ?straight=0 turns the rule off). */
   var START_DEG = SF.num('startdeg', 2), FADE_RPM = SF.num('fade', 300), SLICE_RPM = SF.num('slice', 1200);
-  SF.shotShape = function (dirDeg, sideRpm, hand) {
+  var STRAIGHT_YD = SF.num('straight', 5);
+  SF.shotShape = function (dirDeg, sideRpm, hand, offlineM) {
     if (dirDeg == null || sideRpm == null) return null;
+    if (STRAIGHT_YD > 0 && offlineM != null && Math.abs(SF.yd(offlineM)) <= STRAIGHT_YD) return { name: 'Straight', dir: dirDeg, side: sideRpm };
     var lh = hand === 'LH', d = lh ? -dirDeg : dirDeg, sp = lh ? -sideRpm : sideRpm;   // mirror so "right" means away from a lefty's body too
     var start = d > START_DEG ? 'Push' : (d < -START_DEG ? 'Pull' : '');
     var a = Math.abs(sp), curve = '';
@@ -513,7 +517,7 @@
           st.lastDir = d.directionDeg; pathFrom(d);
           st.lastSide = d.sideSpinRpm;
           var pl = player(d.playerId), putt = pl.club === 'Putter';
-          var sh = putt ? null : SF.shotShape(d.directionDeg, d.sideSpinRpm, pl.hand);
+          var sh = putt ? null : SF.shotShape(d.directionDeg, d.sideSpinRpm, pl.hand, d.projected && d.projected.offlineM);
           renderShape(sh, putt); setShapeTag(sh); renderTracer(sh);
           setStale(false); setLabel('This shot', null);
           launch(d, true); clearResult();

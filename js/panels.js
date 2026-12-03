@@ -278,7 +278,7 @@
         ['ballSpeedMs', 'launchAngleDeg', 'directionDeg', 'backSpinRpm', 'sideSpinRpm', 'measured', 'projected'].forEach(function (k) { if (d[k] !== undefined) sh[k] = d[k]; });
         if (d.club) sh.club = d.club;
         sh.clubName = sh.clubName || p.club;
-        var sp = SF.shotShape && sh.clubName !== 'Putter' ? SF.shotShape(d.directionDeg, d.sideSpinRpm, p.hand) : null; sh.shape = sp ? sp.name : null;
+        var sp = SF.shotShape && sh.clubName !== 'Putter' ? SF.shotShape(d.directionDeg, d.sideSpinRpm, p.hand, d.projected && d.projected.offlineM) : null; sh.shape = sp ? sp.name : null;
         speedsCombo(sh); launchCombo(sh); spinsCombo(sh);
         if (sh.club) { deliveryCombo(sh, p.hand); if (sh.clubName === 'Putter') putterCombo(sh, p.hand); }
         break;
