@@ -30,16 +30,20 @@
      assets/art/local/clubs/face/ is checked first: pictures kept on this computer only (not on GitHub).
      Then assets/art/clubs/face/ (Joshua's own iron and wedge art). Then a drawn face. */
   var FACE_LOCAL = {
-    iron:   { w: 397, h: 218, sx: 247, sy: 125, ppm: 3.2 },
-    wedge:  { w: 522, h: 330, sx: 327, sy: 190, ppm: 4.2 },
-    driver: { w: 412, h: 210, sx: 225, sy: 122, ppm: 2.9 },
+    // Sweet spot = where the centre of gravity projects onto the face, not the middle of the grooves:
+    // irons and wedges ~20 mm above the leading edge and a few mm toward the heel (the hosel's weight);
+    // drivers near centre heel-to-toe and a little above the middle of the face; woods, hybrids and
+    // putters near the middle.
+    iron:   { w: 397, h: 218, sx: 237, sy: 141, ppm: 3.2 },
+    wedge:  { w: 522, h: 330, sx: 315, sy: 227, ppm: 4.2 },
+    driver: { w: 412, h: 210, sx: 225, sy: 116, ppm: 2.9 },
     wood:   { w: 631, h: 253, sx: 341, sy: 150, ppm: 5.0 },
     hybrid: { w: 494, h: 194, sx: 299, sy: 112, ppm: 4.4 },
     putter: { w: 640, h: 218, sx: 318, sy: 140, ppm: 5.4 }
   };
   var FACE_ART = {
-    iron:  { w: 640, h: 238, sx: 410, sy: 112, ppm: 5.1 },
-    wedge: { w: 640, h: 308, sx: 405, sy: 130, ppm: 5.0 }
+    iron:  { w: 640, h: 238, sx: 395, sy: 132, ppm: 5.1 },
+    wedge: { w: 640, h: 308, sx: 390, sy: 162, ppm: 5.0 }
   };
   var FACE_DRAWN = {   // outline in mm, sweet spot at 0,0 (SVG y is down, so "up" is negative)
     driver: 'M-52 -4 C -52 -26 -30 -30 0 -30 C 34 -30 56 -24 56 0 C 56 22 36 27 0 27 C -32 27 -52 20 -52 -4 Z',
