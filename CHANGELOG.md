@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (next version)
+## 2.0 — 2026-12-03
+
+The big panel release: club data, picture tiles, the speed gauge, combos and game panels.
 - Ready ring waits for the launch monitor: it shows when Pureplay is ready **and** the launch monitor is armed (ball down). With no launch monitor reported it falls back to Pureplay's ready. `&ready=monitor` / `&ready=game` choose one signal.
 - Ready ring spins 3 seconds by default, then settles to a plain white circle; `&spin=0` spins the whole time.
 - Demo round and mock sim include a launch monitor that arms after the game is ready.
