@@ -66,9 +66,27 @@
   }
 
   /* ---------- ready-to-hit ring ---------- */
-  // ?spin=8 : the band spins for 8 seconds, then the ring settles into a plain white circle.
-  // No spin= : it spins the whole time the ball is ready.
-  var SPIN_S = SF.num('spin', 0), stillTimer = null;
+  /* Ready ring.
+     Shows when the ball is truly ready to hit: Pureplay is waiting for the shot AND the launch monitor
+     is armed (ball down, ready to read a swing). If the game reports no launch monitor (older game,
+     none selected, or disconnected) it falls back to Pureplay's ready alone.
+       ?ready=monitor  launch monitor armed only      ?ready=game  Pureplay ready only
+     ?spin=N : the band spins N seconds, then settles into a plain white circle (default 3; spin=0 spins
+     the whole time). */
+  var READY_MODE = (SF.params.get('ready') || 'both').toLowerCase();
+  var SPIN_S = SF.params.has('spin') ? SF.num('spin', 3) : 3, stillTimer = null;
+  var rs = { game: false, lmKnown: false, lmArmed: false };
+  function lmUpdate(o) {
+    if (!o) return;
+    rs.lmKnown = !!(o.name && o.connected);
+    rs.lmArmed = !!o.armed;
+  }
+  function readyNow() {
+    if (READY_MODE === 'game') return rs.game;
+    if (READY_MODE === 'monitor') return rs.lmKnown ? rs.lmArmed : rs.game;
+    return rs.game && (rs.lmKnown ? rs.lmArmed : true);
+  }
+  function refreshReady() { setReady(readyNow()); }
   function setReady(on) {
     var r = $('d-ready'); if (!r) return;
     var wasOn = r.classList.contains('on');
@@ -163,7 +181,9 @@
   }
 
   /* ---------- shot numbers ---------- */
-  var CELLS = ['c-speed', 'c-launch', 'c-spin', 'c-dir', 'c-carry', 'c-total', 'c-apex', 'c-left'];
+  var CELLS = ['c-speed', 'c-launch', 'c-spin', 'c-dir', 'c-carry', 'c-total', 'c-apex', 'c-left',
+               'c-side', 'c-tspin', 'c-roll', 'c-off', 'c-desc', 'c-curve', 'c-raw',
+               'c-cspd', 'c-smash', 'c-aoa', 'c-path', 'c-face', 'c-ftp', 'c-loft', 'c-elev', 'c-liep', 'c-score', 'c-putts'];
   function setCell(id, k, v, unit, flash) {
     var c = $(id); if (!c) return;
     c.querySelector('.k').textContent = k;
@@ -184,6 +204,10 @@
     setCell('c-spin', 'Back spin', fmt(d.backSpinRpm), 'rpm', flash);
     var dir = d.directionDeg;
     setCell('c-dir', 'Start line', dir == null ? '—' : (Math.abs(dir) < 0.1 ? '0.0' : Math.abs(dir).toFixed(1)), dir == null || Math.abs(dir) < 0.1 ? '°' : ('° ' + (dir > 0 ? 'R' : 'L')), flash);
+    ballCells(d, flash);
+    var pl = player(d.playerId);
+    clubCells(d.club || null, pl.hand, flash);
+    if (d.powerPct != null) { lieNow.pAt = d.powerPct; lieNow.sAt = d.spinPct; lieCells(); }
   }
   function result(d, flash) {
     if (d.isPutt) {
@@ -199,9 +223,102 @@
     if (d.outcome === 'Holed') setCell('c-left', 'To pin', 'In', '', flash);
     else if (left != null && left < 20) setCell('c-left', 'To cup', fmt(SF.ft(left)), 'ft', flash);
     else setCell('c-left', 'To pin', fmt(SF.yd(left)), 'yds', flash);
+    resultCells(d, flash);
+    if (d.club) clubCells(d.club, player(d.playerId).hand, flash);
   }
   function clearResult() {
     setCell('c-carry', 'Carry', '—'); setCell('c-total', 'Total', '—'); setCell('c-apex', 'Apex', '—'); setCell('c-left', 'To pin', '—');
+    ['c-roll', 'c-off', 'c-desc'].forEach(function (id) { var c = $(id); if (c) setCell(id, c.querySelector('.k').textContent, '—'); });
+  }
+
+  /* ---------- single number tiles (ball, result, club, lie, round) ----------
+     Each is its own tile; combos are built from the same pieces. Positive = right, as the API sends;
+     "In-to-out" / "Open" follow the player's handedness. */
+  function lr(v, dp, unit, tiny) {         // 3.1 + "° R" / "° L"; under `tiny` reads as straight
+    if (v == null || !isFinite(v)) return ['—', ''];
+    if (Math.abs(v) < (tiny || 0.05)) return [(0).toFixed(dp), unit];
+    return [Math.abs(v).toFixed(dp), unit + ' ' + (v > 0 ? 'R' : 'L')];
+  }
+  function lrInt(v, unit) {
+    if (v == null || !isFinite(v)) return ['—', ''];
+    return [Math.round(Math.abs(v)).toLocaleString('en-US'), unit + (Math.round(v) === 0 ? '' : (v > 0 ? ' R' : ' L'))];
+  }
+  function clubCells(c, hand, flash) {
+    var lh = hand === 'LH';
+    if (!c) { ['c-cspd', 'c-smash', 'c-aoa', 'c-path', 'c-face', 'c-ftp', 'c-loft'].forEach(function (id) { var e = $(id); if (e) setCell(id, e.querySelector('.k').textContent, '—'); }); return; }
+    setCell('c-cspd', 'Club speed', fmt(SF.mph(c.headSpeedMs), 1), 'mph', flash);
+    setCell('c-smash', 'Smash', fmt(c.smashFactor, 2), '', flash);
+    var a = c.attackAngleDeg;
+    setCell('c-aoa', 'Attack', a == null ? '—' : Math.abs(a).toFixed(1), a == null ? '' : (Math.abs(a) < 0.05 ? '°' : '° ' + (a > 0 ? 'Up' : 'Down')), flash);
+    var pa = c.pathDeg;
+    setCell('c-path', 'Club path', pa == null ? '—' : Math.abs(pa).toFixed(1), pa == null ? '' : (Math.abs(pa) < 0.05 ? '° Square' : '° ' + ((pa > 0) !== lh ? 'I-O' : 'O-I')), flash);
+    var fa = c.faceAngleDeg;
+    setCell('c-face', 'Face', fa == null ? '—' : Math.abs(fa).toFixed(1), fa == null ? '' : (Math.abs(fa) < 0.05 ? '° Square' : '° ' + ((fa > 0) !== lh ? 'Open' : 'Closed')), flash);
+    var f2p = (fa != null && pa != null) ? lr(fa - pa, 1, '°') : ['—', ''];
+    setCell('c-ftp', 'Face to path', f2p[0], f2p[1], flash);
+    setCell('c-loft', 'Dynamic loft', fmt(c.dynamicLoftDeg, 1), '°', flash);
+  }
+  function ballCells(d, flash) {
+    var m = d.measured || {};
+    var side = lrInt(d.sideSpinRpm, 'rpm');
+    setCell('c-side', 'Side spin', side[0], side[1], flash);
+    var tot = m.totalSpinRpm != null ? m.totalSpinRpm :
+      (d.backSpinRpm != null ? Math.sqrt(d.backSpinRpm * d.backSpinRpm + (d.sideSpinRpm || 0) * (d.sideSpinRpm || 0)) : null);
+    setCell('c-tspin', 'Total spin', fmt(tot), 'rpm', flash);
+    var pj = d.projected;
+    var cv = pj ? lr(SF.yd(pj.curveM), 1, 'yds', 0.1) : ['—', ''];
+    setCell('c-curve', 'Curve', cv[0], cv[1], flash);
+    setCell('c-raw', 'Raw carry', pj ? fmt(SF.yd(pj.carryM)) : '—', 'yds', flash);
+  }
+  function resultCells(d, flash) {
+    if (d.isPutt) {
+      setCell('c-roll', 'Roll', '—'); setCell('c-off', 'Offline', '—'); setCell('c-desc', 'Descent', '—');
+      return;
+    }
+    var roll = (d.totalM != null && d.carryM != null) ? SF.yd(d.totalM - d.carryM) : null;
+    setCell('c-roll', 'Roll', roll == null ? '—' : (roll < 0 ? '−' : '') + Math.round(Math.abs(roll)), 'yds', flash);
+    var off = lr(d.offlineM == null ? null : SF.yd(d.offlineM), 0, 'yds', 0.5);
+    if (off[0] !== '—') off[0] = Math.round(Math.abs(SF.yd(d.offlineM))).toString();
+    setCell('c-off', 'Offline', off[0], off[1], flash);
+    setCell('c-desc', 'Descent', fmt(d.descentAngleDeg, 1), '°', flash);
+  }
+  /* before the shot: elevation to the pin and the lie's power / spin range (the applied value after) */
+  var lieNow = { elev: null, pMin: null, pMax: null, sMin: null, sMax: null, pAt: null, sAt: null };
+  function lieCells() {
+    var e = lieNow.elev;
+    if (e == null) setCell('c-elev', 'To pin', '—');
+    else {
+      var ftv = SF.ft(e);
+      setCell('c-elev', 'To pin', (Math.round(ftv) === 0 ? '' : (ftv > 0 ? '+' : '−')) + Math.round(Math.abs(ftv)), 'ft' + (Math.round(ftv) === 0 ? ' level' : (ftv > 0 ? ' uphill' : ' downhill')));
+    }
+    var c = $('c-liep'); if (!c) return;
+    function rng(a, b) { return a == null ? '—' : (a === b ? String(a) : a + '–' + b); }
+    var power, spin;
+    if (lieNow.pAt != null) { power = String(Math.round(lieNow.pAt)); spin = lieNow.sAt != null ? String(Math.round(lieNow.sAt)) : '—'; }
+    else { power = rng(lieNow.pMin, lieNow.pMax); spin = rng(lieNow.sMin, lieNow.sMax); }
+    c.querySelector('.k').textContent = 'Lie penalty';
+    c.querySelector('.v').innerHTML = power === '—' ? '—' :
+      (power === '100' && spin === '100') ? 'None' :
+      power + '<small>% power</small> ' + spin + '<small>% spin</small>';
+  }
+  function lieFrom(l) {
+    if (!l) return;
+    if ('elevationToPinM' in l) lieNow.elev = l.elevationToPinM;
+    if ('powerMinPct' in l) { lieNow.pMin = l.powerMinPct; lieNow.pMax = l.powerMaxPct; lieNow.sMin = l.spinMinPct; lieNow.sMax = l.spinMaxPct; lieNow.pAt = lieNow.sAt = null; }
+    lieCells();
+  }
+  /* round: score to par and putts, from the snapshot's scorecard, with score.updated between snapshots */
+  function card(p) { return p.card || (p.card = {}); }
+  function roundCells() {
+    var p = cur(); if (!p) return;
+    var c = card(p), toPar = p.toPar, putts = 0, any = toPar != null;
+    Object.keys(c).forEach(function (h) { putts += c[h].putts || 0; });
+    var cs = $('c-score');
+    if (cs) setCell('c-score', 'Score', !any ? '—' : (toPar === 0 ? 'E' : (toPar > 0 ? '+' : '−') + Math.abs(toPar)), p.total != null ? p.total + ' strokes' : '');
+    var hp = p.holePutts || 0, holeNum = st.hole && st.hole.number;
+    if (holeNum != null && c[holeNum] && c[holeNum].done) hp = c[holeNum].putts || 0;
+    else putts += hp;
+    setCell('c-putts', 'Putts', String(hp), 'this hole · ' + putts + ' round');
   }
   function outcomeBadge(d) {
     var o = d.outcome;
@@ -216,8 +333,9 @@
 
   function resetAll() {
     st = { hole: null, players: {}, active: null, stroke: null, multi: false, remaining: [], order: [] };
-    setReady(false); setShapeTag(null); fadeTracer();
+    rs.game = false; rs.lmArmed = false; setReady(false); setShapeTag(null); fadeTracer();
     var se = $('d-shape'); if (se) se.innerHTML = '<span class="shape-name">—</span>';
+    lieNow = { elev: null, pMin: null, pMax: null, sMin: null, sMax: null, pAt: null, sAt: null };
     CELLS.forEach(function (id) { var c = $(id); if (c) setCell(id, c.querySelector('.k').textContent, '—'); });
     setLabel('Last shot', null); setStale(true);
     renderAddress();
@@ -225,34 +343,58 @@
 
   /* Test keys (OBS: right-click the source → Interact, click inside, press a key).
      Fakes a shot on THIS source only, so you can check layout without hitting a ball. */
+  // [start direction, side spin, club path, face angle]  (right-handed)
   var TEST_SHOTS = {
-    '1': [0, 0], '2': [1, 700], '3': [-1, -700], '4': [0.5, 2000], '5': [-0.5, -2000],
-    '6': [4, 100], '7': [-4, -100], '8': [4, -800], '9': [-4, 800]
+    '1': [0, 0, 0.2, 0.1], '2': [1, 700, -1.8, 1.3], '3': [-1, -700, 2.6, -0.8], '4': [0.5, 2000, -4.5, 2.0], '5': [-0.5, -2000, 4.8, -2.2],
+    '6': [4, 100, 3.6, 4.2], '7': [-4, -100, -3.8, -4.3], '8': [4, -800, 6.2, 3.1], '9': [-4, 800, -6.0, -2.9]
   };
   var testN = 0;
-  function testShot(dir, side) {
+  function testShot(dir, side, cpath, cface) {
     var h = SF.data.handle, id = 'test' + (++testN), r = function (a, b) { return a + Math.random() * (b - a); };
     if (!st.hole) h('hole.started', { holeNumber: 7, par: 4, yards: 412, playerIds: [1] });
     // A separate pretend player, so a live round can't overwrite the test shot (e.g. switch it to a putter).
     if (!player(99).name) h('player.joined', { playerId: 99, name: 'Test', handedness: 'RH' });
     h('shot.initialized', { shotId: id, playerId: 99, strokeNumber: 1 + (testN % 3), club: 'Iron7', distanceToHoleM: 150 });
     h('shot.ready_changed', { shotId: id, playerId: 99, ready: true });
+    if (rs.lmKnown) setTimeout(function () { h('launch_monitor.armed', { name: 'Test', connected: true, armed: true, readyState: 'BallDetected' }); }, 500);
     setTimeout(function () {
-      h('shot.launched', { shotId: id, playerId: 99, ballSpeedMs: r(50, 56), launchAngleDeg: r(15, 20), directionDeg: dir, backSpinRpm: Math.round(r(5800, 7000)), sideSpinRpm: side });
+      var back = Math.round(r(5800, 7000));
+      h('shot.launched', { shotId: id, playerId: 99, ballSpeedMs: r(50, 56), launchAngleDeg: r(15, 20), directionDeg: dir, backSpinRpm: back, sideSpinRpm: side,
+        measured: { totalSpinRpm: Math.round(Math.sqrt(back * back + side * side)), spinAxisDeg: Math.atan2(side, back) * 180 / Math.PI },
+        projected: { carryM: r(130, 138), apexM: r(25, 30), offlineM: dir * 2.2 + side / 160, curveM: side / 180, descentAngleDeg: r(44, 50) },
+        powerPct: 100, spinPct: 100 });
       setTimeout(function () {
-        h('shot.completed', { shotId: id, playerId: 99, strokeNumber: 1, outcome: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'InPlay' : 'Green', isPutt: false,
-          carryM: r(128, 136), totalM: r(132, 141), apexM: r(24, 30), startDistToHoleM: 150, endDistToHoleM: r(3, 25), lie: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'Rough' : 'Green' });
+        h('shot.completed', { shotId: id, playerId: 99, strokeNumber: 1,
+          club: { headSpeedMs: r(38, 42), smashFactor: r(1.33, 1.38), attackAngleDeg: r(-4.5, -2), pathDeg: cpath, faceAngleDeg: cface, dynamicLoftDeg: r(24, 28), impactPointXMm: r(-8, 8), impactPointYMm: r(-5, 5) }, outcome: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'InPlay' : 'Green', isPutt: false,
+          carryM: r(128, 136), totalM: r(132, 141), apexM: r(24, 30), startDistToHoleM: 150, endDistToHoleM: r(3, 25),
+          offlineM: dir * 2.2 + side / 160, descentAngleDeg: r(44, 50), lie: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'Rough' : 'Green' });
       }, 1600);
     }, 1500);
   }
   window.addEventListener('keydown', function (e) {
     var k = e.key.toLowerCase();
-    if (TEST_SHOTS[k]) testShot(TEST_SHOTS[k][0], TEST_SHOTS[k][1]);
+    if (TEST_SHOTS[k]) testShot(TEST_SHOTS[k][0], TEST_SHOTS[k][1], TEST_SHOTS[k][2], TEST_SHOTS[k][3]);
     if (k === 'r') setReady(!($('d-ready') && $('d-ready').classList.contains('on')));
   });
 
+  /* ---------- path / face view (show=path) ----------
+     Club data often arrives a moment after the ball data, so it is drawn from shot.launched when it
+     has club data, otherwise from shot.completed. Each shot animates once. */
+  var pathView = null, pathShown = null;
+  function pathFrom(d) {
+    var pv = $('d-path'); if (!pv || !SF.visual) return;
+    if (!pathView) pathView = new SF.visual.PathView(pv);
+    var c = d.club || null;
+    if (!c || c.pathDeg == null || c.faceAngleDeg == null) return;
+    if (pathShown === d.shotId) return;
+    pathShown = d.shotId;
+    var pl = player(d.playerId);
+    pathView.show({ club: pl.club, hand: pl.hand, pathDeg: c.pathDeg, faceDeg: c.faceAngleDeg, attackDeg: c.attackAngleDeg,
+      directionDeg: (d.measured && d.measured.directionDeg != null) ? d.measured.directionDeg : (d.directionDeg != null ? d.directionDeg : st.lastDir) });
+  }
+
   SF.data = {
-    init: function () { resetAll(); },
+    init: function () { resetAll(); var pv = $('d-path'); if (pv && SF.visual) pathView = new SF.visual.PathView(pv); },
     handle: function (ev, d) {
       var p;
       switch (ev) {
@@ -262,35 +404,62 @@
           (d.players || []).forEach(function (x) {
             p = player(x.playerId);
             p.name = x.name; p.club = x.club; p.clubId = x.clubId; p.bag = x.bag; p.distM = x.distanceToHoleM; p.lie = x.lie; p.hand = x.handedness;
+            if (x.toPar != null) { p.toPar = x.toPar; p.counted = {}; if (x.hole && x.hole.holedOut && d.hole) p.counted[d.hole.number] = true; }
+            if (x.totalStrokes != null) p.total = x.totalStrokes;
+            if (x.hole) p.holePutts = x.hole.putts || 0;
+          });
+          (d.scorecard || []).forEach(function (sc) {
+            var cp = player(sc.playerId), c = card(cp);
+            cp.counted = cp.counted || {};
+            (sc.holes || []).forEach(function (h) { c[h.holeNumber] = { putts: h.putts || 0, done: true }; cp.counted[h.holeNumber] = true; });
           });
           st.multi = (d.players || []).length > 1;
           st.order = (d.players || []).map(function (x) { return x.playerId; });
           (d.players || []).forEach(function (x) { player(x.playerId).holed = !!(x.hole && x.hole.holedOut); });
           if (d.turn) { st.active = d.turn.activeShooterId; st.remaining = d.turn.remainingPlayerIds || []; }
-          if (d.readiness) setReady(!!d.readiness.ready && !!d.readiness.shotId);
+          if (d.readiness) rs.game = !!d.readiness.ready && !!d.readiness.shotId;
+          if (d.launchMonitor) lmUpdate(d.launchMonitor);
+          refreshReady();
           if (d.shot) st.stroke = d.shot.strokeNumber;
           if (d.lie && cur()) { cur().ud = d.lie.slopeUpDownDeg; cur().lr = d.lie.slopeLeftRightDeg; }
-          renderAddress();
+          if (d.lie) lieFrom(d.lie);
+          renderAddress(); roundCells();
           break;
         case 'match.started': st.multi = (d.playerIds || []).length > 1; st.order = d.playerIds || []; break;
-        case 'shot.ready_changed': setReady(!!d.ready && !!d.shotId); break;
+        case 'shot.ready_changed': rs.game = !!d.ready && !!d.shotId; refreshReady(); break;
+        case 'launch_monitor.connected': case 'launch_monitor.disconnected': case 'launch_monitor.ready_changed':
+        case 'launch_monitor.armed': case 'launch_monitor.disarmed':
+          lmUpdate(d); refreshReady(); break;
         case 'player.joined': p = player(d.playerId); p.name = d.name; p.hand = d.handedness || p.hand; p.bag = d.bag || p.bag; break;
         case 'player.changed': if (d.current) { p = player(d.playerId); p.name = d.current.name; p.hand = d.current.handedness; } renderAddress(); break;
         case 'player.bag_changed': player(d.playerId).bag = d.bag; renderAddress(); break;
         case 'hole.started':
           st.hole = { number: d.holeNumber, par: d.par, yards: d.yards }; st.stroke = null;
-          Object.keys(st.players).forEach(function (id) { st.players[id].holed = false; });
+          Object.keys(st.players).forEach(function (id) { st.players[id].holed = false; st.players[id].holePutts = 0; });
+          lieNow.elev = null; lieNow.pAt = lieNow.sAt = null;
           st.remaining = d.playerIds || st.remaining;
           st.multi = (d.playerIds || []).length > 1 || st.multi;
-          renderAddress();
+          renderAddress(); roundCells(); lieCells();
           break;
-        case 'turn.changed': st.active = d.currentPlayerId; renderAddress(); break;
+        case 'turn.changed': st.active = d.currentPlayerId; renderAddress(); roundCells(); break;
+        case 'score.updated':
+          p = player(d.playerId);
+          if (d.totalStrokes != null && d.final) p.total = d.totalStrokes;
+          if (d.putts != null) p.holePutts = d.putts;
+          if (d.final && d.holeNumber != null) {
+            card(p)[d.holeNumber] = { putts: d.putts != null ? d.putts : (p.holePutts || 0), done: true };
+            p.counted = p.counted || {};
+            if (!p.counted[d.holeNumber] && d.grossToPar != null) { p.toPar = (p.toPar || 0) + d.grossToPar; p.counted[d.holeNumber] = true; }
+          }
+          roundCells();
+          break;
         case 'player.left': st.order = st.order.filter(function (id) { return id !== d.playerId; }); st.remaining = st.remaining.filter(function (id) { return id !== d.playerId; }); renderAddress(); break;
         case 'shot.initialized':
           st.active = d.playerId; st.stroke = d.strokeNumber;
           p = player(d.playerId);
           if (d.club) { p.club = d.club; p.clubId = d.clubId; }
           p.distM = d.distanceToHoleM; p.ud = p.lr = null;
+          lieNow.pAt = lieNow.sAt = null; lieCells(); roundCells();
           setStale(true); setLabel('Last shot', null);
           var se2 = $('d-shape'); if (se2) se2.classList.add('stale');
           fadeTracer();
@@ -301,9 +470,11 @@
           break;
         case 'lie.changed':
           p = player(d.playerId); if (d.surface) p.lie = d.surface; p.ud = d.slopeUpDownDeg; p.lr = d.slopeLeftRightDeg; renderAddress();
+          if (d.playerId === st.active || st.active == null) lieFrom(d);
           break;
         case 'shot.launched':
-          setReady(false);                       // ball is struck: the ring goes away immediately
+          rs.game = false; rs.lmArmed = false; setReady(false);   // ball is struck: the ring goes away immediately
+          st.lastDir = d.directionDeg; pathFrom(d);
           st.lastSide = d.sideSpinRpm;
           var pl = player(d.playerId), putt = pl.club === 'Putter';
           var sh = putt ? null : SF.shotShape(d.directionDeg, d.sideSpinRpm, pl.hand);
@@ -312,15 +483,17 @@
           launch(d, true); clearResult();
           break;
         case 'shot.completed':
-          setReady(false);
+          rs.game = false; refreshReady();
           p = player(d.playerId); p.distM = d.endDistToHoleM; if (d.lie) p.lie = d.lie;
           if (d.outcome === 'Holed') { p.holed = true; st.remaining = st.remaining.filter(function (id) { return id !== d.playerId; }); }
+          if (d.isPutt) p.holePutts = (p.holePutts || 0) + 1;   // a snapshot or score.updated corrects this
+          roundCells();
           setStale(false);
           var b = outcomeBadge(d); setLabel(d.isPutt ? 'Putt' : 'This shot', b[0], b[1]);
-          result(d, true); renderAddress();
+          result(d, true); renderAddress(); pathFrom(d);
           break;
         case 'context.invalidated': resetAll(); break;
-        case 'match.ended': setReady(false); break;
+        case 'match.ended': rs.game = false; refreshReady(); break;
       }
     }
   };

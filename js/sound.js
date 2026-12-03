@@ -83,7 +83,68 @@
     [N.C5, N.E5, N.G5, N.C6].forEach(function (f) { tone(f, t, big ? 2.2 : 1.4, 'triangle', 0.18, { a: 0.03, vib: 5 }); tone(f / 2, t, big ? 2.2 : 1.4, 'sawtooth', 0.04, { lp: 1500, a: 0.03 }); });
   }
 
+  /* A V12 blip: engine firing frequency (rpm / 60 x 6) swept idle -> redline -> lift, a quick second
+     blip, then back to idle, with exhaust crackle on the lift. Saw + square through a growling
+     waveshaper and a filter that opens with the revs. */
+  function rev(at) {
+    var c = ac(); if (!c) return;
+    var t = c.currentTime + (at || 0);
+    // [time, firing Hz]: 1,000 rpm idle = 100 Hz, 8,500 rpm = 850 Hz
+    var P = [[0, 95], [0.22, 100], [0.62, 760], [0.78, 850], [0.9, 820], [1.45, 210], [1.62, 190], [1.82, 560], [1.95, 600], [2.6, 110], [3.1, 95]];
+    var shaper = c.createWaveShaper(), curve = new Float32Array(1024);
+    for (var i = 0; i < 1024; i++) { var x = i / 511.5 - 1; curve[i] = Math.tanh(x * 3.2); }
+    shaper.curve = curve;
+    var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3.5;
+    var g = c.createGain(), end = t + P[P.length - 1][0];
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.08);
+    g.gain.setValueAtTime(0.16, t + 0.25); g.gain.exponentialRampToValueAtTime(0.34, t + 0.7); g.gain.setValueAtTime(0.34, t + 0.9);
+    g.gain.exponentialRampToValueAtTime(0.14, t + 1.45); g.gain.exponentialRampToValueAtTime(0.28, t + 1.9); g.gain.exponentialRampToValueAtTime(0.12, t + 2.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, end + 0.4);
+    function sweep(param, mult, lo) {
+      param.setValueAtTime(Math.max(lo || 1, P[0][1] * mult), t);
+      for (var k = 1; k < P.length; k++) param.exponentialRampToValueAtTime(Math.max(lo || 1, P[k][1] * mult), t + P[k][0]);
+    }
+    sweep(lp.frequency, 5, 300);
+    [[1, 'sawtooth', 0.5], [0.5, 'square', 0.35], [2, 'sawtooth', 0.18], [1.5, 'square', 0.1]].forEach(function (h) {
+      var o = c.createOscillator(), og = c.createGain();
+      o.type = h[1]; o.detune.value = (Math.random() - 0.5) * 14; og.gain.value = h[2];
+      sweep(o.frequency, h[0]);
+      // cylinder pulse: a little amplitude flutter at half the firing rate
+      var am = c.createOscillator(), amg = c.createGain(); am.type = 'sine'; amg.gain.value = 0.12; sweep(am.frequency, 0.5);
+      am.connect(amg); amg.connect(og.gain);
+      o.connect(og); og.connect(shaper); o.start(t); am.start(t); o.stop(end + 0.5); am.stop(end + 0.5);
+    });
+    shaper.connect(lp); lp.connect(g); g.connect(master);
+    noise(at || 0, 0.9, 0.05, 'bandpass', 1800, 1.2, 0.3);                       // intake roar on the way up
+    for (var j = 0; j < 9; j++) noise((at || 0) + 0.95 + Math.random() * 0.75, 0.03, 0.22 + Math.random() * 0.15, 'highpass', 1400 + Math.random() * 1600); // crackle
+    for (var m = 0; m < 4; m++) noise((at || 0) + 2.0 + Math.random() * 0.6, 0.03, 0.15, 'highpass', 1600);
+  }
+
+  /* A recording beats the synth: assets/sound/local/<name>.mp3 (your own override, kept off GitHub),
+     then assets/sound/<name>.mp3 (in the project). Right now only "rev" (Joshua's Ferrari 599 GTO). */
+  var BASE = (function () { var cs = document.currentScript && document.currentScript.src; return cs ? cs.replace(/js\/sound\.js(\?.*)?$/, '') : ''; })();
+  var clips = {};
+  function loadClip(name) {
+    if (!enabled) return;
+    var tries = ['assets/sound/local/' + name + '.mp3', 'assets/sound/' + name + '.mp3'];
+    (function next() {
+      if (!tries.length) return;
+      var a = new Audio(); a.preload = 'auto';
+      a.addEventListener('canplaythrough', function () { clips[name] = a; }, { once: true });
+      a.addEventListener('error', next, { once: true });
+      a.src = BASE + tries.shift();
+    })();
+  }
+  function playClip(name) {
+    var a = clips[name]; if (!a) return false;
+    var p = a.cloneNode(); p.volume = volume;
+    var r = p.play(); if (r && r.catch) r.catch(function () {});
+    return true;
+  }
+  loadClip('rev');
+
   SF.sound = {
+    rev: function () { if (!enabled) return; if (!playClip('rev')) rev(0); },
     ace: function () { fanfare(0, true); fanfare(2.6, true); crowd(0.3, 6, 0.35); for (var i = 0; i < 14; i++) pop(0.8 + i * 0.45 + Math.random() * 0.2); },
     albatross: function () { fanfare(0, true); crowd(0.3, 5, 0.3); for (var i = 0; i < 10; i++) pop(0.8 + i * 0.5 + Math.random() * 0.2); },
     eagle: function () { screech(0.25); screech(1.0); fanfare(1.9, false); crowd(2.0, 3.5, 0.22); for (var i = 0; i < 6; i++) pop(2.3 + i * 0.5 + Math.random() * 0.2); },

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0 — 2026-12-03
+
+The big panel release: club data, picture tiles, the speed gauge, combos and game panels.
+- Ready ring waits for the launch monitor: it shows when Pureplay is ready **and** the launch monitor is armed (ball down). With no launch monitor reported it falls back to Pureplay's ready. `&ready=monitor` / `&ready=game` choose one signal.
+- Ready ring spins 3 seconds by default, then settles to a plain white circle; `&spin=0` spins the whole time.
+- Demo round and mock sim include a launch monitor that arms after the game is ready.
+- New `path` tile: top-down impact view with a club head for the selected club (driver, wood, hybrid, iron, wedge, putter), impact cross, animated club path (2.6° I-O / 1.8° O-I), glowing face line (Face Open / Closed), start line, face to path and attack angle. `target=`, `exaggerate=`; left-handers mirrored. Uses Pureplay 1.1 club data.
+- Test keys 1–9 now send club data (path and face matching each shot shape).
+- Combos: `speeds`, `distance`, `flight` (launch · spin · descent), `spins`, `delivery`, `putter`; rows shrink to fit the box.
+- History panels: `dispersion` (last 20 finishes per club with a spread ring), `session` (averages and bests per club).
+- Game panels: `leaderboard`, `longdrive`, `ctp`, `skins` (from Pureplay's wagers; longest drive and closest to the pin counted here when a round has none).
+- `lastshot` card.
+- New `gauge` tile: sports-car speed dial with a digital readout, for ball speed, club speed, raw ball speed or smash (`tiles/gauge*.html`). Stein-gold yellow face (`&face=black` option), needle overshoot, best-this-session mark, and a V12 rev on a new best: Joshua's Ferrari 599 GTO recording (`assets/sound/rev.mp3`, two revs), else synthesized (`&sound=0` to silence).
+- Strike map sweet spots moved to where clubs actually have them: irons and wedges about 20 mm above the leading edge and a little toward the heel, drivers slightly above the middle of the face.
+- Strike map uses Joshua's photos of his own club faces (iron, wedge, driver, wood, hybrid, putter) in `assets/art/clubs/face/`, mirrored so a right-hander sees toe-left like their own club; left-handers see toe-right. `assets/art/local/` overrides on one computer. Path tile wood now uses Joshua's overhead fairway wood art.
+- Picture tiles (first pass, art can be swapped): `strike` (strike map on your iron and wedge art), `spinaxis` (spinning ball on its tilted axis), `wind` (arrow turned to the shot), `fairways`, `gir`, `scorecard`; and a bar under `smash`. Sample data and the demo round fill them.
+- 18 new single tiles, each with its own OBS page in `tiles/`: `sidespin`, `totalspin`, `curve`, `rawcarry`, `roll`, `offline`, `descent`, `clubspeed`, `smash`, `attack`, `pathnum`, `face`, `facetopath`, `loft`, `elevation`, `liepenalty`, `score`, `putts`. All in the gallery; test keys, sample data and the demo round fill them.
+- Path tile uses Joshua's own club art for every club from `assets/art/clubs/`: driver, wood, hybrid, iron, wedge and putter. `&clubart=0` goes back to the drawn heads.
+
 ## 1.9 — 2026-12-03
 - Docs: versioned PDFs of *Panels & Options* and *Animation Workbook* now live in `docs/`, updated with every release.
 - Ready ring: `&spin=8` stops the spinning after 8 seconds and leaves a plain white circle; without `spin` it spins the whole time.
