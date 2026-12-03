@@ -361,14 +361,20 @@
        eagle.svg       eagle that flies across the floor on Amazing Drive. Groups id="wing-left" / id="wing-right" flap;
                        none: the whole bird flaps. Draw it facing right; it is mirrored when flying left.
        eagle-head.svg  screaming head that slams in on Amazing Drive.
-     Missing files simply fall back to the built-in art. */
+     A transparent .png with the same name works too. Missing files fall back to the built-in art. */
   SF.art = {};
   ['birdie', 'eagle', 'eagle-head'].forEach(function (n) {
+    function tryPng() {   // no SVG: a transparent PNG works too (no separate wings, so the whole bird flaps)
+      var img = new Image();
+      img.onload = function () { if (!SF.art[n]) SF.art[n] = '<img class="art-img" alt="" src="assets/art/' + n + '.png">'; };
+      img.src = 'assets/art/' + n + '.png';
+    }
     try {
       fetch('assets/art/' + n + '.svg', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
         if (t && /<svg[\s>]/i.test(t)) SF.art[n] = t.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '');
-      }).catch(function () { /* no custom art */ });
-    } catch (e) { /* fetch unavailable */ }
+        else tryPng();
+      }).catch(tryPng);
+    } catch (e) { tryPng(); }
   });
   function wireWings(root, pairs) {   // give custom wing groups the flap animation
     var found = false;

@@ -201,3 +201,9 @@ body.preview-bg{background:#000}
 @keyframes eagle-squash-r{0%{transform:scaleX(-1) scaleY(1)}100%{transform:scaleX(-1) scaleY(.7)}}
 @keyframes cw-left{0%{transform:rotate(14deg)}100%{transform:rotate(-22deg)}}
 @keyframes cw-right{0%{transform:rotate(-14deg)}100%{transform:rotate(22deg)}}
+
+.fx-eaglehead .art-img,.fx-birdie .art-img,.fx-eagle-fly .art-img{width:100%;height:100%;object-fit:contain;display:block}
+.fx-birdie.squash .bob .art-img{animation:flutter .14s ease-in-out infinite alternate}
+.fx-eagle-fly.squash .art-img{animation:eagle-squash .3s ease-in-out infinite alternate}
+.fx-eagle-fly.rtl .art-img{transform:scaleX(-1)}
+.fx-eagle-fly.rtl.squash .art-img{animation-name:eagle-squash-r}

@@ -1,4 +1,4 @@
-Put your own SVG artwork here. Any file that is missing uses the built-in drawing.
+Put your own SVG artwork here (a transparent PNG with the same name works too, e.g. eagle-head.png). Any file that is missing uses the built-in drawing.
 
   birdie.svg      Songbird for the Birdie celebration (draw it facing right).
                   Put the near wing in a group:  <g id="wing"> ... </g>   (optional second wing: id="wing-far")

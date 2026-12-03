@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5 — 2026-12-03
+- Your screaming eagle artwork (`assets/art/eagle-head.png`, background removed) is now the head that slams in on Amazing Drive.
+- Art slots accept transparent PNGs as well as SVGs.
+
 ## 1.4 — 2026-12-03
 - Amazing Drive: a screaming eagle head slams in with the screech before the title; flying eagles redrawn as bald eagles.
 - Birdie: a songbird flies in flapping, hovers over the title and flits off.
