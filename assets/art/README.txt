@@ -18,7 +18,10 @@ Put your own SVG artwork here (a transparent PNG with the same name works too, e
                   (driver.png, hybrid.png, iron.png, wedge.png, putter.png; wood uses driver.png smaller).
                   Iron and wedge are face-on pictures, used on purpose. If you replace one, keep the same
                   layout; the face-centre position and size are set in js/visuals.js (ART table).
-  clubs/face/     Copies of the iron and wedge pictures, for a future strike-map tile.
+  clubs/face/     Face-on pictures for the strike map, turned TOE RIGHT, top edge UP (iron.png, wedge.png).
+                  Add driver.png, wood.png, hybrid.png or putter.png the same way and set where the sweet
+                  spot is (sx, sy) and how many pixels make a millimetre (ppm) in js/graphics.js (FACE_ART).
+                  Until then those clubs use a drawn face.
 
 Overhead wings (seen from above) can fold instead of rotate: add data-fold="0.5" to the wing group.
 

@@ -54,12 +54,12 @@
     /* ?sample=1 — show a fixed example shot (for gallery.html and layout planning). No connection. */
     if (SF.params.get('sample') === '1') {
       baseStatus('Sample data', 'ok');
-      var P1 = { playerId: 1, name: 'Joshua', handedness: 'RH', club: 'Iron7', clubId: null, distanceToHoleM: 139, lie: 'Fairway', toPar: 3, totalStrokes: 26, hole: { strokes: 1, putts: 0 } };
+      var P1 = { playerId: 1, name: 'Joshua', handedness: 'RH', club: 'Iron7', clubId: null, distanceToHoleM: 139, lie: 'Fairway', toPar: 3, totalStrokes: 26, hole: { strokes: 1, putts: 0 }, ball: [0, 238, 0], aim: null };
       var P2 = { playerId: 2, name: 'Will', handedness: 'RH', club: 'Driver', clubId: null, distanceToHoleM: 160, lie: 'Rough' };
       [
-        ['state.snapshot', { session: { matchActive: true, matchId: 'sample' }, course: { displayName: 'Stein Demo Links' }, hole: { number: 7, par: 4, yards: 412 },
+        ['state.snapshot', { session: { matchActive: true, matchId: 'sample' }, course: { displayName: 'Stein Demo Links' }, hole: { number: 7, par: 4, yards: 412, pin: [0, 377, 0] }, settings: { conditions: { windSpeedMs: 4.0, windTowardDeg: 135 } },
           turn: { activeShooterId: 1, remainingPlayerIds: [1, 2] }, players: [P1, P2], lie: { surface: 'Fairway', slopeUpDownDeg: 1.8, slopeLeftRightDeg: -0.9, powerMinPct: 100, powerMaxPct: 100, spinMinPct: 100, spinMaxPct: 100, elevationToPinM: -2.4 }, readiness: { ready: false, shotId: null },
-          scorecard: [{ playerId: 1, holes: [[1, 4, 5, 2], [2, 3, 3, 2], [3, 5, 5, 1], [4, 4, 4, 2], [5, 4, 5, 2], [6, 3, 4, 2]].map(function (h) { return { holeNumber: h[0], par: h[1], strokes: h[2], putts: h[3] }; }) }] }],
+          scorecard: [{ playerId: 1, holes: [[1, 4, 5, 2, 'Left', 'Short'], [2, 3, 2, 1, 'NotApplicable', 'Made'], [3, 5, 5, 1, 'Fairway', 'Made'], [4, 4, 4, 2, 'Fairway', 'Made'], [5, 4, 6, 2, 'Right', 'Right'], [6, 3, 4, 2, 'NotApplicable', 'Long']].map(function (h) { return { holeNumber: h[0], par: h[1], strokes: h[2], putts: h[3], fairwayInRegulation: h[4], greenInRegulation: h[5] }; }) }] }],
         ['shot.initialized', { shotId: 's', playerId: 1, strokeNumber: 2, club: 'Iron7', distanceToHoleM: 139 }],
         ['lie.changed', { shotId: 's', playerId: 1, surface: 'Fairway', slopeUpDownDeg: 1.8, slopeLeftRightDeg: -0.9, powerMinPct: 100, powerMaxPct: 100, spinMinPct: 100, spinMaxPct: 100, elevationToPinM: -2.4 }],
         ['shot.launched', { shotId: 's', playerId: 1, ballSpeedMs: 53.4, launchAngleDeg: 17.6, directionDeg: 1.4, backSpinRpm: 6480, sideSpinRpm: 650,

@@ -73,9 +73,14 @@ Turn on **Refresh browser when scene becomes active** for both browser sources. 
 | `sidespin` `totalspin` | Side spin (rpm R / L) and total spin, the instant it's hit | 600 × 300 each |
 | `curve` `rawcarry` | Curve (yds R / L) and "raw" carry: the same strike on flat ground, sea level, no wind | 600 × 300 each |
 | `roll` `offline` `descent` | When the ball stops: roll (total − carry), yards right / left of the aim line, landing angle. Blank on putts | 600 × 300 each |
-| `clubspeed` `smash` `attack` `pathnum` `face` `facetopath` `loft` | Club data (Pureplay 1.1): club speed, smash factor, attack angle (Up / Down), club path (2.6° I-O / O-I), face angle (Open / Closed), face to path (R / L), dynamic loft. Left-handers read correctly. Club data usually arrives as the ball stops | 600 × 300 each |
+| `clubspeed` `smash` `attack` `pathnum` `face` `facetopath` `loft` | Club data (Pureplay 1.1): club speed, smash factor, attack angle (Up / Down), club path (2.6° I-O / O-I), face angle (Open / Closed), face to path (R / L), dynamic loft. Smash has a bar against a good smash for that club (`&bar=0` hides it). Left-handers read correctly. Club data usually arrives as the ball stops | 600 × 300 each |
 | `elevation` | Pin height above the ball before you hit: +12 ft uphill / −8 ft downhill | 600 × 300 |
 | `liepenalty` | The lie's power and spin range before the swing (85–95% power 60–80% spin, or None), the value used after | 900 × 300 |
+| `strike` | Strike map: the club face (your iron and wedge art; drawn faces for the rest) with a green dot where you hit it and faint dots for your last 10 with that club. "Toe 4.0 mm · Low 2.0 mm". `&keep=20` keeps more | 800 × 480 |
+| `spinaxis` | A ball seen from behind with its stripes spinning around the tilted axis, faster with more spin. "Axis 5.7° R", total rpm | 500 × 500 |
+| `wind` | Wind arrow turned to your shot, mph, and Helping / Into / L to R / R to L. Points at your screen like the path tile (`&target=`). If it ever points wrong on a course, `&windturn=90` (or 180 / -90) turns it | 500 × 500 |
+| `fairways` `gir` | One mark per hole: the tee shot in, left or right of a strip of fairway (par 4s and 5s), and greens made or missed long / short / left / right. Count at the top | 900 × 300 each |
+| `scorecard` | Hole, par, score; circles for birdies (two for eagle), squares for bogeys (two for double or worse); current hole highlighted | 1100 × 300 |
 | `score` `putts` | Score to par for the round (E / +3 / −1) with total strokes; putts this hole and this round | 600 × 300 / 700 × 300 |
 
 **Which way is the target?** By default the shape arrow and the tracer point "up" the box. If your sim screen is to one side of the canvas, add `&target=left` (or `right` / `down`) to the `shape` and `tracer` URLs. Only the arrow turns, the text stays upright. With `target=left` the ball is the right end of the arrow (and the right-middle edge of the tracer box), the line travels left toward the screen, and a right-hander's fade bends toward the top of the canvas.

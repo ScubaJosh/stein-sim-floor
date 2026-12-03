@@ -25,8 +25,15 @@
       ready:  '<div class="t-ready" id="d-ready"><div class="ring"></div><div class="dot"></div></div>',
       shape:  '<div class="t-shape" id="d-shape"><span class="shape-name">—</span></div>',
       tracer: '<div class="t-tracer" id="d-tracer"></div>',
-      path:   '<div class="t-pathview" id="d-path"></div>'
+      path:   '<div class="t-pathview" id="d-path"></div>',
+      strike:    '<div class="t-gfx" id="d-strike"></div>',
+      spinaxis:  '<div class="t-gfx" id="d-spinaxis"></div>',
+      wind:      '<div class="t-gfx" id="d-wind"></div>',
+      fairways:  '<div class="t-gfx" id="d-fir"></div>',
+      gir:       '<div class="t-gfx" id="d-gir"></div>',
+      scorecard: '<div class="t-gfx" id="d-card"></div>'
     };
+    var GFX = { tracer: 1, path: 1, strike: 1, spinaxis: 1, wind: 1, fairways: 1, gir: 1, scorecard: 1 };
     var show = (window.STEIN_TILE || P.get('show') || 'club').toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     var html = show.map(function (k) {
       if (CELL[k]) return '<div class="cell t-cell" id="' + CELL[k][0] + '"><div class="k">' + CELL[k][1] + '</div><div class="v">—</div></div>';
@@ -35,7 +42,7 @@
     var box = document.getElementById('tiles');
     box.innerHTML = html;
     box.className = 'n' + show.length + ' align-' + (P.get('align') || (show.length === 1 && (show[0] === 'ready' || show[0] === 'shape') ? 'center' : 'left'));
-    if (show[0] === 'tracer' || show[0] === 'path') document.body.classList.add('tracer-page');
+    if (show.length === 1 && GFX[show[0]]) document.body.classList.add('tracer-page');
     if (P.get('color')) document.documentElement.style.setProperty('--trace', '#' + P.get('color').replace(/[^0-9a-f]/gi, '').slice(0, 6));
     if (P.get('width')) document.documentElement.style.setProperty('--trace-w', Math.max(1, Math.min(40, +P.get('width') || 4)) + 'px');
     if (P.get('ring')) document.documentElement.style.setProperty('--ring', '#' + P.get('ring').replace(/[^0-9a-f]/gi, '').slice(0, 6));
