@@ -31,3 +31,5 @@ Overhead wings (seen from above) can fold instead of rotate: add data-fold="0.5"
 Tips: a transparent background, a viewBox, and bright colors with light edges show up best on a black floor.
 After adding or changing files, click "Refresh cache of current page" on the Animations source in OBS.
 Use artwork you own or are licensed to use.
+
+Sounds: assets/sound/local/rev.mp3 (also kept on this computer only) replaces the synthesized rev on the speed gauge.

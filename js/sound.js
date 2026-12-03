@@ -120,8 +120,26 @@
     for (var m = 0; m < 4; m++) noise((at || 0) + 2.0 + Math.random() * 0.6, 0.03, 0.15, 'highpass', 1600);
   }
 
+  /* A recording beats the synth: assets/sound/local/<name>.mp3 (kept on this computer, not on GitHub)
+     plays instead when it is there. Right now only "rev". */
+  var BASE = (function () { var cs = document.currentScript && document.currentScript.src; return cs ? cs.replace(/js\/sound\.js(\?.*)?$/, '') : ''; })();
+  var clips = {};
+  function loadClip(name) {
+    if (!enabled) return;
+    var a = new Audio(); a.preload = 'auto';
+    a.addEventListener('canplaythrough', function () { clips[name] = a; }, { once: true });
+    a.src = BASE + 'assets/sound/local/' + name + '.mp3';
+  }
+  function playClip(name) {
+    var a = clips[name]; if (!a) return false;
+    var p = a.cloneNode(); p.volume = volume;
+    var r = p.play(); if (r && r.catch) r.catch(function () {});
+    return true;
+  }
+  loadClip('rev');
+
   SF.sound = {
-    rev: function () { rev(0); },
+    rev: function () { if (!enabled) return; if (!playClip('rev')) rev(0); },
     ace: function () { fanfare(0, true); fanfare(2.6, true); crowd(0.3, 6, 0.35); for (var i = 0; i < 14; i++) pop(0.8 + i * 0.45 + Math.random() * 0.2); },
     albatross: function () { fanfare(0, true); crowd(0.3, 5, 0.3); for (var i = 0; i < 10; i++) pop(0.8 + i * 0.5 + Math.random() * 0.2); },
     eagle: function () { screech(0.25); screech(1.0); fanfare(1.9, false); crowd(2.0, 3.5, 0.22); for (var i = 0; i < 6; i++) pop(2.3 + i * 0.5 + Math.random() * 0.2); },
