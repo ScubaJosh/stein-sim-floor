@@ -66,9 +66,27 @@
   }
 
   /* ---------- ready-to-hit ring ---------- */
-  // ?spin=8 : the band spins for 8 seconds, then the ring settles into a plain white circle.
-  // No spin= : it spins the whole time the ball is ready.
-  var SPIN_S = SF.num('spin', 0), stillTimer = null;
+  /* Ready ring.
+     Shows when the ball is truly ready to hit: Pureplay is waiting for the shot AND the launch monitor
+     is armed (ball down, ready to read a swing). If the game reports no launch monitor (older game,
+     none selected, or disconnected) it falls back to Pureplay's ready alone.
+       ?ready=monitor  launch monitor armed only      ?ready=game  Pureplay ready only
+     ?spin=N : the band spins N seconds, then settles into a plain white circle (default 3; spin=0 spins
+     the whole time). */
+  var READY_MODE = (SF.params.get('ready') || 'both').toLowerCase();
+  var SPIN_S = SF.params.has('spin') ? SF.num('spin', 3) : 3, stillTimer = null;
+  var rs = { game: false, lmKnown: false, lmArmed: false };
+  function lmUpdate(o) {
+    if (!o) return;
+    rs.lmKnown = !!(o.name && o.connected);
+    rs.lmArmed = !!o.armed;
+  }
+  function readyNow() {
+    if (READY_MODE === 'game') return rs.game;
+    if (READY_MODE === 'monitor') return rs.lmKnown ? rs.lmArmed : rs.game;
+    return rs.game && (rs.lmKnown ? rs.lmArmed : true);
+  }
+  function refreshReady() { setReady(readyNow()); }
   function setReady(on) {
     var r = $('d-ready'); if (!r) return;
     var wasOn = r.classList.contains('on');
@@ -216,7 +234,7 @@
 
   function resetAll() {
     st = { hole: null, players: {}, active: null, stroke: null, multi: false, remaining: [], order: [] };
-    setReady(false); setShapeTag(null); fadeTracer();
+    rs.game = false; rs.lmArmed = false; setReady(false); setShapeTag(null); fadeTracer();
     var se = $('d-shape'); if (se) se.innerHTML = '<span class="shape-name">—</span>';
     CELLS.forEach(function (id) { var c = $(id); if (c) setCell(id, c.querySelector('.k').textContent, '—'); });
     setLabel('Last shot', null); setStale(true);
@@ -237,6 +255,7 @@
     if (!player(99).name) h('player.joined', { playerId: 99, name: 'Test', handedness: 'RH' });
     h('shot.initialized', { shotId: id, playerId: 99, strokeNumber: 1 + (testN % 3), club: 'Iron7', distanceToHoleM: 150 });
     h('shot.ready_changed', { shotId: id, playerId: 99, ready: true });
+    if (rs.lmKnown) setTimeout(function () { h('launch_monitor.armed', { name: 'Test', connected: true, armed: true, readyState: 'BallDetected' }); }, 500);
     setTimeout(function () {
       h('shot.launched', { shotId: id, playerId: 99, ballSpeedMs: r(50, 56), launchAngleDeg: r(15, 20), directionDeg: dir, backSpinRpm: Math.round(r(5800, 7000)), sideSpinRpm: side });
       setTimeout(function () {
@@ -267,13 +286,18 @@
           st.order = (d.players || []).map(function (x) { return x.playerId; });
           (d.players || []).forEach(function (x) { player(x.playerId).holed = !!(x.hole && x.hole.holedOut); });
           if (d.turn) { st.active = d.turn.activeShooterId; st.remaining = d.turn.remainingPlayerIds || []; }
-          if (d.readiness) setReady(!!d.readiness.ready && !!d.readiness.shotId);
+          if (d.readiness) rs.game = !!d.readiness.ready && !!d.readiness.shotId;
+          if (d.launchMonitor) lmUpdate(d.launchMonitor);
+          refreshReady();
           if (d.shot) st.stroke = d.shot.strokeNumber;
           if (d.lie && cur()) { cur().ud = d.lie.slopeUpDownDeg; cur().lr = d.lie.slopeLeftRightDeg; }
           renderAddress();
           break;
         case 'match.started': st.multi = (d.playerIds || []).length > 1; st.order = d.playerIds || []; break;
-        case 'shot.ready_changed': setReady(!!d.ready && !!d.shotId); break;
+        case 'shot.ready_changed': rs.game = !!d.ready && !!d.shotId; refreshReady(); break;
+        case 'launch_monitor.connected': case 'launch_monitor.disconnected': case 'launch_monitor.ready_changed':
+        case 'launch_monitor.armed': case 'launch_monitor.disarmed':
+          lmUpdate(d); refreshReady(); break;
         case 'player.joined': p = player(d.playerId); p.name = d.name; p.hand = d.handedness || p.hand; p.bag = d.bag || p.bag; break;
         case 'player.changed': if (d.current) { p = player(d.playerId); p.name = d.current.name; p.hand = d.current.handedness; } renderAddress(); break;
         case 'player.bag_changed': player(d.playerId).bag = d.bag; renderAddress(); break;
@@ -303,7 +327,7 @@
           p = player(d.playerId); if (d.surface) p.lie = d.surface; p.ud = d.slopeUpDownDeg; p.lr = d.slopeLeftRightDeg; renderAddress();
           break;
         case 'shot.launched':
-          setReady(false);                       // ball is struck: the ring goes away immediately
+          rs.game = false; rs.lmArmed = false; setReady(false);   // ball is struck: the ring goes away immediately
           st.lastSide = d.sideSpinRpm;
           var pl = player(d.playerId), putt = pl.club === 'Putter';
           var sh = putt ? null : SF.shotShape(d.directionDeg, d.sideSpinRpm, pl.hand);
@@ -312,7 +336,7 @@
           launch(d, true); clearResult();
           break;
         case 'shot.completed':
-          setReady(false);
+          rs.game = false; refreshReady();
           p = player(d.playerId); p.distM = d.endDistToHoleM; if (d.lie) p.lie = d.lie;
           if (d.outcome === 'Holed') { p.holed = true; st.remaining = st.remaining.filter(function (id) { return id !== d.playerId; }); }
           setStale(false);
@@ -320,7 +344,7 @@
           result(d, true); renderAddress();
           break;
         case 'context.invalidated': resetAll(); break;
-        case 'match.ended': setReady(false); break;
+        case 'match.ended': rs.game = false; refreshReady(); break;
       }
     }
   };

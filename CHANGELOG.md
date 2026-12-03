@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (next version)
+- Ready ring waits for the launch monitor: it shows when Pureplay is ready **and** the launch monitor is armed (ball down). With no launch monitor reported it falls back to Pureplay's ready. `&ready=monitor` / `&ready=game` choose one signal.
+- Ready ring spins 3 seconds by default, then settles to a plain white circle; `&spin=0` spins the whole time.
+- Demo round and mock sim include a launch monitor that arms after the game is ready.
+
 ## 1.9 — 2026-12-03
 - Docs: versioned PDFs of *Panels & Options* and *Animation Workbook* now live in `docs/`, updated with every release.
 - Ready ring: `&spin=8` stops the spinning after 8 seconds and leaves a plain white circle; without `spin` it spins the whole time.

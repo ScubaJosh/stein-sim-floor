@@ -45,8 +45,10 @@
         ev(si === 0 ? 4800 : 3500, 'shot.initialized', { shotId: sid, matchId: mid, playerId: 1, holeNumber: hn, strokeNumber: strokes, ballLocation: [0, 0, 0], club: club, clubId: 'demo-' + club, distanceToHoleM: r1(start), replacesShotId: null });
         ev(300, 'lie.changed', { shotId: sid, playerId: 1, surface: lie, normalWorld: [0, 0, 1], slopeUpDownDeg: lie === 'Tee' ? 0 : r1(Math.random() * 4 - 2), slopeLeftRightDeg: lie === 'Tee' ? 0 : r1(Math.random() * 3 - 1.5), slopeFrame: 'target_line', reason: lie === 'Tee' ? 'teed' : 'ball_at_rest' });
         ev(400, 'shot.ready_changed', { shotId: sid, playerId: 1, ready: true, controllable: false, allowedCommands: [], blockers: ['controls_disabled'] });
-        ev(2600, 'shot.launched', { shotId: sid, playerId: 1, ballSpeedMs: r1(b[0] * (0.97 + Math.random() * 0.06) * (isPutt ? s[2] / 12 + 0.3 : 1)), launchAngleDeg: r1(b[1] + Math.random() * 2 - 1), directionDeg: r1(Math.random() * 6 - 3), backSpinRpm: Math.round(b[2] * (0.9 + Math.random() * 0.2)), sideSpinRpm: Math.round(Math.random() * 900 - 450) });
-        ev(isPutt ? 2200 : 4200, 'shot.completed', { shotId: sid, matchId: mid, playerId: 1, holeNumber: hn, strokeNumber: strokes, outcome: outcome, penaltyStrokes: (outcome === 'OB' || outcome === 'Water') ? 1 : 0, isPutt: isPutt, carryM: isPutt ? 0 : r1(s[1] * YD), totalM: r1(totalM), apexM: isPutt ? 0 : r1(b[1] * 1.6), startDistToHoleM: r1(start), endDistToHoleM: r1(end), start: [0, 0, 0], end: [0, 0, 0], lie: outcome === 'Holed' ? 'Green' : s[4], holeStrokes: strokes });
+        ev(800, 'launch_monitor.armed', { name: 'Demo Monitor', connection: 'Connected', connected: true, readyState: 'BallDetected', ballDetection: true, ballDetected: true, armed: true });
+        ev(1800, 'shot.launched', { shotId: sid, playerId: 1, ballSpeedMs: r1(b[0] * (0.97 + Math.random() * 0.06) * (isPutt ? s[2] / 12 + 0.3 : 1)), launchAngleDeg: r1(b[1] + Math.random() * 2 - 1), directionDeg: r1(Math.random() * 6 - 3), backSpinRpm: Math.round(b[2] * (0.9 + Math.random() * 0.2)), sideSpinRpm: Math.round(Math.random() * 900 - 450) });
+        ev(50, 'launch_monitor.disarmed', { name: 'Demo Monitor', connection: 'Connected', connected: true, readyState: 'Processing', ballDetection: true, ballDetected: false, armed: false });
+        ev(isPutt ? 2150 : 4150, 'shot.completed', { shotId: sid, matchId: mid, playerId: 1, holeNumber: hn, strokeNumber: strokes, outcome: outcome, penaltyStrokes: (outcome === 'OB' || outcome === 'Water') ? 1 : 0, isPutt: isPutt, carryM: isPutt ? 0 : r1(s[1] * YD), totalM: r1(totalM), apexM: isPutt ? 0 : r1(b[1] * 1.6), startDistToHoleM: r1(start), endDistToHoleM: r1(end), start: [0, 0, 0], end: [0, 0, 0], lie: outcome === 'Holed' ? 'Green' : s[4], holeStrokes: strokes });
         if (outcome === 'OB' || outcome === 'Water') strokes++;      // penalty stroke
         var holed = outcome === 'Holed';
         var g = strokes - h.par;
@@ -69,6 +71,7 @@
   function snapshot(name) {
     return { session: { apiVersion: 1, matchId: null, phase: null, isTeamGame: false, scoringModel: null, matchActive: false, paused: false },
       course: null, hole: null, turn: null, players: [], shot: null,
+      launchMonitor: { name: 'Demo Monitor', connection: 'Connected', connected: true, readyState: 'Ready', ballDetection: true, ballDetected: false, armed: false },
       readiness: { shotId: null, playerId: null, ready: false, controllable: false, allowedCommands: [], blockers: ['not_in_play'] }, lie: null, ruling: null };
   }
 

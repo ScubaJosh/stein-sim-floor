@@ -64,7 +64,7 @@ Turn on **Refresh browser when scene becomes active** for both browser sources. 
 | `result` | "This shot" / "Last shot" plus where it finished (Fairway, Green, Holed, OB…) | 900 × 120 |
 | `player` | Who's hitting now | 800 × 220 |
 | `next` | Who's up next (multiplayer only; blank when playing alone). Follows the game's list of players still to play | 800 × 260 |
-| `ready` | White disc with a colored band spinning around it. Appears when the game is ready for your shot and disappears the instant the ball is hit. `&ring=D9B46A` changes the band color; `&spin=8` stops the spinning after 8 seconds and leaves a plain white circle (no `spin` = spins the whole time) | 400 × 400 |
+| `ready` | White disc with a colored band spinning around it. Appears when the game is ready for your shot **and** the launch monitor is armed with a ball down (game ready alone if no launch monitor is reported), and disappears the instant the ball is hit. The band spins 3 seconds, then it's a plain white circle: `&spin=8` for 8 seconds, `&spin=0` to spin the whole time. `&ready=monitor` or `&ready=game` uses one signal only. `&ring=D9B46A` changes the band color | 400 × 400 |
 | `shape` | Shot shape with a small curve icon: Straight, Fade, Draw, Slice, Hook, Push, Pull, or combinations like Push Draw | 800 × 300 |
 | `tracer` | A thin line that draws itself from the ball outward as you hit, bending with the shot. The ball is the bottom-center of the box and the target is straight up, so line the box up with your hitting line. `&width=3` sets line thickness in pixels, `&color=FFFFFF` the color, `&ms=1500` the draw time | tall, e.g. 400 × 1000 |
 | `ballspeed` `launch` `spin` `startline` | Ball data, the instant it's hit | 600 × 300 each |
