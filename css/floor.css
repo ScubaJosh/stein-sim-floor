@@ -320,3 +320,23 @@ body.preview-bg{background:#000}
 .gx-smashbar span{position:absolute;right:0;top:6vh;font-size:5vh;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .cell:not(.t-cell) .gx-smashbar{height:.8vmin;margin-top:.6vmin}
 .cell:not(.t-cell) .gx-smashbar span{display:none}
+
+/* ---------- gauge ---------- */
+.gg-red{fill:none;stroke:#C8102E;stroke-width:22;opacity:.92}
+.gg-num{font-size:30px;font-weight:700;fill:#141412!important;font-style:italic;letter-spacing:-.02em}
+.gg-num.hot{fill:#A50F18!important}
+.gx-gauge.black .gg-num{fill:#EEECE2!important}
+.gx-gauge.black .gg-num.hot{fill:#FF4B4B!important}
+.gg-logo.ink{filter:brightness(0);opacity:.82}
+.gg-label{font-size:15px;letter-spacing:.24em;text-transform:uppercase;fill:#141412!important;font-weight:700}
+.gg-unit{font-size:13px;letter-spacing:.3em;text-transform:uppercase;fill:#4a3d22!important}
+.gx-gauge.black .gg-label{fill:#D9B46A!important}
+.gx-gauge.black .gg-unit{fill:#8C8A80!important}
+.gg-disc{fill:#0c0c0b;stroke:#D9B46A;stroke-width:1.5}
+.gg-read{font-size:40px;font-weight:700;fill:#F3D58E!important;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.gg-note{font-size:11px;letter-spacing:.18em;text-transform:uppercase;fill:#8C8A80!important}
+.gg-note.hot{fill:#3FE07A!important}
+.gg-best{stroke:#1a5c3a;stroke-width:6;stroke-linecap:round}
+.gx-gauge.black .gg-best{stroke:#D9B46A}
+.gg-best.flash{stroke:#3FE07A;animation:ggflash 1s ease-in-out 3}
+@keyframes ggflash{50%{opacity:.2}}

@@ -313,6 +313,134 @@
     bar.classList.toggle('good', v >= ideal - 0.03);
   }
 
+
+  /* =====================================================================
+     GAUGE — a sports-car dial (classic yellow face, warmed toward Stein gold) with a digital readout
+     in the middle. ?speed=ball (default) | club | raw (before the lie penalty) | smash.
+     ?face=black for a black face. The scale fits the club; the red zone is the top 15% (?red=80 moves it);
+     a mark on the rim shows your best this session with that club. ?best=keep remembers bests on this computer.
+     ===================================================================== */
+  var GKIND = (window.STEIN_GAUGE || SF.params.get('speed') || 'ball').toLowerCase();
+  var GFACE = (SF.params.get('face') || 'yellow').toLowerCase();
+  var GLABEL = { ball: 'Ball speed', club: 'Club speed', raw: 'Raw ball speed', smash: 'Smash' }[GKIND] || 'Ball speed';
+  var A0 = 135, SWEEP = 270;                                    // degrees: 0 at bottom-left, max at bottom-right
+  function gScale(club) {
+    var k = kindOf(club), ironN = /^Iron(\d)/.exec(club || '');
+    if (GKIND === 'smash') return k === 'putter' ? { min: 1.0, max: 2.0, major: 0.2, minor: 0.05, dp: 2 } : { min: 1.0, max: 1.6, major: 0.1, minor: 0.02, dp: 2 };
+    var ball = GKIND !== 'club';
+    var max = { driver: ball ? 200 : 140, wood: ball ? 180 : 130, hybrid: ball ? 160 : 120, iron: ball ? 160 : 110, wedge: ball ? 120 : 100, putter: ball ? 20 : 15 }[k] || 160;
+    if (k === 'iron' && ironN && +ironN[1] >= 8) max = ball ? 140 : 100;
+    if (k === 'putter') return { min: 0, max: max, major: ball ? 2 : 3, minor: ball ? 0.5 : 1, dp: 1 };
+    return { min: 0, max: max, major: 20, minor: 5, dp: 1 };
+  }
+  var gs = { club: null, val: 0, shown: 0, vel: 0, target: 0, raf: null, best: {}, scale: gScale(null), newBest: 0 };
+  try { if (SF.params.get('best') === 'keep') gs.best = JSON.parse(localStorage.getItem('sf-best-' + GKIND) || '{}'); } catch (e) {}
+  function gAng(v) { var sc = gs.scale; return A0 + SWEEP * Math.max(0, Math.min(1.04, (v - sc.min) / (sc.max - sc.min))); }
+  function pol(r, a) { var t = a * Math.PI / 180; return [200 + r * Math.cos(t), 200 + r * Math.sin(t)]; }
+  function arc(r, a1, a2) {
+    var p1 = pol(r, a1), p2 = pol(r, a2);
+    return 'M' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + (a2 - a1 > 180 ? 1 : 0) + ' 1 ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+  }
+  function buildGauge() {
+    var root = $('d-gauge'); if (!root) return;
+    var sc = gs.scale, black = GFACE === 'black';
+    var best = gs.best[gs.club || '-'];
+    var s = '<svg class="gx-svg gx-gauge' + (black ? ' black' : '') + '" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet"><defs>' +
+      '<radialGradient id="gg-face" cx="50%" cy="42%" r="62%">' + (black
+        ? '<stop offset="0" stop-color="#2a2925"/><stop offset=".75" stop-color="#151513"/><stop offset="1" stop-color="#0b0b0a"/>'
+        : '<stop offset="0" stop-color="#FBE08A"/><stop offset=".55" stop-color="#EEC453"/><stop offset=".9" stop-color="#D2A23E"/><stop offset="1" stop-color="#B8892F"/>') + '</radialGradient>' +
+      '<linearGradient id="gg-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f2"/><stop offset=".45" stop-color="#8d8f93"/><stop offset=".55" stop-color="#5d5f63"/><stop offset="1" stop-color="#d9dadc"/></linearGradient>' +
+      '<linearGradient id="gg-needle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f0c14"/><stop offset=".5" stop-color="#E3262E"/><stop offset="1" stop-color="#8f0c14"/></linearGradient>' +
+      '<filter id="gg-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-opacity=".45"/></filter>' +
+      '<filter id="gg-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+    // bezel: chrome, black, a thin Stein-gold ring, then the face
+    s += '<circle cx="200" cy="200" r="198" fill="url(#gg-chrome)"/><circle cx="200" cy="200" r="189" fill="#0c0c0b"/>' +
+      '<circle cx="200" cy="200" r="183" fill="none" stroke="#D9B46A" stroke-width="2.5"/><circle cx="200" cy="200" r="179" fill="url(#gg-face)"/>';
+    // red zone: the top of the scale, like a real tach
+    var redFrom = sc.min + (sc.max - sc.min) * (SF.num('red', 85) / 100);
+    s += '<path d="' + arc(160, gAng(redFrom), A0 + SWEEP) + '" class="gg-red"/>';
+    // ticks and numbers
+    var ink = black ? '#EEECE2' : '#141412';
+    for (var v = sc.min; v <= sc.max + 1e-9; v += sc.minor) {
+      var major = Math.abs((v - sc.min) / sc.major - Math.round((v - sc.min) / sc.major)) < 1e-6;
+      var half = !major && Math.abs((v - sc.min) / (sc.major / 2) - Math.round((v - sc.min) / (sc.major / 2))) < 1e-6;
+      var a = gAng(v), p1 = pol(172, a), p2 = pol(major ? 146 : half ? 156 : 162, a);
+      var hot = v >= redFrom - 1e-9;
+      s += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) +
+        '" stroke="' + (hot && !major ? '#B3121C' : ink) + '" stroke-width="' + (major ? 4.5 : half ? 2.6 : 1.6) + '" stroke-linecap="butt"/>';
+      if (major) {
+        var pn = pol(124, a), txt = sc.dp === 2 ? v.toFixed(1) : (sc.max <= 20 ? String(Math.round(v)) : String(Math.round(v)));
+        s += '<text x="' + pn[0].toFixed(1) + '" y="' + (pn[1] + 9).toFixed(1) + '" text-anchor="middle" class="gg-num' + (hot ? ' hot' : '') + '">' + txt + '</text>';
+      }
+    }
+    // Stein mark and the label
+    s += '<image href="' + BASE + 'assets/stein-logo-' + (black ? 'gold' : 'white') + '.png" x="174" y="272" width="52" height="32.2" class="gg-logo' + (black ? '' : ' ink') + '"/>';
+    s += '<text x="200" y="326" text-anchor="middle" class="gg-label">' + esc(GLABEL) + '</text>';
+    s += '<text x="200" y="346" text-anchor="middle" class="gg-unit">' + (GKIND === 'smash' ? '' : 'mph') + '</text>';
+    // best-of-session mark
+    if (best != null) { var bp = pol(181, gAng(best)), bi = pol(167, gAng(best));
+      s += '<line id="gg-best" x1="' + bp[0].toFixed(1) + '" y1="' + bp[1].toFixed(1) + '" x2="' + bi[0].toFixed(1) + '" y2="' + bi[1].toFixed(1) + '" class="gg-best"/>'; }
+    // needle (outer pointer, its ring rotates around the readout) and the readout
+    s += '<g id="gg-ptr" filter="url(#gg-shadow)"><path d="M 268 200 L 352 196.5 L 362 200 L 352 203.5 Z" fill="url(#gg-needle)"/>' +
+      '<path d="M 132 200 L 112 197 L 112 203 Z" fill="#8f0c14"/>' +
+      '<circle cx="200" cy="200" r="70" fill="none" stroke="url(#gg-chrome)" stroke-width="9"/><circle cx="270" cy="200" r="6" fill="#E3262E"/></g>' +
+      '<circle cx="200" cy="200" r="64" class="gg-disc"/>' +
+      '<text id="gg-read" x="200" y="214" text-anchor="middle" class="gg-read">' + (gs.has ? gs.shown.toFixed(sc.dp) : '—') + '</text>' +
+      '<text id="gg-note" x="200" y="240" text-anchor="middle" class="gg-note">' + (best != null ? 'Best ' + best.toFixed(sc.dp) : '') + '</text>';
+    root.innerHTML = s + '</svg>';
+    gNeedle();
+  }
+  function gNeedle() {
+    var n = $('gg-ptr'); if (!n) return;
+    n.setAttribute('transform', 'rotate(' + gAng(gs.shown).toFixed(2) + ' 200 200)');
+    var r = $('gg-read'); if (r && gs.has) r.textContent = Math.max(gs.scale.min, gs.shown).toFixed(gs.scale.dp);
+  }
+  function gStep(now) {
+    var dt = gs.t ? Math.min(0.033, (now - gs.t) / 1000) : 0.016; gs.t = now;
+    var span = gs.scale.max - gs.scale.min;
+    var k = 60, c = 9;                                          // a stiff spring: whips up, overshoots, settles
+    var acc = k * (gs.target - gs.shown) - c * gs.vel;
+    gs.vel += acc * dt; gs.shown += gs.vel * dt;
+    gNeedle();
+    if (Math.abs(gs.target - gs.shown) < span * 0.0005 && Math.abs(gs.vel) < span * 0.002) {
+      gs.shown = gs.target; gs.vel = 0; gNeedle(); gs.raf = null; gs.t = null;
+      var r = $('gg-read'); if (r && gs.has) r.textContent = gs.target.toFixed(gs.scale.dp);
+      return;
+    }
+    gs.raf = requestAnimationFrame(gStep);
+  }
+  function gSet(v) {
+    gs.target = v; if (!gs.raf) { gs.t = null; gs.raf = requestAnimationFrame(gStep); }
+  }
+  function gaugeClub(club) {
+    if (club === gs.club && gs.scale) return;
+    gs.club = club; gs.scale = gScale(club); gs.has = false; gs.shown = gs.scale.min; gs.target = gs.scale.min; gs.vel = 0;
+    buildGauge();
+  }
+  function gaugeShot(d, p) {
+    if (!$('d-gauge')) return;
+    var v = null, m = d.measured || {}, c = d.club || {};
+    if (GKIND === 'ball') v = d.ballSpeedMs != null ? SF.mph(d.ballSpeedMs) : null;
+    else if (GKIND === 'raw') v = m.ballSpeedMs != null ? SF.mph(m.ballSpeedMs) : (d.ballSpeedMs != null ? SF.mph(d.ballSpeedMs) : null);
+    else if (GKIND === 'club') v = c.headSpeedMs != null ? SF.mph(c.headSpeedMs) : null;
+    else if (GKIND === 'smash') v = c.smashFactor != null ? c.smashFactor : null;
+    if (v == null) return;
+    if (gs.lastShot === d.shotId + ':' + GKIND && gs.has) return;
+    gs.lastShot = d.shotId + ':' + GKIND;
+    gaugeClub(p.club);
+    var key = gs.club || '-', prev = gs.best[key], isBest = prev == null || v > prev;
+    if (isBest) { gs.best[key] = v; try { if (SF.params.get('best') === 'keep') localStorage.setItem('sf-best-' + GKIND, JSON.stringify(gs.best)); } catch (e) {} }
+    var startFrom = gs.scale.min;
+    buildGauge();                                             // red zone / best mark follow the new best
+    gs.has = true; gs.shown = startFrom; gs.vel = 0; gNeedle();
+    gSet(v);
+    var note = $('gg-note');
+    if (note) {
+      if (isBest && prev != null) { note.textContent = 'New best!'; note.classList.add('hot'); var bm = $('gg-best'); if (bm) bm.classList.add('flash'); }
+      else note.textContent = 'Best ' + gs.best[key].toFixed(gs.scale.dp);
+    }
+  }
+
   /* ---------- events ---------- */
   function cardRow(p, n) { return p.card[n] || (p.card[n] = {}); }
   function handle(ev, d) {
@@ -338,13 +466,13 @@
       case 'player.joined': P(d.playerId).hand = d.handedness || P(d.playerId).hand; break;
       case 'shot.initialized':
         g.active = d.playerId; p = P(d.playerId); if (d.club) p.club = d.club; if (d.ballLocation) p.ball = d.ballLocation;
-        renderStrike(); renderWind();
+        renderStrike(); renderWind(); if (p.club !== gs.club) gaugeClub(p.club);
         break;
-      case 'player.club_changed': P(d.playerId).club = d.current; renderStrike(); break;
-      case 'shot.launched': spinFrom(d); if (d.club) { strikeFrom(d); smashBar(d); } break;
+      case 'player.club_changed': P(d.playerId).club = d.current; renderStrike(); if (d.playerId === g.active) gaugeClub(d.current); break;
+      case 'shot.launched': spinFrom(d); gaugeShot(d, P(d.playerId)); if (d.club) { strikeFrom(d); smashBar(d); } break;
       case 'shot.completed':
         p = P(d.playerId); if (d.end) p.ball = d.end;
-        if (d.club) { strikeFrom(d); smashBar(d); }
+        if (d.club) { strikeFrom(d); smashBar(d); gaugeShot(d, p); }
         break;
       case 'hole.completed':
         (d.results || []).forEach(function (r) {
@@ -369,7 +497,7 @@
   }
 
   // start: draw empty states, then listen to everything the data tiles hear
-  buildSpin(); renderSpin(); renderStrike(); renderWind(); renderRound();
+  buildSpin(); renderSpin(); renderStrike(); renderWind(); renderRound(); buildGauge();
   if (SF.data && SF.data.handle) {
     var orig = SF.data.handle;
     SF.data.handle = function (ev, d, meta) { orig(ev, d, meta); try { handle(ev, d); } catch (e) { console.error('[stein-floor] graphics', e); } };

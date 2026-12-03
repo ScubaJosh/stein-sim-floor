@@ -31,9 +31,10 @@
       wind:      '<div class="t-gfx" id="d-wind"></div>',
       fairways:  '<div class="t-gfx" id="d-fir"></div>',
       gir:       '<div class="t-gfx" id="d-gir"></div>',
-      scorecard: '<div class="t-gfx" id="d-card"></div>'
+      scorecard: '<div class="t-gfx" id="d-card"></div>',
+      gauge:     '<div class="t-gfx" id="d-gauge"></div>'
     };
-    var GFX = { tracer: 1, path: 1, strike: 1, spinaxis: 1, wind: 1, fairways: 1, gir: 1, scorecard: 1 };
+    var GFX = { tracer: 1, path: 1, strike: 1, spinaxis: 1, wind: 1, fairways: 1, gir: 1, scorecard: 1, gauge: 1 };
     var show = (window.STEIN_TILE || P.get('show') || 'club').toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     var html = show.map(function (k) {
       if (CELL[k]) return '<div class="cell t-cell" id="' + CELL[k][0] + '"><div class="k">' + CELL[k][1] + '</div><div class="v">—</div></div>';
