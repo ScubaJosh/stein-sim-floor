@@ -15,7 +15,8 @@
       next:   '<div class="t-next" id="d-next"></div>',
       ready:  '<div class="t-ready" id="d-ready"><div class="ring"></div><div class="dot"></div></div>',
       shape:  '<div class="t-shape" id="d-shape"><span class="shape-name">—</span></div>',
-      tracer: '<div class="t-tracer" id="d-tracer"></div>'
+      tracer: '<div class="t-tracer" id="d-tracer"></div>',
+      path:   '<div class="t-pathview" id="d-path"></div>'
     };
     var show = (window.STEIN_TILE || P.get('show') || 'club').toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     var html = show.map(function (k) {
@@ -25,7 +26,7 @@
     var box = document.getElementById('tiles');
     box.innerHTML = html;
     box.className = 'n' + show.length + ' align-' + (P.get('align') || (show.length === 1 && (show[0] === 'ready' || show[0] === 'shape') ? 'center' : 'left'));
-    if (show[0] === 'tracer') document.body.classList.add('tracer-page');
+    if (show[0] === 'tracer' || show[0] === 'path') document.body.classList.add('tracer-page');
     if (P.get('color')) document.documentElement.style.setProperty('--trace', '#' + P.get('color').replace(/[^0-9a-f]/gi, '').slice(0, 6));
     if (P.get('width')) document.documentElement.style.setProperty('--trace-w', Math.max(1, Math.min(40, +P.get('width') || 4)) + 'px');
     if (P.get('ring')) document.documentElement.style.setProperty('--ring', '#' + P.get('ring').replace(/[^0-9a-f]/gi, '').slice(0, 6));

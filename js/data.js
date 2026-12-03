@@ -243,12 +243,13 @@
 
   /* Test keys (OBS: right-click the source → Interact, click inside, press a key).
      Fakes a shot on THIS source only, so you can check layout without hitting a ball. */
+  // [start direction, side spin, club path, face angle]  (right-handed)
   var TEST_SHOTS = {
-    '1': [0, 0], '2': [1, 700], '3': [-1, -700], '4': [0.5, 2000], '5': [-0.5, -2000],
-    '6': [4, 100], '7': [-4, -100], '8': [4, -800], '9': [-4, 800]
+    '1': [0, 0, 0.2, 0.1], '2': [1, 700, -1.8, 1.3], '3': [-1, -700, 2.6, -0.8], '4': [0.5, 2000, -4.5, 2.0], '5': [-0.5, -2000, 4.8, -2.2],
+    '6': [4, 100, 3.6, 4.2], '7': [-4, -100, -3.8, -4.3], '8': [4, -800, 6.2, 3.1], '9': [-4, 800, -6.0, -2.9]
   };
   var testN = 0;
-  function testShot(dir, side) {
+  function testShot(dir, side, cpath, cface) {
     var h = SF.data.handle, id = 'test' + (++testN), r = function (a, b) { return a + Math.random() * (b - a); };
     if (!st.hole) h('hole.started', { holeNumber: 7, par: 4, yards: 412, playerIds: [1] });
     // A separate pretend player, so a live round can't overwrite the test shot (e.g. switch it to a putter).
@@ -259,19 +260,36 @@
     setTimeout(function () {
       h('shot.launched', { shotId: id, playerId: 99, ballSpeedMs: r(50, 56), launchAngleDeg: r(15, 20), directionDeg: dir, backSpinRpm: Math.round(r(5800, 7000)), sideSpinRpm: side });
       setTimeout(function () {
-        h('shot.completed', { shotId: id, playerId: 99, strokeNumber: 1, outcome: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'InPlay' : 'Green', isPutt: false,
+        h('shot.completed', { shotId: id, playerId: 99, strokeNumber: 1,
+          club: { headSpeedMs: r(38, 42), smashFactor: r(1.33, 1.38), attackAngleDeg: r(-4.5, -2), pathDeg: cpath, faceAngleDeg: cface, dynamicLoftDeg: r(24, 28), impactPointXMm: r(-8, 8), impactPointYMm: r(-5, 5) }, outcome: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'InPlay' : 'Green', isPutt: false,
           carryM: r(128, 136), totalM: r(132, 141), apexM: r(24, 30), startDistToHoleM: 150, endDistToHoleM: r(3, 25), lie: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'Rough' : 'Green' });
       }, 1600);
     }, 1500);
   }
   window.addEventListener('keydown', function (e) {
     var k = e.key.toLowerCase();
-    if (TEST_SHOTS[k]) testShot(TEST_SHOTS[k][0], TEST_SHOTS[k][1]);
+    if (TEST_SHOTS[k]) testShot(TEST_SHOTS[k][0], TEST_SHOTS[k][1], TEST_SHOTS[k][2], TEST_SHOTS[k][3]);
     if (k === 'r') setReady(!($('d-ready') && $('d-ready').classList.contains('on')));
   });
 
+  /* ---------- path / face view (show=path) ----------
+     Club data often arrives a moment after the ball data, so it is drawn from shot.launched when it
+     has club data, otherwise from shot.completed. Each shot animates once. */
+  var pathView = null, pathShown = null;
+  function pathFrom(d) {
+    var pv = $('d-path'); if (!pv || !SF.visual) return;
+    if (!pathView) pathView = new SF.visual.PathView(pv);
+    var c = d.club || null;
+    if (!c || c.pathDeg == null || c.faceAngleDeg == null) return;
+    if (pathShown === d.shotId) return;
+    pathShown = d.shotId;
+    var pl = player(d.playerId);
+    pathView.show({ club: pl.club, hand: pl.hand, pathDeg: c.pathDeg, faceDeg: c.faceAngleDeg, attackDeg: c.attackAngleDeg,
+      directionDeg: (d.measured && d.measured.directionDeg != null) ? d.measured.directionDeg : (d.directionDeg != null ? d.directionDeg : st.lastDir) });
+  }
+
   SF.data = {
-    init: function () { resetAll(); },
+    init: function () { resetAll(); var pv = $('d-path'); if (pv && SF.visual) pathView = new SF.visual.PathView(pv); },
     handle: function (ev, d) {
       var p;
       switch (ev) {
@@ -328,6 +346,7 @@
           break;
         case 'shot.launched':
           rs.game = false; rs.lmArmed = false; setReady(false);   // ball is struck: the ring goes away immediately
+          st.lastDir = d.directionDeg; pathFrom(d);
           st.lastSide = d.sideSpinRpm;
           var pl = player(d.playerId), putt = pl.club === 'Putter';
           var sh = putt ? null : SF.shotShape(d.directionDeg, d.sideSpinRpm, pl.hand);
@@ -341,7 +360,7 @@
           if (d.outcome === 'Holed') { p.holed = true; st.remaining = st.remaining.filter(function (id) { return id !== d.playerId; }); }
           setStale(false);
           var b = outcomeBadge(d); setLabel(d.isPutt ? 'Putt' : 'This shot', b[0], b[1]);
-          result(d, true); renderAddress();
+          result(d, true); renderAddress(); pathFrom(d);
           break;
         case 'context.invalidated': resetAll(); break;
         case 'match.ended': rs.game = false; refreshReady(); break;
