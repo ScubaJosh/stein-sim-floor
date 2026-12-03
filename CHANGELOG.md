@@ -6,6 +6,10 @@
 - Demo round and mock sim include a launch monitor that arms after the game is ready.
 - New `path` tile: top-down impact view with a club head for the selected club (driver, wood, hybrid, iron, wedge, putter), impact cross, animated club path (2.6° I-O / 1.8° O-I), glowing face line (Face Open / Closed), start line, face to path and attack angle. `target=`, `exaggerate=`; left-handers mirrored. Uses Pureplay 1.1 club data.
 - Test keys 1–9 now send club data (path and face matching each shot shape).
+- Combos: `speeds`, `distance`, `flight` (launch · spin · descent), `spins`, `delivery`, `putter`; rows shrink to fit the box.
+- History panels: `dispersion` (last 20 finishes per club with a spread ring), `session` (averages and bests per club).
+- Game panels: `leaderboard`, `longdrive`, `ctp`, `skins` (from Pureplay's wagers; longest drive and closest to the pin counted here when a round has none).
+- `lastshot` card.
 - New `gauge` tile: sports-car speed dial with a digital readout, for ball speed, club speed, raw ball speed or smash (`tiles/gauge*.html`). Stein-gold yellow face (`&face=black` option), needle overshoot, best-this-session mark, and a V12 rev on a new best: Joshua's Ferrari 599 GTO recording (`assets/sound/rev.mp3`, two revs), else synthesized (`&sound=0` to silence).
 - Strike map sweet spots moved to where clubs actually have them: irons and wedges about 20 mm above the leading edge and a little toward the heel, drivers slightly above the middle of the face.
 - Strike map uses Joshua's photos of his own club faces (iron, wedge, driver, wood, hybrid, putter) in `assets/art/clubs/face/`, mirrored so a right-hander sees toe-left like their own club; left-handers see toe-right. `assets/art/local/` overrides on one computer. Path tile wood now uses Joshua's overhead fairway wood art.

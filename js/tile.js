@@ -32,9 +32,24 @@
       fairways:  '<div class="t-gfx" id="d-fir"></div>',
       gir:       '<div class="t-gfx" id="d-gir"></div>',
       scorecard: '<div class="t-gfx" id="d-card"></div>',
-      gauge:     '<div class="t-gfx" id="d-gauge"></div>'
+      gauge:     '<div class="t-gfx" id="d-gauge"></div>',
+      // combos and panels (panels.js)
+      speeds:      '<div class="t-panel combo" id="d-speeds"></div>',
+      distance:    '<div class="t-panel combo" id="d-distance"></div>',
+      flight:      '<div class="t-panel combo" id="d-flight"></div>',
+      spins:       '<div class="t-panel combo" id="d-spins"></div>',
+      delivery:    '<div class="t-panel combo" id="d-delivery"></div>',
+      putter:      '<div class="t-panel combo" id="d-putter"></div>',
+      dispersion:  '<div class="t-gfx" id="d-disp"></div>',
+      session:     '<div class="t-panel" id="d-session"></div>',
+      leaderboard: '<div class="t-panel" id="d-leader"></div>',
+      longdrive:   '<div class="t-panel" id="d-ld"></div>',
+      ctp:         '<div class="t-panel" id="d-ctp"></div>',
+      skins:       '<div class="t-panel" id="d-skins"></div>',
+      lastshot:    '<div class="t-panel" id="d-lastshot"></div>'
     };
-    var GFX = { tracer: 1, path: 1, strike: 1, spinaxis: 1, wind: 1, fairways: 1, gir: 1, scorecard: 1, gauge: 1 };
+    var GFX = { tracer: 1, path: 1, strike: 1, spinaxis: 1, wind: 1, fairways: 1, gir: 1, scorecard: 1, gauge: 1,
+                speeds: 1, distance: 1, flight: 1, spins: 1, delivery: 1, putter: 1, dispersion: 1, session: 1, leaderboard: 1, longdrive: 1, ctp: 1, skins: 1, lastshot: 1 };
     var show = (window.STEIN_TILE || P.get('show') || 'club').toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     var html = show.map(function (k) {
       if (CELL[k]) return '<div class="cell t-cell" id="' + CELL[k][0] + '"><div class="k">' + CELL[k][1] + '</div><div class="v">—</div></div>';

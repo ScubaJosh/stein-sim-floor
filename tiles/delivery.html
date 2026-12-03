@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stein Floor — Delivery</title>
+<link rel="stylesheet" href="../css/floor.css">
+</head>
+<body class="tile-page">
+<!-- OBS: Browser source → tick Local file → Browse to this file. (Delivery) -->
+<div id="tiles"></div>
+<div id="status"></div>
+<script>window.STEIN_TILE = 'delivery';</script>
+<script src="../js/tile.js"></script>
+<script src="../js/pureplay.js"></script>
+<script src="../js/demo.js"></script>
+<script src="../js/visuals.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/graphics.js"></script>
+<script src="../js/panels.js"></script>
+<script src="../js/boot.js"></script>
+<script>
+  SF.data.init();
+  SF.boot({ key: 'tile', name: 'Stein Floor - Tile', onEvent: SF.data.handle });
+</script>
+</body>
+</html>
