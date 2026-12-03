@@ -1,0 +1,17 @@
+Put your own SVG artwork here. Any file that is missing uses the built-in drawing.
+
+  birdie.svg      Songbird for the Birdie celebration (draw it facing right).
+                  Put the near wing in a group:  <g id="wing"> ... </g>   (optional second wing: id="wing-far")
+                  It flaps by rotating around its shoulder. If the pivot looks wrong, add data-origin, e.g.
+                  <g id="wing" data-origin="80% 90%">  (percent of the wing's own box: left-right, top-bottom).
+                  No wing group: the whole bird flutters.
+
+  eagle.svg       Eagle that flies across the floor on Amazing Drive (draw it facing right; it is mirrored
+                  when it flies left). Optional groups id="wing-left" and id="wing-right" flap.
+                  No wing groups: the whole bird flaps.
+
+  eagle-head.svg  Screaming eagle head that slams in at the start of Amazing Drive.
+
+Tips: a transparent background, a viewBox, and bright colors with light edges show up best on a black floor.
+After adding or changing files, click "Refresh cache of current page" on the Animations source in OBS.
+Use artwork you own or are licensed to use.

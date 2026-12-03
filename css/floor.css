@@ -158,3 +158,46 @@ body.preview-bg{background:#000}
 .tracer-svg path{fill:none;stroke:var(--trace);stroke-width:var(--trace-w);stroke-linecap:round;filter:drop-shadow(0 0 3px var(--trace))}
 
 .tile-page .t-shape .shape-svg.horiz{height:62vh}
+
+/* screaming eagle head (Amazing Drive) */
+.fx-eaglehead{position:absolute;left:50%;top:50%;width:62vmin;height:68vmin;margin:-34vmin 0 0 -31vmin;opacity:0;
+  filter:drop-shadow(0 0 3vmin rgba(243,213,142,.55));animation:slam .5s cubic-bezier(.2,1.7,.4,1) forwards, quake .09s linear .55s 14 alternate}
+.fx-eaglehead svg{width:100%;height:100%;display:block}
+.fx-eaglehead.away{animation:pullback .7s ease-in forwards}
+@keyframes slam{0%{opacity:0;transform:scale(.15)}100%{opacity:1;transform:scale(1)}}
+@keyframes quake{0%{transform:translate(-.6vmin,.4vmin)}100%{transform:translate(.6vmin,-.4vmin)}}
+@keyframes pullback{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.35) translateY(-30vmin)}}
+
+/* songbird (Birdie): flies in flapping, hovers above the title, flits away */
+.fx-birdie{position:absolute;left:50%;top:6%;width:34vmin;height:31vmin;margin-left:-17vmin;
+  filter:drop-shadow(0 0 2vmin rgba(232,236,106,.35));animation:bird-path 6s cubic-bezier(.3,.7,.4,1) forwards}
+.fx-birdie .bob{width:100%;height:100%;animation:bird-bob .9s ease-in-out .9s infinite alternate}
+.fx-birdie svg{width:100%;height:100%;display:block;overflow:visible}
+.fx-birdie .sb-wing{transform-box:view-box;transform-origin:150px 128px}
+.fx-birdie .sb-wing-near{animation:wing-flap .14s ease-in-out infinite alternate}
+.fx-birdie .sb-wing-far{animation:wing-flap-far .14s ease-in-out infinite alternate}
+@keyframes wing-flap{0%{transform:rotate(-12deg) scaleY(1)}100%{transform:rotate(62deg) scaleY(.32)}}
+@keyframes wing-flap-far{0%{transform:rotate(8deg)}100%{transform:rotate(-40deg) scaleY(.5)}}
+@keyframes bird-bob{0%{transform:translateY(-1.2vmin)}100%{transform:translateY(1.2vmin)}}
+@keyframes bird-path{0%{transform:translate(-75vw,22vmin) rotate(12deg);opacity:0}8%{opacity:1}
+  18%{transform:translate(0,0) rotate(0)}78%{transform:translate(0,0) rotate(0);opacity:1}
+  100%{transform:translate(80vw,-26vmin) rotate(-14deg);opacity:0}}
+
+/* custom artwork */
+.fx-birdie.squash .bob svg{animation:flutter .14s ease-in-out infinite alternate}
+@keyframes flutter{0%{transform:scaleY(1)}100%{transform:scaleY(.86) translateY(2%)}}
+.fx-eagle-fly{position:absolute;width:24vmin;height:20vmin;filter:drop-shadow(0 0 1.6vmin rgba(243,213,142,.6));animation:fly-ltr 5s linear forwards}
+.fx-eagle-fly.rtl{animation-name:fly-rtl}
+.fx-eagle-fly .inner{width:100%;height:100%;animation:bird-bob 1.1s ease-in-out infinite alternate}
+.fx-eagle-fly svg{width:100%;height:100%;display:block;overflow:visible}
+.fx-eagle-fly.rtl svg{transform:scaleX(-1)}
+.fx-eagle-fly.squash svg{animation:eagle-squash .3s ease-in-out infinite alternate}
+.fx-eagle-fly.rtl.squash svg{animation-name:eagle-squash-r}
+.fx-eagle-fly .cw-left{animation:cw-left .3s ease-in-out infinite alternate}
+.fx-eagle-fly .cw-right{animation:cw-right .3s ease-in-out infinite alternate}
+@keyframes fly-ltr{0%{left:-30vmin}100%{left:110%}}
+@keyframes fly-rtl{0%{left:110%}100%{left:-30vmin}}
+@keyframes eagle-squash{0%{transform:scaleY(1)}100%{transform:scaleY(.7)}}
+@keyframes eagle-squash-r{0%{transform:scaleX(-1) scaleY(1)}100%{transform:scaleX(-1) scaleY(.7)}}
+@keyframes cw-left{0%{transform:rotate(14deg)}100%{transform:rotate(-22deg)}}
+@keyframes cw-right{0%{transform:rotate(-14deg)}100%{transform:rotate(22deg)}}

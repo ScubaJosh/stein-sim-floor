@@ -106,8 +106,8 @@
       tone(N.C6, 0.85, 1.4, 'sine', 0.14, { vib: 5 }); crowd(0.4, 2.2, 0.15);
     },
     driveAmazing: function () {
-      whoosh(0, 1.1); screech(0.5); screech(2.1); fanfare(0.9, true); crowd(0.6, 5, 0.3);
-      for (var i = 0; i < 10; i++) pop(1.2 + i * 0.5 + Math.random() * 0.2);
+      whoosh(0, 0.9); screech(0.45); screech(1.25); screech(3.4); fanfare(2.5, true); crowd(2.4, 5, 0.3);
+      for (var i = 0; i < 10; i++) pop(2.8 + i * 0.5 + Math.random() * 0.2);
     },
     hole: function () { tone(N.C5, 0, 0.5, 'sine', 0.12); tone(N.G5, 0.12, 0.8, 'sine', 0.1); },
     round: function () { fanfare(0, false); },

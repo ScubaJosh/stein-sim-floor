@@ -103,28 +103,38 @@
         break;
       }
       case 'bird': {
-        // Spread-wing eagle (seen from the front), gliding across with slow wing beats.
-        p.x += p.vx * dt; p.y += p.vy * dt + Math.sin(p.ph += dt * 2) * U() * 4 * dt; p.flap += dt * 5;
-        var sz = U() * p.size, f = Math.sin(p.flap) * 0.32;
+        // Bald eagle seen head-on, wings raised (original drawing). Dark brown body and wings with a warm
+        // gold rim so it reads on a black floor; white head and tail; yellow beak and talons.
+        p.x += p.vx * dt; p.y += p.vy * dt + Math.sin(p.ph += dt * 2) * U() * 4 * dt; p.flap += dt * 4.2;
+        var sz = U() * p.size, f = Math.sin(p.flap) * 0.28;
         g.globalAlpha = Math.min(1, (p.max - p.life) * 2, k * 3);
-        g.translate(p.x, p.y); g.scale(sz, sz); g.fillStyle = p.c; g.shadowColor = p.c; g.shadowBlur = 8;
-        [-1, 1].forEach(function (sd) {
+        g.translate(p.x, p.y); g.scale(sz, sz); g.lineJoin = 'round';
+        var BROWN = '#5b3b20', RIM = '#F3D58E';
+        g.shadowColor = 'rgba(243,213,142,.85)'; g.shadowBlur = 14;
+        [-1, 1].forEach(function (sd) {                  // wings
           g.beginPath();
-          g.moveTo(0.08 * sd, -0.18);
-          g.quadraticCurveTo(0.55 * sd, -0.55 - f, 1.0 * sd, -0.5 - f);
-          g.lineTo(1.42 * sd, -0.42 - f);                      // wing tip
-          g.lineTo(1.24 * sd, -0.26 - f * 0.8);               // primary feathers
-          g.lineTo(1.36 * sd, -0.16 - f * 0.7);
-          g.lineTo(1.14 * sd, -0.08 - f * 0.6);
-          g.lineTo(1.24 * sd, 0.02 - f * 0.5);
-          g.lineTo(0.98 * sd, 0.04 - f * 0.4);
-          g.quadraticCurveTo(0.5 * sd, 0.06 - f * 0.2, 0.1 * sd, 0.16);
-          g.closePath(); g.fill();
+          g.moveTo(0.12 * sd, -0.05);
+          g.quadraticCurveTo(0.45 * sd, -0.35 - f, 0.85 * sd, -0.8 - f * 1.6);
+          g.lineTo(1.15 * sd, -1.25 - f * 2.2);            // swept-up wing tip
+          g.lineTo(1.08 * sd, -0.98 - f * 2.0);            // primaries
+          g.lineTo(1.22 * sd, -1.02 - f * 2.0);
+          g.lineTo(1.05 * sd, -0.78 - f * 1.7);
+          g.lineTo(1.16 * sd, -0.76 - f * 1.6);
+          g.lineTo(0.95 * sd, -0.55 - f * 1.3);
+          g.quadraticCurveTo(0.55 * sd, -0.12 - f * 0.6, 0.14 * sd, 0.18);
+          g.closePath();
+          g.fillStyle = BROWN; g.fill(); g.strokeStyle = RIM; g.lineWidth = 0.035; g.stroke();
         });
-        g.beginPath(); g.ellipse(0, 0.02, 0.17, 0.42, 0, 0, Math.PI * 2); g.fill();          // body
-        g.beginPath(); g.arc(0, -0.46, 0.13, 0, Math.PI * 2); g.fill();                       // head
-        g.beginPath(); g.moveTo(-0.04, -0.4); g.lineTo(0.07, -0.3); g.lineTo(0.03, -0.42); g.fill(); // beak
-        g.beginPath(); g.moveTo(-0.13, 0.36); g.lineTo(0.13, 0.36); g.lineTo(0.26, 0.82); g.lineTo(0, 0.74); g.lineTo(-0.26, 0.82); g.closePath(); g.fill(); // tail
+        g.shadowBlur = 8;
+        g.beginPath(); g.ellipse(0, 0.12, 0.2, 0.42, 0, 0, Math.PI * 2);                  // body
+        g.fillStyle = BROWN; g.fill(); g.strokeStyle = RIM; g.lineWidth = 0.03; g.stroke();
+        g.beginPath(); g.moveTo(-0.14, 0.45); g.lineTo(0.14, 0.45); g.lineTo(0.3, 0.86); g.lineTo(0, 0.78); g.lineTo(-0.3, 0.86); g.closePath(); // tail
+        g.fillStyle = '#FFFFFF'; g.fill();
+        g.fillStyle = '#F2B632';                                                            // talons
+        [-1, 1].forEach(function (sd) { g.beginPath(); g.ellipse(0.1 * sd, 0.6, 0.05, 0.12, sd * 0.2, 0, Math.PI * 2); g.fill(); });
+        g.beginPath(); g.arc(0, -0.32, 0.17, 0, Math.PI * 2); g.fillStyle = '#FFFFFF'; g.fill(); // white head
+        g.beginPath(); g.moveTo(-0.06, -0.3); g.lineTo(0.06, -0.3); g.lineTo(0, -0.12); g.closePath(); g.fillStyle = '#F2B632'; g.fill(); // beak
+        g.fillStyle = '#222'; [-1, 1].forEach(function (sd) { g.beginPath(); g.arc(0.075 * sd, -0.36, 0.022, 0, Math.PI * 2); g.fill(); });
         break;
       }
       case 'streak': {
@@ -194,6 +204,18 @@
     }
   }
   function eagles(n) {
+    if (SF.art.eagle) {
+      for (var j = 0; j < n; j++) (function (j) {
+        setTimeout(function () {
+          var fromLeft = Math.random() < 0.5;
+          var e = el('fx-eagle-fly ' + (fromLeft ? 'ltr' : 'rtl'), '<div class="inner">' + SF.art.eagle + '</div>');
+          e.style.top = rnd(12, 62) + '%';
+          e.style.animationDuration = rnd(4.2, 5.4) + 's';
+          if (!wireWings(e, [['wing-left', 'cw-left', '100% 50%'], ['wing-right', 'cw-right', '0% 50%']])) e.classList.add('squash');
+        }, j * 700);
+      })(j);
+      return;
+    }
     for (var i = 0; i < n; i++) (function (i) {
       setTimeout(function () {
         var fromLeft = Math.random() < 0.5, y = H * rnd(0.2, 0.8);
@@ -271,9 +293,11 @@
       snd('eagle'); return 7500;
     },
     birdie: function (i) {
-      rings(4, GOLD, 220); confetti(70, GOLD, true);
-      text([{ cls: 'fx-title', anim: 'in-glow', text: 'Birdie', delay: 0.1 }, { cls: 'fx-sub', anim: 'in-rise', text: sub(i, '−1'), delay: 0.8 }]);
-      snd('birdie'); return 5500;
+      var bird = el('fx-birdie', '<div class="bob">' + (SF.art.birdie || SONGBIRD) + '</div>');
+      if (SF.art.birdie && !wireWings(bird, [['wing', 'sb-wing-near', '85% 85%'], ['wing-far', 'sb-wing-far', '85% 85%']])) bird.classList.add('squash');
+      rings(4, GOLD, 220); setTimeout(function () { confetti(70, GOLD, true); }, 900);
+      text([{ cls: 'fx-title', anim: 'in-glow', text: 'Birdie', style: 'margin-top:14vmin', delay: 0.6 }, { cls: 'fx-sub', anim: 'in-rise', text: sub(i, '−1'), delay: 1.2 }]);
+      snd('birdie'); return 6000;
     },
     par: function (i) {
       rings(1, ['#EEECE2'], 0);
@@ -318,14 +342,136 @@
       snd('driveGreat'); return 5800;
     },
     driveAmazing: function (i) {
+      // 0.0 s flash · 0.4 s the eagle head slams in screaming · 2.3 s it pulls back, title stamps, eagles fly, fireworks
       add({ t: 'flash', c: '#FFF4D6', a: 0.85, life: 0.7, max: 0.7 });
-      add({ t: 'rays', bg: true, x: W / 2, y: H / 2, a0: 0, life: 8.5, max: 8.5 });
-      eagles(3); streaks(70, PARTY); fireworks(6500, 300, PARTY); confetti(120, PARTY);
-      text([{ cls: 'fx-title', anim: 'in-stamp', text: 'Amazing Drive', style: 'font-size:20vmin', delay: 0.3 },
-        { cls: 'fx-sub', anim: 'in-rise', text: driveSub(i), delay: 1 }, { cls: 'fx-line', anim: 'in-fade', text: pick(DRIVE_LINES), delay: 2 }]);
-      snd('driveAmazing'); return 8800;
+      add({ t: 'rays', bg: true, x: W / 2, y: H / 2, a0: 0, life: 10, max: 10 });
+      var head = el('fx-eaglehead', SF.art['eagle-head'] || EAGLE_HEAD, 0.4);
+      setTimeout(function () { head.classList.add('away'); }, 2300);
+      streaks(50, GOLD);
+      setTimeout(function () { eagles(3); streaks(50, PARTY); fireworks(6000, 300, PARTY); confetti(120, PARTY); }, 2300);
+      text([{ cls: 'fx-title', anim: 'in-stamp', text: 'Amazing Drive', style: 'font-size:20vmin', delay: 2.5 },
+        { cls: 'fx-sub', anim: 'in-rise', text: driveSub(i), delay: 3.1 }, { cls: 'fx-line', anim: 'in-fade', text: pick(DRIVE_LINES), delay: 4 }]);
+      snd('driveAmazing'); return 10500;
     }
   };
+  /* ---------- your own artwork ----------
+     Drop SVG files in assets/art/ and they replace the built-in drawings:
+       birdie.svg      songbird for Birdie. A group with id="wing" flaps (id="wing-far" for a second wing);
+                       set data-origin="80% 90%" on it to say where the shoulder is. No wing group: the whole bird flutters.
+       eagle.svg       eagle that flies across the floor on Amazing Drive. Groups id="wing-left" / id="wing-right" flap;
+                       none: the whole bird flaps. Draw it facing right; it is mirrored when flying left.
+       eagle-head.svg  screaming head that slams in on Amazing Drive.
+     Missing files simply fall back to the built-in art. */
+  SF.art = {};
+  ['birdie', 'eagle', 'eagle-head'].forEach(function (n) {
+    try {
+      fetch('assets/art/' + n + '.svg', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+        if (t && /<svg[\s>]/i.test(t)) SF.art[n] = t.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '');
+      }).catch(function () { /* no custom art */ });
+    } catch (e) { /* fetch unavailable */ }
+  });
+  function wireWings(root, pairs) {   // give custom wing groups the flap animation
+    var found = false;
+    pairs.forEach(function (p) {
+      var w = root.querySelector('#' + p[0]);
+      if (!w) return;
+      found = true;
+      w.classList.add(p[1]);
+      w.style.transformBox = 'fill-box';
+      w.style.transformOrigin = w.getAttribute('data-origin') || p[2];
+    });
+    return found;
+  }
+
+  /* Screaming bald eagle head, front-on — original vector drawing. Built once. */
+  var EAGLE_HEAD = (function () {
+    function mane(cx, cy, rx, ry, n, seed) {          // spiky feather outline
+      var pts = [], r = seed;
+      for (var i = 0; i < n; i++) {
+        r = (r * 9301 + 49297) % 233280; var j = r / 233280;
+        var a = (i / n) * Math.PI * 2, spike = i % 2 ? 1 : 1.06 + j * 0.09;
+        pts.push((cx + Math.cos(a) * rx * spike).toFixed(1) + ',' + (cy + Math.sin(a) * ry * spike).toFixed(1));
+      }
+      return pts.join(' ');
+    }
+    var strokes = '';
+    for (var i = 0; i < 26; i++) {                     // feather texture
+      var a = -Math.PI * 0.95 + (i / 26) * Math.PI * 1.9, r1 = 110 + (i % 3) * 14, r2 = r1 + 26;
+      strokes += '<path d="M' + (200 + Math.cos(a) * r1).toFixed(0) + ' ' + (205 + Math.sin(a) * r1 * 0.95).toFixed(0) + ' Q' + (200 + Math.cos(a + 0.06) * (r1 + 14)).toFixed(0) + ' ' + (205 + Math.sin(a + 0.06) * (r1 + 14)).toFixed(0) + ' ' + (200 + Math.cos(a + 0.02) * r2).toFixed(0) + ' ' + (205 + Math.sin(a + 0.02) * r2 * 0.95).toFixed(0) + '" />';
+    }
+    return '<svg viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs>' +
+      '<radialGradient id="eh-iris" cx="45%" cy="40%"><stop offset="0" stop-color="#FFF4C0"/><stop offset=".65" stop-color="#E2C25C"/><stop offset="1" stop-color="#8A6A22"/></radialGradient>' +
+      '<linearGradient id="eh-beak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE07A"/><stop offset=".5" stop-color="#F4B43A"/><stop offset="1" stop-color="#CF7F18"/></linearGradient>' +
+      '<radialGradient id="eh-mouth" cx="50%" cy="25%"><stop offset="0" stop-color="#8A2228"/><stop offset="1" stop-color="#22070A"/></radialGradient>' +
+      '<radialGradient id="eh-head" cx="50%" cy="38%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".75" stop-color="#F0EDE5"/><stop offset="1" stop-color="#C9C3B8"/></radialGradient>' +
+      '<clipPath id="eh-le"><path d="M108 194 Q130 178 168 199 Q142 214 110 202 Z"/></clipPath>' +
+      '<clipPath id="eh-re"><path d="M292 194 Q270 178 232 199 Q258 214 290 202 Z"/></clipPath>' +
+      '</defs>' +
+      // shoulders
+      '<path d="M0 440 L0 362 Q30 314 92 306 Q132 332 162 352 Q200 368 238 352 Q268 332 308 306 Q370 314 400 362 L400 440 Z" fill="#4E331C" stroke="#F3D58E" stroke-width="1.5"/>' +
+      // feathered head
+      '<polygon points="' + mane(200, 205, 148, 162, 120, 11) + '" fill="url(#eh-head)"/>' +
+      '<g fill="none" stroke="#BDB7AB" stroke-width="2.2" stroke-linecap="round" opacity=".65">' + strokes + '</g>' +
+      // eyes: narrow, tilted, glaring
+      '<path d="M108 194 Q130 178 168 199 Q142 214 110 202 Z" fill="#2a1f10"/>' +
+      '<g clip-path="url(#eh-le)"><circle cx="140" cy="198" r="13" fill="url(#eh-iris)"/><circle cx="143" cy="198" r="6.5" fill="#0d0904"/><circle cx="146" cy="195" r="2.2" fill="#fff"/></g>' +
+      '<path d="M292 194 Q270 178 232 199 Q258 214 290 202 Z" fill="#2a1f10"/>' +
+      '<g clip-path="url(#eh-re)"><circle cx="260" cy="198" r="13" fill="url(#eh-iris)"/><circle cx="257" cy="198" r="6.5" fill="#0d0904"/><circle cx="260" cy="195" r="2.2" fill="#fff"/></g>' +
+      // heavy brow ridges sloping down to the beak
+      '<path d="M88 168 Q140 156 188 208 L170 206 Q136 180 98 186 Z" fill="#E6E1D7"/><path d="M100 186 Q138 182 172 206" fill="none" stroke="#7E776A" stroke-width="3.5"/>' +
+      '<path d="M312 168 Q260 156 212 208 L230 206 Q264 180 302 186 Z" fill="#E6E1D7"/><path d="M300 186 Q262 182 228 206" fill="none" stroke="#7E776A" stroke-width="3.5"/>' +
+      // wide-open lower beak, mouth, tongue
+      '<path d="M148 236 Q176 340 200 424 Q224 340 252 236 Q226 262 200 266 Q174 262 148 236 Z" fill="url(#eh-beak)" stroke="#B87416" stroke-width="2"/>' +
+      '<path d="M163 248 Q184 330 200 394 Q216 330 237 248 Q216 270 200 273 Q184 270 163 248 Z" fill="url(#eh-mouth)"/>' +
+      '<path d="M186 302 Q200 288 214 302 Q210 342 200 364 Q190 342 186 302 Z" fill="#B85C66"/>' +
+      // gape corners
+      '<path d="M150 236 Q152 214 162 196" fill="none" stroke="#E8A93A" stroke-width="5" stroke-linecap="round"/><path d="M250 236 Q248 214 238 196" fill="none" stroke="#E8A93A" stroke-width="5" stroke-linecap="round"/>' +
+      // hooked upper beak + cere + nostrils + highlight
+      '<path d="M162 190 Q170 166 200 164 Q230 166 238 190 Q244 222 228 248 Q216 268 206 294 Q200 302 195 290 Q190 266 176 246 Q156 222 162 190 Z" fill="url(#eh-beak)" stroke="#B87416" stroke-width="2.5"/>' +
+      '<path d="M166 188 Q200 172 234 188" fill="none" stroke="#C98A20" stroke-width="3" opacity=".7"/>' +
+      '<ellipse cx="186" cy="194" rx="5.5" ry="3" fill="#6B4410"/><ellipse cx="214" cy="194" rx="5.5" ry="3" fill="#6B4410"/>' +
+      '<path d="M200 172 Q204 230 200 286" fill="none" stroke="#FFF2B8" stroke-width="4" opacity=".5" stroke-linecap="round"/>' +
+      '</svg>';
+  })();
+
+  /* Songbird for Birdie — original drawing, side view facing right, with a fanned wing that flaps. */
+  var SONGBIRD = (function () {
+    var feathers = '';
+    for (var i = 0; i < 10; i++) {                     // primaries + secondaries fanning back and up from the shoulder
+      var ang = -158 + i * 11, len = 92 - Math.abs(i - 3) * 4;
+      feathers += '<g transform="rotate(' + ang + ' 150 128)"><ellipse cx="' + (150 + len * 0.55) + '" cy="128" rx="' + (len * 0.55) + '" ry="9.5" fill="url(#sb-feather)" stroke="#55534A" stroke-width="2"/>' +
+        '<line x1="152" y1="128" x2="' + (150 + len * 1.05) + '" y2="128" stroke="#6E6B5E" stroke-width="1.6"/></g>';
+    }
+    return '<svg viewBox="0 0 300 270" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs>' +
+      '<linearGradient id="sb-feather" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E8B78"/><stop offset=".35" stop-color="#E4E0CC"/><stop offset="1" stop-color="#C9C4AC"/></linearGradient>' +
+      '<radialGradient id="sb-body" cx="55%" cy="45%"><stop offset="0" stop-color="#E8EC6A"/><stop offset=".7" stop-color="#B9C640"/><stop offset="1" stop-color="#7F8F2E"/></radialGradient>' +
+      '</defs>' +
+      // tail
+      '<path d="M120 178 L74 258 L86 262 L102 230 L98 264 L110 264 L132 192 Z" fill="#3A3D44" stroke="#EDEBE0" stroke-width="1.5"/>' +
+      '<path d="M100 236 L98 264" stroke="#F4F2EA" stroke-width="3"/>' +
+      // far wing (small, behind)
+      '<g class="sb-wing sb-wing-far"><path d="M150 126 Q120 70 96 64 Q118 96 140 134 Z" fill="#9A977F" opacity=".85"/></g>' +
+      // body + belly
+      '<ellipse cx="152" cy="152" rx="50" ry="36" transform="rotate(-24 152 152)" fill="url(#sb-body)"/>' +
+      '<ellipse cx="160" cy="170" rx="24" ry="14" transform="rotate(-24 160 170)" fill="#EDEFE0" opacity=".7"/>' +
+      // breast stripe
+      '<path d="M196 130 Q186 160 170 192" fill="none" stroke="#1C1D24" stroke-width="9" stroke-linecap="round"/>' +
+      // legs reaching forward
+      '<path d="M170 182 L192 198 M192 198 L204 192 M192 198 L202 206 M192 198 L190 210" stroke="#5E6470" stroke-width="3.5" stroke-linecap="round" fill="none"/>' +
+      // head: black cap, white cheek, eye, beak
+      '<circle cx="203" cy="108" r="29" fill="#1C1D24"/>' +
+      '<path d="M190 112 Q204 100 222 110 Q214 128 196 126 Z" fill="#F7F6F0"/>' +
+      '<circle cx="214" cy="100" r="4.2" fill="#000"/><circle cx="215.5" cy="98.6" r="1.4" fill="#fff"/>' +
+      '<path d="M228 104 L250 108 L228 113 Z" fill="#2B2C33"/>' +
+      // near wing (fanned, flapping)
+      '<g class="sb-wing sb-wing-near">' + feathers +
+      '<path d="M138 140 Q150 112 176 118 Q170 136 150 146 Z" fill="#7C8C3A"/>' +
+      '<path d="M146 132 Q156 120 170 122" fill="none" stroke="#2C2E26" stroke-width="3" stroke-linecap="round"/></g>' +
+      '</svg>';
+  })();
+
   var DRIVE_LINES = ['Somebody call the long-drive tour.', 'That one has a passport.', 'The fairway felt that.', 'Grip it and rip it.', 'Air traffic control has questions.'];
   function driveSub(i) {
     var bits = [];

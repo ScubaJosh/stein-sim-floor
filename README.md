@@ -113,6 +113,9 @@ OBS caches pages. After replacing the files, open each Stein source's properties
 With the **Driver** selected, a drive that finishes in the **fairway** (or on the green) gets a celebration by **total** distance: **Good Drive** 220–250 yds, **Great Drive** 250–300, **Amazing Drive** 300+ (eagles across the floor, a screech, fireworks). Rough, OB and water get nothing; holing out with the driver plays the hole-in-one/score celebration instead.
 Options on `fx.html`: `good=230`, `great=260`, `amazing=310` (yards), `drivelie=any` (count any lie in play), `drives=0` (turn off).
 
+## Your own artwork
+Put SVG files in `assets/art/` to replace the built-in drawings: `birdie.svg` (Birdie songbird; a group `id="wing"` flaps), `eagle.svg` (eagles flying across on Amazing Drive; groups `id="wing-left"` / `id="wing-right"` flap) and `eagle-head.svg` (the screaming head). Details in `assets/art/README.txt`. Refresh the Animations source's cache after adding files.
+
 ## Notes
 
 - **Celebrations** fire once per player per hole, when the ball goes in. A mulligan that undoes a hole-out allows the redo to celebrate again. In multiplayer, the player's name is shown.

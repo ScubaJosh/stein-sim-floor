@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4 — 2026-12-03
+- Amazing Drive: a screaming eagle head slams in with the screech before the title; flying eagles redrawn as bald eagles.
+- Birdie: a songbird flies in flapping, hovers over the title and flits off.
+- Your own artwork: drop `birdie.svg`, `eagle.svg` or `eagle-head.svg` into `assets/art/` to replace the built-in drawings (see `assets/art/README.txt`).
+
 ## 1.3 — 2026-12-03
 - Drive celebrations on the animations layer: Driver + finishes in the fairway (or on the green), by total distance — Good Drive 220–250 yds, Great Drive 250–300, Amazing Drive 300+ (eagles, screech, fireworks).
 - Options: `good=`, `great=`, `amazing=` (yards), `drivelie=any` (drop the fairway rule), `drives=0` (off).

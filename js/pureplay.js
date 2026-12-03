@@ -3,7 +3,7 @@
 (function (SF) {
   'use strict';
 
-  SF.VERSION = '1.3';
+  SF.VERSION = '1.4';
 
   /* ---------- small shared helpers ---------- */
   SF.params = new URLSearchParams(location.search);
