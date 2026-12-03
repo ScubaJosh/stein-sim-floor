@@ -28,7 +28,7 @@
      ===================================================================== */
   /* Face pictures (Joshua's photos of his own clubs), all stored TOE RIGHT, top edge UP.
      sx/sy = sweet spot in picture pixels, ppm = pixels per mm. assets/art/local/clubs/face/ (kept off
-     GitHub) overrides assets/art/clubs/face/ when a file is there; with neither, a drawn face.
+     GitHub) overrides assets/art/clubs/face/ when the address has &local=1; with neither, a drawn face.
      Sweet spot = where the centre of gravity projects onto the face, not the middle of the grooves:
      irons and wedges ~20 mm above the leading edge and a few mm toward the heel (the hosel's weight);
      drivers near centre heel-to-toe and a little above the middle of the face; woods, hybrids and
@@ -51,7 +51,7 @@
   };
   var faceUse = {};   // kind -> { src, m }
   if (SF.params.get('clubart') !== '0') Object.keys(FACE).forEach(function (k) {
-    var tries = ['assets/art/local/clubs/face/', 'assets/art/clubs/face/'];
+    var tries = (SF.params.get('local') === '1' ? ['assets/art/local/clubs/face/'] : []).concat(['assets/art/clubs/face/']);
     (function next() {
       if (!tries.length) return;
       var im = new Image();

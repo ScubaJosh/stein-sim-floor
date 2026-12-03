@@ -22,7 +22,7 @@ Put your own SVG artwork here (a transparent PNG with the same name works too, e
                   putter .png, stored TOE RIGHT, top edge UP (right-handers see them mirrored, toe left).
                   Where the sweet spot is (sx, sy) and pixels per millimetre (ppm) are in js/graphics.js (FACE).
   local/          Anything here (same folder layout, e.g. local/clubs/face/iron.png) overrides the project
-                  file on this computer only; this folder is never uploaded to GitHub.
+                  file on this computer only, when the page address has &local=1; this folder is never uploaded to GitHub.
 
 Overhead wings (seen from above) can fold instead of rotate: add data-fold="0.5" to the wing group.
 
@@ -31,4 +31,4 @@ After adding or changing files, click "Refresh cache of current page" on the Ani
 Use artwork you own or are licensed to use.
 
 Sounds: assets/sound/rev.mp3 is the speed gauge's new-best rev (Joshua's Ferrari 599 GTO). A file at
-assets/sound/local/rev.mp3 (kept on this computer only) overrides it; with neither, a synthesized rev plays.
+assets/sound/local/rev.mp3 (kept on this computer only) overrides it when the address has &local=1; with neither, a synthesized rev plays.

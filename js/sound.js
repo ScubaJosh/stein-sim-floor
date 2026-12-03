@@ -120,13 +120,13 @@
     for (var m = 0; m < 4; m++) noise((at || 0) + 2.0 + Math.random() * 0.6, 0.03, 0.15, 'highpass', 1600);
   }
 
-  /* A recording beats the synth: assets/sound/local/<name>.mp3 (your own override, kept off GitHub),
+  /* A recording beats the synth: assets/sound/local/<name>.mp3 (your own override, kept off GitHub; used with &local=1),
      then assets/sound/<name>.mp3 (in the project). Right now only "rev" (Joshua's Ferrari 599 GTO). */
   var BASE = (function () { var cs = document.currentScript && document.currentScript.src; return cs ? cs.replace(/js\/sound\.js(\?.*)?$/, '') : ''; })();
   var clips = {};
   function loadClip(name) {
     if (!enabled) return;
-    var tries = ['assets/sound/local/' + name + '.mp3', 'assets/sound/' + name + '.mp3'];
+    var tries = (SF.params.get('local') === '1' ? ['assets/sound/local/' + name + '.mp3'] : []).concat(['assets/sound/' + name + '.mp3']);
     (function next() {
       if (!tries.length) return;
       var a = new Audio(); a.preload = 'auto';
