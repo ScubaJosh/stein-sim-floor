@@ -107,7 +107,7 @@
       }
       if (ch) { beat(); beatTimer = setInterval(beat, BEAT_MS); }
     }
-    function beat() { if (ch && isLeader) ch.postMessage({ t: 'beat', id: myId }); }
+    function beat() { if (ch && isLeader) ch.postMessage({ t: 'beat', id: myId, vis: visible() }); }
     function stepDown() {
       if (!isLeader) return;
       diag('another source is leading, handing over');
@@ -121,13 +121,34 @@
 
     if (!shared) { lead(); return; }
 
+    /* A source that OBS isn't showing (in another scene, or hidden) gets put to sleep by the browser and
+       only wakes about once a minute. So a visible source should hold the connection: visible beats
+       hidden, then the lower id wins. */
+    var obsVisible = true, leaderVis = true, takeoverTimer = null;
+    function visible() { return obsVisible && !document.hidden; }
+    function maybeTakeOver() {
+      if (isLeader || leaderVis || !visible() || takeoverTimer) return;
+      takeoverTimer = setTimeout(function () { takeoverTimer = null; if (!isLeader && !leaderVis && visible()) lead(); }, 200 + Math.random() * 600);
+    }
+    function visChanged() {
+      if (isLeader) beat();            // tell the others straight away
+      else maybeTakeOver();
+    }
+    window.addEventListener('obsSourceVisibleChanged', function (e) { obsVisible = !!(e.detail && e.detail.visible); visChanged(); });
+    window.addEventListener('obsSourceActiveChanged', function (e) { if (e.detail && e.detail.active === false) obsVisible = false; else if (e.detail && e.detail.active) obsVisible = true; visChanged(); });
+    document.addEventListener('visibilitychange', visChanged);
+
     ch = new BroadcastChannel(CHANNEL + (demo ? '-demo' : ''));
     ch.onmessage = function (e) {
       var m = e.data || {};
       if (m.t === 'beat') {
         if (m.id === myId) return;
-        if (isLeader) { if (m.id < myId) stepDown(); else { beat(); return; } }   // two leaders: lower id wins
-        lastBeat = Date.now();
+        var mine = visible(), theirs = m.vis !== false;
+        if (isLeader) {                                                      // two leaders: visible wins, then lower id
+          if ((theirs && !mine) || (theirs === mine && m.id < myId)) stepDown(); else { beat(); return; }
+        }
+        lastBeat = Date.now(); leaderVis = theirs;
+        maybeTakeOver();
         return;
       }
       if (m.t === 'sync') {
@@ -156,8 +177,9 @@
     // Watchdog: if the leader goes quiet, step in (with a little random delay so sources don't all jump at once).
     setInterval(function () {
       if (isLeader || !lastBeat) return;
-      if (Date.now() - lastBeat > DEAD_MS) {
-        setTimeout(function () { if (!isLeader && Date.now() - lastBeat > DEAD_MS) { lead(); } }, Math.random() * 800);
+      var dead = visible() ? DEAD_MS : DEAD_MS * 3;                        // hidden sources wait longer, so a visible one steps in first
+      if (Date.now() - lastBeat > dead) {
+        setTimeout(function () { if (!isLeader && Date.now() - lastBeat > dead) { lead(); } }, Math.random() * 800);
       }
     }, BEAT_MS);
   };

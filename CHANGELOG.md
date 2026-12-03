@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1 — 2026-12-03
+
+Floor layout release: OBS scene collection, calibration grid, ready ring fix for the Eye Mini.
+- `grid.html`: calibration grid for the floor. 100 px squares labelled column·row, edges marked; project it and photograph it to place panels exactly.
+- Portrait mode for panels: a source taller than it is wide (like the strip behind the border) stacks "Up next" over the name and fits the leaderboard. Animations always keep their 1920 × 1080 format; turn them in OBS.
+- Animations page: `&logo=1` (or `gold` / `white`) rests the Stein logo in the middle between animations and fades it out while one plays.
+- OBS scene collection `obs/Stein-Floor-Scenes.json` (built by `tools/make-obs-scenes.py`): **Stein - In Round** with every panel placed for the bay, and **Stein - Calibration** with the grid. `layout.html` previews the same layout in Chrome with sample data.
+- Shared connection: a source OBS is showing always holds the sim connection. Sources in another scene get put to sleep by the browser and woke once a minute to fight over it (the "leading… handing over" lines every minute in the OBS log); now visible beats hidden, and a hidden leader hands over straight away.
+- Ready ring: the launch monitor counts once Pureplay says it's connected, even with a blank name; when the monitor can sense the ball, the ring waits for the ball to be detected as well as armed. `&ready=armed` ignores ball detection. `&lmdebug=1` shows what the monitor reports under the ring.
+
 ## 2.0 — 2026-12-03
 
 The big panel release: club data, picture tiles, the speed gauge, combos and game panels.

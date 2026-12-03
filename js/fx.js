@@ -257,13 +257,13 @@
 
   function run(job) {
     if (busy) { queue.push(job); return; }
-    busy = true;
+    busy = true; document.documentElement.classList.add('fx-busy');
     stage.innerHTML = '';
     var dur = 4000;
     try { dur = job(); } catch (e) { if (window.console) console.error(e); }
     endTimer = setTimeout(function () {
       fadeAll();
-      setTimeout(function () { stage.innerHTML = ''; busy = false; if (queue.length) run(queue.shift()); }, 1000);
+      setTimeout(function () { stage.innerHTML = ''; busy = false; if (queue.length) run(queue.shift()); else document.documentElement.classList.remove('fx-busy'); }, 1000);
     }, dur);
   }
 
@@ -516,6 +516,14 @@
       root = document.getElementById('fx'); canvas = root.querySelector('canvas'); g = canvas.getContext('2d');
       stage = document.createElement('div'); stage.style.cssText = 'position:absolute;inset:0'; root.appendChild(stage);
       resize(); window.addEventListener('resize', resize);
+      // &logo=1 (or cream / gold / white): the Stein logo rests in the middle between animations and fades out while one plays
+      var lg = (SF.params.get('logo') || '').toLowerCase();
+      if (lg && lg !== '0') {
+        var tone = { gold: 'gold', white: 'white' }[lg] || 'cream';
+        var idle = document.createElement('div'); idle.className = 'fx-idle-logo';
+        idle.style.backgroundImage = 'url("assets/stein-logo-' + tone + '.png")';
+        root.insertBefore(idle, root.firstChild);
+      }
     },
     kinds: Object.keys(KINDS),
     celebrate: function (kind, info) { if (KINDS[kind]) run(function () { return KINDS[kind](info || {}); }); },
