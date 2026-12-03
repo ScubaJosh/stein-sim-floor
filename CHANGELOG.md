@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.9 — 2026-12-03
+- Docs: versioned PDFs of *Panels & Options* and *Animation Workbook* now live in `docs/`, updated with every release.
 - Ready ring: `&spin=8` stops the spinning after 8 seconds and leaves a plain white circle; without `spin` it spins the whole time.
 
 ## 1.8 — 2026-12-03

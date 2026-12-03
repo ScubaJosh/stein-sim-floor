@@ -2,6 +2,8 @@
 
 **Current version: see `VERSION.txt`.** Compare the copy in your folder with the one on GitHub to know whether you're up to date.
 
+**Docs (PDF, one per version, in `docs/`):** *Panels & Options* (every tile, option and setting) and *Animation Workbook* (every animation with screenshots). Each doc's version matches the code version; the newest PDFs are the ones with the highest version number.
+
 Floor projection for the Stein Golf sim bay. It works with Pureplay and runs as three OBS sources on the overhead (downward) projector:
 
 | Source | What it shows | File |
