@@ -384,3 +384,5 @@ body.preview-bg{background:#000}
 .pn-ring{fill:none;stroke:#EEECE2;stroke-opacity:.16;stroke-width:1.5}
 .pn-spread{fill:#D9B46A;fill-opacity:.12;stroke:#D9B46A;stroke-opacity:.6;stroke-width:2;stroke-dasharray:6 6}
 .pn-dot{fill:#F3D58E}
+
+#lm-debug{position:fixed;left:2vw;bottom:2vh;font-size:3.2vmin;line-height:1.35;color:#F3D58E;background:rgba(0,0,0,.6);padding:1vmin 1.6vmin;border-radius:1vmin;z-index:99}

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased (next version)
+- Ready ring: the launch monitor counts once Pureplay says it's connected, even with a blank name; when the monitor can sense the ball, the ring waits for the ball to be detected as well as armed. `&ready=armed` ignores ball detection. `&lmdebug=1` shows what the monitor reports under the ring.
+
 ## 2.0 — 2026-12-03
 
 The big panel release: club data, picture tiles, the speed gauge, combos and game panels.

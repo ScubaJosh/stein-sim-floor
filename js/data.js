@@ -75,18 +75,43 @@
      the whole time). */
   var READY_MODE = (SF.params.get('ready') || 'both').toLowerCase();
   var SPIN_S = SF.params.has('spin') ? SF.num('spin', 3) : 3, stillTimer = null;
-  var rs = { game: false, lmKnown: false, lmArmed: false };
+  /* The launch monitor counts as "known" once Pureplay says it's connected (a blank name is fine).
+     Ready from the monitor = armed, and when the device can sense the ball (ballDetection true)
+     the ball must be detected too: "ball down and ready", not just "monitor on".
+     &ready=armed ignores ball detection; &lmdebug=1 prints what the monitor reports under the ring. */
+  var rs = { game: false, lmKnown: false, lmArmed: false, lmCanSee: false, lmBall: false, lm: null };
   function lmUpdate(o) {
     if (!o) return;
-    rs.lmKnown = !!(o.name && o.connected);
+    rs.lm = o;
+    rs.lmKnown = !!(o.connected || o.connection === 'Connected');
     rs.lmArmed = !!o.armed;
+    rs.lmCanSee = o.ballDetection === true;
+    rs.lmBall = o.ballDetected === true || (!rs.lmCanSee && o.readyState === 'BallDetected');
+    lmDebug();
+  }
+  function lmReady() {
+    if (!rs.lmKnown) return null;                     // no monitor reported: fall back to the game
+    if (READY_MODE === 'armed') return rs.lmArmed;
+    return rs.lmArmed && (rs.lmCanSee ? rs.lmBall : true);
   }
   function readyNow() {
+    var lm = lmReady();
     if (READY_MODE === 'game') return rs.game;
-    if (READY_MODE === 'monitor') return rs.lmKnown ? rs.lmArmed : rs.game;
-    return rs.game && (rs.lmKnown ? rs.lmArmed : true);
+    if (READY_MODE === 'monitor') return lm == null ? rs.game : lm;
+    return rs.game && (lm == null ? true : lm);
   }
-  function refreshReady() { setReady(readyNow()); }
+  function lmDebug() {
+    if (SF.params.get('lmdebug') !== '1') return;
+    var r = $('d-ready'); if (!r) return;
+    var box = document.getElementById('lm-debug');
+    if (!box) { box = document.createElement('div'); box.id = 'lm-debug'; document.body.appendChild(box); }
+    var o = rs.lm || {};
+    box.innerHTML = 'Monitor: ' + (o.name || '(no name)') + ' · ' + (rs.lmKnown ? 'connected' : 'not connected') +
+      '<br>state ' + (o.readyState || '—') + ' · armed ' + (o.armed ? 'yes' : 'no') +
+      ' · ball ' + (o.ballDetection === true ? (o.ballDetected ? 'seen' : 'not seen') : 'n/a') +
+      '<br>game ready ' + (rs.game ? 'yes' : 'no') + ' → ring ' + (readyNow() ? 'ON' : 'off');
+  }
+  function refreshReady() { setReady(readyNow()); lmDebug(); }
   function setReady(on) {
     var r = $('d-ready'); if (!r) return;
     var wasOn = r.classList.contains('on');
