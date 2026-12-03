@@ -242,7 +242,8 @@
   }
   function el(cls, html, delay) {
     var e = document.createElement('div'); e.className = cls; if (html) e.innerHTML = html;
-    e.style.animationDelay = (delay || 0) + 's'; stage.appendChild(e); return e;
+    if (delay !== null) e.style.animationDelay = (delay || 0) + 's';   // null: leave the CSS timing alone
+    stage.appendChild(e); return e;
   }
   function fadeAll() { Array.prototype.forEach.call(stage.children, function (c) { c.classList.add('fx-out'); }); }
 
@@ -287,16 +288,19 @@
       snd('albatross'); return 9000;
     },
     eagle: function (i) {
+      // the eagle head slams in screaming, then pulls back for the title and fireworks
       add({ t: 'flash', c: '#FFF4D6', a: 0.6, life: 0.6, max: 0.6 });
-      fireworks(5200, 380, GOLD.concat(['#3FA56B'])); confetti(90, GOLD);
-      text([{ cls: 'fx-title', anim: 'in-stamp', text: 'Eagle', delay: 0.2 }, { cls: 'fx-sub', anim: 'in-rise', text: sub(i, over(i.toPar)), delay: 0.9 }]);
-      snd('eagle'); return 7500;
+      var head = el('fx-eaglehead', SF.art['eagle-head'] || EAGLE_HEAD, 0.2);
+      setTimeout(function () { head.classList.add('away'); }, 1900);
+      setTimeout(function () { fireworks(5200, 380, GOLD.concat(['#3FA56B'])); confetti(90, GOLD); }, 1900);
+      text([{ cls: 'fx-title', anim: 'in-stamp', text: 'Eagle', delay: 2.1 }, { cls: 'fx-sub', anim: 'in-rise', text: sub(i, over(i.toPar)), delay: 2.7 }]);
+      snd('eagle'); return 9000;
     },
     birdie: function (i) {
       var bird = el('fx-birdie', '<div class="bob">' + (SF.art.birdie || SONGBIRD) + '</div>');
       if (SF.art.birdie && !wireWings(bird, [['wing', 'sb-wing-near', '85% 85%'], ['wing-far', 'sb-wing-far', '85% 85%']])) bird.classList.add('squash');
       rings(4, GOLD, 220); setTimeout(function () { confetti(70, GOLD, true); }, 900);
-      text([{ cls: 'fx-title', anim: 'in-glow', text: 'Birdie', style: 'margin-top:14vmin', delay: 0.6 }, { cls: 'fx-sub', anim: 'in-rise', text: sub(i, '−1'), delay: 1.2 }]);
+      text([{ cls: 'fx-title', anim: 'in-glow', text: 'Birdie', delay: 0.6 }, { cls: 'fx-sub', anim: 'in-rise', text: sub(i, '−1'), delay: 1.2 }]);
       snd('birdie'); return 6000;
     },
     par: function (i) {
@@ -345,13 +349,15 @@
       // 0.0 s flash · 0.4 s the eagle head slams in screaming · 2.3 s it pulls back, title stamps, eagles fly, fireworks
       add({ t: 'flash', c: '#FFF4D6', a: 0.85, life: 0.7, max: 0.7 });
       add({ t: 'rays', bg: true, x: W / 2, y: H / 2, a0: 0, life: 10, max: 10 });
-      var head = el('fx-eaglehead', SF.art['eagle-head'] || EAGLE_HEAD, 0.4);
-      setTimeout(function () { head.classList.add('away'); }, 2300);
+      // two eagle heads, one on each side, screaming in toward the title
+      var art = SF.art['eagle-head'] || EAGLE_HEAD;
+      el('fx-eaglehead side left', art, null);
+      el('fx-eaglehead side right', art, null);
       streaks(50, GOLD);
-      setTimeout(function () { eagles(3); streaks(50, PARTY); fireworks(6000, 300, PARTY); confetti(120, PARTY); }, 2300);
-      text([{ cls: 'fx-title', anim: 'in-stamp', text: 'Amazing Drive', style: 'font-size:20vmin', delay: 2.5 },
-        { cls: 'fx-sub', anim: 'in-rise', text: driveSub(i), delay: 3.1 }, { cls: 'fx-line', anim: 'in-fade', text: pick(DRIVE_LINES), delay: 4 }]);
-      snd('driveAmazing'); return 10500;
+      setTimeout(function () { eagles(3); streaks(50, PARTY); fireworks(6000, 300, PARTY); confetti(120, PARTY); }, 1600);
+      text([{ cls: 'fx-title', anim: 'in-stamp', text: 'Amazing Drive', style: 'font-size:12vmin', delay: 1.4 },
+        { cls: 'fx-sub', anim: 'in-rise', text: driveSub(i), delay: 2 }, { cls: 'fx-line', anim: 'in-fade', text: pick(DRIVE_LINES), delay: 2.8 }]);
+      snd('driveAmazing'); return 9500;
     }
   };
   /* ---------- your own artwork ----------
@@ -385,6 +391,11 @@
       w.classList.add(p[1]);
       w.style.transformBox = 'fill-box';
       w.style.transformOrigin = w.getAttribute('data-origin') || p[2];
+      var fl = (w.getAttribute('data-flap') || '').split(',').map(parseFloat);
+      if (fl.length >= 2 && isFinite(fl[0]) && isFinite(fl[1])) {   // custom stroke: rotate from fl[0] to fl[1] degrees, scale to fl[2]
+        w.style.setProperty('--fa', fl[0] + 'deg'); w.style.setProperty('--fb', fl[1] + 'deg'); w.style.setProperty('--fs', isFinite(fl[2]) ? fl[2] : 1);
+        w.classList.add('custom-flap');
+      }
     });
     return found;
   }

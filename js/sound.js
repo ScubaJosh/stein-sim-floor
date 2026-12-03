@@ -86,7 +86,7 @@
   SF.sound = {
     ace: function () { fanfare(0, true); fanfare(2.6, true); crowd(0.3, 6, 0.35); for (var i = 0; i < 14; i++) pop(0.8 + i * 0.45 + Math.random() * 0.2); },
     albatross: function () { fanfare(0, true); crowd(0.3, 5, 0.3); for (var i = 0; i < 10; i++) pop(0.8 + i * 0.5 + Math.random() * 0.2); },
-    eagle: function () { fanfare(0, false); crowd(0.3, 3.5, 0.22); for (var i = 0; i < 6; i++) pop(0.7 + i * 0.5 + Math.random() * 0.2); },
+    eagle: function () { screech(0.25); screech(1.0); fanfare(1.9, false); crowd(2.0, 3.5, 0.22); for (var i = 0; i < 6; i++) pop(2.3 + i * 0.5 + Math.random() * 0.2); },
     birdie: function () {
       [0, 0.18, 0.36].forEach(function (t) { tone(2100, t, 0.09, 'sine', 0.18, { to: 3300 }); });
       tone(N.G5, 0.6, 1.0, 'sine', 0.22); tone(N.C6, 0.75, 1.2, 'sine', 0.2); tone(N.E6, 0.9, 1.4, 'sine', 0.14);
@@ -106,8 +106,8 @@
       tone(N.C6, 0.85, 1.4, 'sine', 0.14, { vib: 5 }); crowd(0.4, 2.2, 0.15);
     },
     driveAmazing: function () {
-      whoosh(0, 0.9); screech(0.45); screech(1.25); screech(3.4); fanfare(2.5, true); crowd(2.4, 5, 0.3);
-      for (var i = 0; i < 10; i++) pop(2.8 + i * 0.5 + Math.random() * 0.2);
+      whoosh(0, 0.9); screech(0.45); screech(0.75); screech(3.0); fanfare(1.5, true); crowd(1.5, 5, 0.3);
+      for (var i = 0; i < 10; i++) pop(1.9 + i * 0.5 + Math.random() * 0.2);
     },
     hole: function () { tone(N.C5, 0, 0.5, 'sine', 0.12); tone(N.G5, 0.12, 0.8, 'sine', 0.1); },
     round: function () { fanfare(0, false); },

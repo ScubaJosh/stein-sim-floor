@@ -207,3 +207,20 @@ body.preview-bg{background:#000}
 .fx-eagle-fly.squash .art-img{animation:eagle-squash .3s ease-in-out infinite alternate}
 .fx-eagle-fly.rtl .art-img{transform:scaleX(-1)}
 .fx-eagle-fly.rtl.squash .art-img{animation-name:eagle-squash-r}
+
+/* custom wing stroke from data-flap */
+.fx-birdie .custom-flap{animation:custom-flap .16s ease-in-out infinite alternate !important}
+@keyframes custom-flap{0%{transform:rotate(var(--fa)) scale(1)}100%{transform:rotate(var(--fb)) scale(var(--fs))}}
+/* songbird art: bigger, hovering to the left of the title */
+.fx-birdie{width:38vmin;height:62vmin;left:20%;top:50%;margin:-31vmin 0 0 -19vmin;animation-name:bird-path-side}
+@keyframes bird-path-side{0%{transform:translate(-40vw,18vmin) rotate(10deg);opacity:0}8%{opacity:1}
+  18%{transform:translate(0,0) rotate(0)}78%{transform:translate(0,0) rotate(0);opacity:1}
+  100%{transform:translate(90vw,-40vmin) rotate(-12deg);opacity:0}}
+/* Amazing Drive: a head on each side, the right one mirrored so both face the middle */
+.fx-eaglehead.side{width:44vmin;height:46vmin;margin:-23vmin 0 0 -22vmin;
+  animation:slam .5s cubic-bezier(.2,1.7,.4,1) .4s forwards, quake .09s linear 1s 18 alternate, side-out .8s ease-in 8.4s forwards}
+.fx-eaglehead.side.right{animation-delay:.55s,1.15s,8.4s}
+.fx-eaglehead.side.left{left:12%}
+.fx-eaglehead.side.right{left:88%}
+.fx-eaglehead.side.right > *{transform:scaleX(-1)}
+@keyframes side-out{to{opacity:0}}

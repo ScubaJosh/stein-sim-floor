@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6 — 2026-12-03
+- Birdie uses Joshua's songbird (background removed, wing split from the body so it flaps from the shoulder); it hovers beside the title.
+- Eagle score: the eagle head slams in screaming before the title.
+- Amazing Drive: two eagle heads, one on each side, facing the title.
+- Art slots: `data-flap="from,to,scale"` on a wing group sets a custom wing stroke.
+
 ## 1.5 — 2026-12-03
 - Your screaming eagle artwork (`assets/art/eagle-head.png`, background removed) is now the head that slams in on Amazing Drive.
 - Art slots accept transparent PNGs as well as SVGs.

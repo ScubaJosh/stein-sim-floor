@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 616 1029">
+  <!-- Joshua's songbird, split into body + wing (background removed). The wing flaps around the shoulder. -->
+  <image href="assets/art/birdie-body.png" x="0" y="0" width="616" height="1029"/>
+  <g id="wing" data-origin="52.8% 38.1%" data-flap="4,-30,0.92">
+    <image href="assets/art/birdie-wing.png" x="0" y="0" width="616" height="1029"/>
+  </g>
+</svg>
