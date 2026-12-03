@@ -18,10 +18,15 @@
     return ids.length === 1 ? st.players[ids[0]] : null;
   }
   function fmt(v, dp) { return v == null || !isFinite(v) ? '—' : (dp ? v.toFixed(dp) : Math.round(v).toLocaleString('en-US')); }
+  var CLUB_TYPE = /^(Driver|Putter|Wood[2-9]|Hybrid[2-9]|Iron[1-9]|PitchingWedge|GapWedge|SandWedge|LobWedge)$/;
   function clubLabel(p) {
-    if (!p || !p.club) return '—';
-    if (p.bag && p.clubId) { for (var i = 0; i < p.bag.length; i++) if (p.bag[i].clubId === p.clubId && p.bag[i].name) return p.bag[i].name; }
-    return SF.clubName(p.club);
+    if (!p) return '—';
+    var held = null;
+    if (p.bag && p.clubId) { for (var i = 0; i < p.bag.length; i++) if (p.bag[i].clubId === p.clubId) held = p.bag[i]; }
+    if (held && held.name && !/mode/i.test(held.name)) return held.name;
+    if (CLUB_TYPE.test(p.club || '')) return SF.clubName(p.club);
+    if (held && CLUB_TYPE.test(held.type || '')) return SF.clubName(held.type);
+    return '—';                                        // anything outside Pureplay's club list is not a club
   }
   function onGreen(p) { return p && (p.lie === 'Green' || (p.distM != null && p.distM < 20)); }
 

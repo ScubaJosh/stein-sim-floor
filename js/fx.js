@@ -526,14 +526,18 @@
     },
     kinds: Object.keys(KINDS),
     celebrate: function (kind, info) { if (KINDS[kind]) run(function () { return KINDS[kind](info || {}); }); },
-    holeIntro: function (h, courseName) {
+    holeIntro: function (h, courseName, board) {
       run(function () {
-        var c = el('card in-rise',
+        var rows = (board || []).map(function (b, i) {
+          return '<tr><td class="n">' + b.pos + '</td><td>' + esc(b.name) + '</td><td class="n">' + b.total + '</td><td class="n">' + tpText(b.toPar) + '</td></tr>';
+        }).join('');
+        var c = el('card in-rise' + (rows ? ' with-board' : ''),
           '<div class="big">Hole ' + h.number + '</div>' +
           '<div class="meta">Par ' + h.par + (h.yards ? ' · ' + h.yards + ' yds' : '') + (h.strokeIndex ? ' · Hdcp ' + h.strokeIndex : '') + '</div>' +
-          (courseName ? '<div class="course"></div>' : ''));
+          (courseName ? '<div class="course"></div>' : '') +
+          (rows ? '<table class="standings hole-board">' + rows + '</table>' : ''));
         if (courseName) c.querySelector('.course').textContent = courseName;
-        snd('hole'); return 4500;
+        snd('hole'); return rows ? 7000 : 4500;
       });
     },
     roundEnd: function (standings, names, courseName) {
@@ -549,10 +553,27 @@
       });
     }
   };
+  function tpText(v) { return v == null ? '' : (v === 0 ? 'E' : (v > 0 ? '+' + v : String(v))); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
   /* ================= event handling for the animation layer ================= */
-  var st = { matchId: null, course: null, hole: null, names: {}, clubs: {}, celebrated: {}, players: 0 };
+  var st = { matchId: null, course: null, hole: null, names: {}, clubs: {}, celebrated: {}, players: 0, score: {}, counted: {} };
+
+  /* Standings on the hole intro, from hole 2 on, when more than one player is in the round.
+     ?standings=0 turns it off. Sorted by score to par, then strokes; ties share a position (T2). */
+  var BOARD_ON = SF.params.get('standings') !== '0';
+  function board() {
+    var ids = Object.keys(st.score).filter(function (id) { return st.score[id].total != null; });
+    if (!BOARD_ON || ids.length < 2) return null;
+    var list = ids.map(function (id) { var x = st.score[id]; return { name: st.names[id] || ('Player ' + id), toPar: x.toPar || 0, total: x.total }; });
+    list.sort(function (a, b) { return a.toPar - b.toPar || a.total - b.total; });
+    list.forEach(function (b, i) {
+      var first = i; while (first > 0 && list[first - 1].toPar === b.toPar) first--;
+      var tied = list.filter(function (o) { return o.toPar === b.toPar; }).length > 1;
+      b.pos = (tied ? 'T' : '') + (first + 1);
+    });
+    return list;
+  }
 
   /* Drive celebrations: Driver + finishes in the fairway (or on the green), by TOTAL distance in yards.
      Tune with ?good=220&great=250&amazing=300, ?drivelie=any to drop the fairway rule, ?drives=0 to turn off. */
@@ -586,11 +607,16 @@
         if (d.session) st.matchId = d.session.matchId;
         st.course = d.course ? d.course.displayName : null;
         st.hole = d.hole;
-        (d.players || []).forEach(function (p) { st.names[p.playerId] = p.name; if (p.club) st.clubs[p.playerId] = p.club; });
+        if (!SF.inSession(d)) { st.score = {}; st.counted = {}; }
+        (d.players || []).forEach(function (p) {
+          st.names[p.playerId] = p.name; if (p.club) st.clubs[p.playerId] = p.club;
+          if (p.totalStrokes != null) st.score[p.playerId] = { total: p.totalStrokes, toPar: p.toPar };
+        });
         st.players = (d.players || []).length;
         break;
       case 'match.started':
         st.matchId = d.matchId; st.course = d.courseName; st.celebrated = {}; st.players = (d.playerIds || []).length;
+        st.score = {}; st.counted = {};
         break;
       case 'player.joined': st.names[d.playerId] = d.name; break;
       case 'shot.initialized': if (d.club) st.clubs[d.playerId] = d.club; break;
@@ -604,9 +630,15 @@
       case 'hole.started':
         st.hole = { number: d.holeNumber, par: d.par, yards: d.yards, strokeIndex: d.strokeIndex };
         st.players = (d.playerIds || []).length || st.players;
-        if (live) SF.fx.holeIntro(st.hole, d.holeNumber === 1 ? st.course : null);
+        if (live) SF.fx.holeIntro(st.hole, d.holeNumber === 1 ? st.course : null, d.holeNumber > 1 ? board() : null);
         break;
       case 'score.updated': {
+        if (d.holedOut && d.totalStrokes != null) {          // keep the running standings for the next hole intro
+          var sc = st.score[d.playerId] || (st.score[d.playerId] = { total: null, toPar: 0 }), ck = d.holeNumber + '|' + d.playerId;
+          sc.total = d.totalStrokes;
+          if (!st.counted[ck] && d.grossToPar != null) { st.counted[ck] = d.grossToPar; sc.toPar = (sc.toPar || 0) + d.grossToPar; }
+          else if (st.counted[ck] != null && d.grossToPar != null && st.counted[ck] !== d.grossToPar) { sc.toPar += d.grossToPar - st.counted[ck]; st.counted[ck] = d.grossToPar; }
+        }
         if (!d.holedOut || d.reason === 'corrected') break;
         var key = d.matchId + '|' + d.holeNumber + '|' + d.playerId;
         if (st.celebrated[key]) break;               // once per player per hole

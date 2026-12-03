@@ -402,3 +402,7 @@ body.preview-bg{background:#000}
 .fx-idle-logo{position:absolute;left:50%;top:50%;width:min(56vh,34vw);height:min(36vh,22vw);transform:translate(-50%,-50%);
   background:center/contain no-repeat;opacity:.9;transition:opacity .6s ease}
 .fx-busy .fx-idle-logo{opacity:0}
+/* standings under the hole intro (from hole 2, 2+ players) */
+.card.with-board .big{font-size:16vmin}
+.standings.hole-board{font-size:4.6vmin;margin-top:2.4vmin}
+.standings.hole-board td{padding:.5vmin 2.6vmin}
