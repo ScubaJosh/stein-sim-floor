@@ -26,6 +26,31 @@
     wedge:  { body: 'M0 -46 L -13 -48 Q -30 -14 -28 22 Q -24 50 -4 50 L 0 47 Q 3 0 0 -46 Z', hosel: [-10, -52], face: [-46, 47] },
     putter: { body: 'M0 -56 L -18 -56 L -18 56 L 0 56 Z', hosel: [-9, -30], face: [-56, 56] }
   };
+  /* Joshua's own club art (assets/art/clubs/*.png): top-down, face on the LEFT edge, toe up, shaft down.
+     ax/ay = face centre in image pixels, len = toe-to-heel in pixels, size = toe-to-heel in frame units.
+     Turned 180° it lands in the frame above. Iron and wedge art is face-on, so those keep the drawn blades
+     (the face-on pictures live in assets/art/clubs/face/ for a future strike-map tile). Wood uses the
+     driver picture, a little smaller. If a picture fails to load, the drawn head is used. */
+  var BASE = (function () {
+    var cs = document.currentScript && document.currentScript.src;
+    return cs ? cs.replace(/js\/visuals\.js(\?.*)?$/, '') : '';
+  })();
+  var ART = {
+    driver: { file: 'driver', w: 396, h: 640, ax: 4.0, ay: 222.2, len: 439.9, size: 138 },
+    wood:   { file: 'driver', w: 396, h: 640, ax: 4.0, ay: 222.2, len: 439.9, size: 112 },
+    hybrid: { file: 'hybrid', w: 357, h: 640, ax: 2.1, ay: 221.6, len: 440.5, size: 110 },
+    putter: { file: 'putter', w: 493, h: 640, ax: 2.3, ay: 279.1, len: 555.5, size: 118 }
+  };
+  var artOK = {};
+  if (SF.params.get('clubart') !== '0') Object.keys(ART).forEach(function (k) {
+    var f = ART[k].file;
+    if (artOK.hasOwnProperty(f)) return;
+    artOK[f] = false;
+    var img = new Image();
+    img.onload = function () { artOK[f] = true; document.dispatchEvent(new Event('sf-clubart')); };
+    img.src = BASE + 'assets/art/clubs/' + f + '.png';
+  });
+
   function headFor(club) {
     if (!club) return 'iron';
     if (club === 'Driver') return 'driver';
@@ -72,13 +97,21 @@
     this.ball = el('circle', { cx: IX + 17, cy: IY, r: 13, class: 'pv-ball' }, f);
     this.drawHead('iron');
     this.club.setAttribute('opacity', '0');
+    var self = this;
+    document.addEventListener('sf-clubart', function () { var k = self.kind; self.kind = null; self.drawHead(k); });
   }
 
   PathView.prototype.drawHead = function (kind) {
     if (this.kind === kind) return;
     this.kind = kind;
-    var h = HEADS[kind], c = this.club;
+    var h = HEADS[kind], c = this.club, a = ART[kind];
     c.innerHTML = '';
+    if (a && artOK[a.file]) {
+      var sc = a.size / a.len;
+      var g = el('g', { transform: 'rotate(180) scale(' + sc.toFixed(4) + ') translate(' + (-a.ax) + ' ' + (-a.ay) + ')', class: 'pv-art' }, c);
+      el('image', { href: BASE + 'assets/art/clubs/' + a.file + '.png', width: a.w, height: a.h }, g);
+      return;
+    }
     el('line', { x1: h.hosel[0], y1: h.hosel[1], x2: h.hosel[0] - 70, y2: h.hosel[1] - 230, class: 'pv-shaft' }, c);
     el('path', { d: h.body, class: 'pv-head' }, c);
     el('line', { x1: 0, y1: h.face[0], x2: 0, y2: h.face[1], class: 'pv-faceedge' }, c);
