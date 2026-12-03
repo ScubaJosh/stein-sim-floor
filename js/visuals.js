@@ -101,10 +101,10 @@
 
     // labels (real numbers). "Out" is right of target for a right-hander, left for a left-hander.
     var pAbs = Math.abs(path), fAbs = Math.abs(face);
-    // Labels as Joshua wants them: "I-2-O 2.1°" / "O-2-I 0.5°", "Face Open 2.6°" / "Face Closed 1.4°"
-    var pathWord = pAbs < 0.05 ? 'Square' : ((path > 0) !== lh ? 'I-2-O' : 'O-2-I');
+    // Labels: "2.1° I-O" / "0.5° O-I" (degrees first, easier to read), "Face Open 2.6°" / "Face Closed 1.4°"
+    var pathWord = pAbs < 0.05 ? 'Square' : ((path > 0) !== lh ? 'I-O' : 'O-I');
     var faceWord = fAbs < 0.05 ? 'Square' : ((face > 0) !== lh ? 'Open' : 'Closed');
-    this.root.querySelector('.pv-path .v').textContent = pathWord + ' ' + pAbs.toFixed(1) + '°';
+    this.root.querySelector('.pv-path .v').textContent = pAbs.toFixed(1) + '° ' + pathWord;
     this.root.querySelector('.pv-path .d').textContent = '';
     this.root.querySelector('.pv-face .v').textContent = (fAbs < 0.05 ? 'Square ' : faceWord + ' ') + fAbs.toFixed(1) + '°';
     this.root.querySelector('.pv-face .d').textContent = '';

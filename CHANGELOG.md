@@ -4,7 +4,7 @@
 - Ready ring waits for the launch monitor: it shows when Pureplay is ready **and** the launch monitor is armed (ball down). With no launch monitor reported it falls back to Pureplay's ready. `&ready=monitor` / `&ready=game` choose one signal.
 - Ready ring spins 3 seconds by default, then settles to a plain white circle; `&spin=0` spins the whole time.
 - Demo round and mock sim include a launch monitor that arms after the game is ready.
-- New `path` tile: top-down impact view with a club head for the selected club (driver, wood, hybrid, iron, wedge, putter), impact cross, animated club path (I-2-O / O-2-I), glowing face line (Face Open / Closed), start line, face to path and attack angle. `target=`, `exaggerate=`; left-handers mirrored. Uses Pureplay 1.1 club data.
+- New `path` tile: top-down impact view with a club head for the selected club (driver, wood, hybrid, iron, wedge, putter), impact cross, animated club path (2.6° I-O / 1.8° O-I), glowing face line (Face Open / Closed), start line, face to path and attack angle. `target=`, `exaggerate=`; left-handers mirrored. Uses Pureplay 1.1 club data.
 - Test keys 1–9 now send club data (path and face matching each shot shape).
 
 ## 1.9 — 2026-12-03
