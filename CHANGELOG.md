@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (next version)
+## 2.1 — 2026-12-03
+
+Floor layout release: OBS scene collection, calibration grid, ready ring fix for the Eye Mini.
 - `grid.html`: calibration grid for the floor. 100 px squares labelled column·row, edges marked; project it and photograph it to place panels exactly.
 - Portrait mode for panels: a source taller than it is wide (like the strip behind the border) stacks "Up next" over the name and fits the leaderboard. Animations always keep their 1920 × 1080 format; turn them in OBS.
 - Animations page: `&logo=1` (or `gold` / `white`) rests the Stein logo in the middle between animations and fades it out while one plays.

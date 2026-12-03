@@ -8,6 +8,10 @@ Scenes:
                         the top of the canvas points at the Eye Mini, so tiles read upright from the stance)
   Stein - Calibration   grid.html filling the canvas, to photograph and fine-tune positions
 
+Who reads what: the animations (screen side) and the strip behind the border are for everyone, so they
+are turned 270 (their top faces the screen). Everything between them is for the golfer at address and
+is not rotated: the top of the canvas points at the Eye Mini, which is what the golfer faces.
+
 Boxes are (x, y, w, h) on the OBS canvas. Each browser source renders at about twice its box for
 sharp text and is scaled into the box ("scale to inner bounds"), so you can resize it freely in OBS.
 """
@@ -36,8 +40,9 @@ IN_ROUND = [
     ('Gauge - Ball Speed', 'tiles/gauge.html',       '',            (1285, 365, 230, 230), 2.6),
     ('Gauge - Smash',      'tiles/gauge-smash.html', '',            (1285, 600, 230, 230), 2.6),
     ('Gauge - Club Speed', 'tiles/gauge-club.html',  '',            (1285, 835, 230, 230), 2.6),
-    ('Next Player',        'tiles/next.html',        '',            (1700, 380, 210, 320), 2),
-    ('Leaderboard',        'tiles/leaderboard.html', '',            (1700, 720, 210, 340), 1.8),
+    # behind the border: for everyone, so turned 270 like the animations (top toward the screen)
+    ('Next Player',        'tiles/next.html',        '',            (1705, 1065, 520, 210), 2, 270),   # fills y 545-1065
+    ('Leaderboard',        'tiles/leaderboard.html', '',            (1705, 525, 520, 210),  2, 270),   # fills y 5-525
 ]
 CALIBRATION = [('Calibration Grid', 'grid.html', '', (0, 0, 1920, 1080), 1)]
 
