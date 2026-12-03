@@ -47,6 +47,31 @@
     s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + attack + 0.2);
   }
 
+  // A ball "whoosh": noise through a filter that sweeps upward, swelling then fading.
+  function whoosh(at, dur) {
+    var c = ac(); if (!c) return;
+    var t = c.currentTime + at, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = noiseBuf; src.loop = true; f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(3200, t + dur * 0.7); f.frequency.exponentialRampToValueAtTime(1500, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + dur * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master); src.start(t, Math.random()); src.stop(t + dur + 0.1);
+  }
+  // A synthesized raptor cry: a high, raspy downward glide with fast warble.
+  function screech(at) {
+    var c = ac(); if (!c) return;
+    var t = c.currentTime + at, dur = 1.0;
+    [1, 1.5].forEach(function (mult, j) {
+      var o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
+      o.type = j ? 'square' : 'sawtooth';
+      o.frequency.setValueAtTime(2900 * mult, t); o.frequency.exponentialRampToValueAtTime(3300 * mult, t + 0.12); o.frequency.exponentialRampToValueAtTime(1500 * mult, t + dur);
+      lfo.frequency.value = 38; lg.gain.value = 140 * mult; lfo.connect(lg); lg.connect(o.frequency);
+      f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 2.5;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(j ? 0.05 : 0.14, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(f); f.connect(g); g.connect(master); o.start(t); lfo.start(t); o.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
+    });
+    noise(at, 0.5, 0.06, 'highpass', 4000, 0.7, 0.03);
+  }
+
   var N = { C4: 261.6, E4: 329.6, G4: 392, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, G5: 784, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568 };
 
   function pop(at) { noise(at, 0.25, 0.5, 'highpass', 900); noise(at, 0.5, 0.25, 'lowpass', 300); for (var i = 0; i < 6; i++) noise(at + 0.15 + Math.random() * 0.6, 0.04, 0.12, 'highpass', 3000); }
@@ -74,6 +99,16 @@
       notes.forEach(function (f, i) { var last = i === 3; tone(f, at + i * 0.45, last ? 1.5 : 0.38, 'sawtooth', 0.16, { lp: 900, a: 0.04, vib: last ? 6 : 0 }); });
     },
     triple: function () { noise(0, 0.15, 0.6, 'highpass', 2000); noise(0.05, 3.2, 0.55, 'lowpass', 180, 0.7, 0.25); SF.sound.double(1.1); },
+    driveGood: function () { whoosh(0, 0.7); tone(N.G5, 0.45, 0.9, 'sine', 0.16); tone(N.C6, 0.6, 1.1, 'sine', 0.14); },
+    driveGreat: function () {
+      whoosh(0, 0.9);
+      [N.C5, N.E5, N.G5, N.C6, N.E6].forEach(function (f, i) { tone(f, 0.35 + i * 0.09, 0.5, 'triangle', 0.16); });
+      tone(N.C6, 0.85, 1.4, 'sine', 0.14, { vib: 5 }); crowd(0.4, 2.2, 0.15);
+    },
+    driveAmazing: function () {
+      whoosh(0, 1.1); screech(0.5); screech(2.1); fanfare(0.9, true); crowd(0.6, 5, 0.3);
+      for (var i = 0; i < 10; i++) pop(1.2 + i * 0.5 + Math.random() * 0.2);
+    },
     hole: function () { tone(N.C5, 0, 0.5, 'sine', 0.12); tone(N.G5, 0.12, 0.8, 'sine', 0.1); },
     round: function () { fanfare(0, false); },
     impact: function () { noise(0, 0.06, 0.15, 'bandpass', 2500, 2); }

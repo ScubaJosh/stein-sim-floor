@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3 — 2026-12-03
+- Drive celebrations on the animations layer: Driver + finishes in the fairway (or on the green), by total distance — Good Drive 220–250 yds, Great Drive 250–300, Amazing Drive 300+ (eagles, screech, fireworks).
+- Options: `good=`, `great=`, `amazing=` (yards), `drivelie=any` (drop the fairway rule), `drives=0` (off).
+- Test keys D / F / G on the animations source.
+
 ## 1.2 — 2026-12-02
 - Added `VERSION.txt` and this changelog.
 - Version number shown at the top of `gallery.html` and in the OBS log lines.

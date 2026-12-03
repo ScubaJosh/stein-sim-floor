@@ -102,6 +102,37 @@
         }
         break;
       }
+      case 'bird': {
+        // Spread-wing eagle (seen from the front), gliding across with slow wing beats.
+        p.x += p.vx * dt; p.y += p.vy * dt + Math.sin(p.ph += dt * 2) * U() * 4 * dt; p.flap += dt * 5;
+        var sz = U() * p.size, f = Math.sin(p.flap) * 0.32;
+        g.globalAlpha = Math.min(1, (p.max - p.life) * 2, k * 3);
+        g.translate(p.x, p.y); g.scale(sz, sz); g.fillStyle = p.c; g.shadowColor = p.c; g.shadowBlur = 8;
+        [-1, 1].forEach(function (sd) {
+          g.beginPath();
+          g.moveTo(0.08 * sd, -0.18);
+          g.quadraticCurveTo(0.55 * sd, -0.55 - f, 1.0 * sd, -0.5 - f);
+          g.lineTo(1.42 * sd, -0.42 - f);                      // wing tip
+          g.lineTo(1.24 * sd, -0.26 - f * 0.8);               // primary feathers
+          g.lineTo(1.36 * sd, -0.16 - f * 0.7);
+          g.lineTo(1.14 * sd, -0.08 - f * 0.6);
+          g.lineTo(1.24 * sd, 0.02 - f * 0.5);
+          g.lineTo(0.98 * sd, 0.04 - f * 0.4);
+          g.quadraticCurveTo(0.5 * sd, 0.06 - f * 0.2, 0.1 * sd, 0.16);
+          g.closePath(); g.fill();
+        });
+        g.beginPath(); g.ellipse(0, 0.02, 0.17, 0.42, 0, 0, Math.PI * 2); g.fill();          // body
+        g.beginPath(); g.arc(0, -0.46, 0.13, 0, Math.PI * 2); g.fill();                       // head
+        g.beginPath(); g.moveTo(-0.04, -0.4); g.lineTo(0.07, -0.3); g.lineTo(0.03, -0.42); g.fill(); // beak
+        g.beginPath(); g.moveTo(-0.13, 0.36); g.lineTo(0.13, 0.36); g.lineTo(0.26, 0.82); g.lineTo(0, 0.74); g.lineTo(-0.26, 0.82); g.closePath(); g.fill(); // tail
+        break;
+      }
+      case 'streak': {
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.strokeStyle = p.c; g.lineWidth = p.s; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 0.12, p.y - p.vy * 0.12); g.stroke();
+        break;
+      }
       case 'snowman': {
         var s = U() * p.size, a2 = Math.min(1, (p.max - p.life) * 1.5, k * 3);
         g.globalAlpha = a2; g.fillStyle = '#F4F7FF'; g.strokeStyle = '#B9C7DA'; g.lineWidth = U() * 0.5;
@@ -155,6 +186,21 @@
     while (y < H * 0.95) { x += rnd(-U() * 5, U() * 5); y += U() * rnd(3, 7); pts.push([x, y]); }
     add({ t: 'bolt', pts: pts, life: 0.35, max: 0.35 });
     add({ t: 'flash', c: '#DDE8FF', a: 0.45, life: 0.3, max: 0.3 });
+  }
+  function streaks(n, colors) {   // a burst of light streaks flying toward the screen side
+    for (var i = 0; i < n; i++) {
+      var a = rnd(-0.35, 0.35) + Math.PI, v = U() * rnd(70, 140);
+      add({ t: 'streak', x: W * rnd(0.55, 0.95), y: H * rnd(0.2, 0.8), vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: U() * rnd(0.3, 0.7), c: pick(colors), life: rnd(0.6, 1.2), max: 1.2 });
+    }
+  }
+  function eagles(n) {
+    for (var i = 0; i < n; i++) (function (i) {
+      setTimeout(function () {
+        var fromLeft = Math.random() < 0.5, y = H * rnd(0.2, 0.8);
+        add({ t: 'bird', x: fromLeft ? -W * 0.1 : W * 1.1, y: y, vx: (fromLeft ? 1 : -1) * W * rnd(0.22, 0.3), vy: rnd(-1, 1) * U() * 3,
+          size: rnd(6, 9), flap: rnd(0, 6), ph: rnd(0, 6), c: pick(['#F3D58E', '#FFF4D6', '#D9B46A']), life: 5.5, max: 5.5 });
+      }, i * 700);
+    })(i);
   }
   function snowfall(ms) { emit(60, ms, function () { add({ t: 'snow', x: rnd(0, W), y: -U(), vy: U() * rnd(6, 14), s: U() * rnd(0.4, 1), ph: rnd(0, 6), life: 9, max: 9 }); }); }
 
@@ -257,6 +303,39 @@
     }
   };
 
+  var DRIVE = {
+    driveGood: function (i) {
+      rings(2, ['#EEECE2', '#D9B46A'], 260); streaks(18, ['#EEECE2', '#D9B46A']);
+      text([{ cls: 'fx-title serif', anim: 'in-rise', text: 'Good Drive', style: 'color:var(--cream);text-shadow:none;font-size:15vmin' },
+        { cls: 'fx-sub', anim: 'in-fade', text: driveSub(i), delay: 0.6 }]);
+      snd('driveGood'); return 4200;
+    },
+    driveGreat: function (i) {
+      add({ t: 'flash', c: '#FFF4D6', a: 0.35, life: 0.5, max: 0.5 });
+      rings(3, GOLD, 200); streaks(45, GOLD); confetti(60, GOLD);
+      text([{ cls: 'fx-title', anim: 'in-stamp', text: 'Great Drive', style: 'font-size:20vmin', delay: 0.15 },
+        { cls: 'fx-sub', anim: 'in-rise', text: driveSub(i), delay: 0.8 }]);
+      snd('driveGreat'); return 5800;
+    },
+    driveAmazing: function (i) {
+      add({ t: 'flash', c: '#FFF4D6', a: 0.85, life: 0.7, max: 0.7 });
+      add({ t: 'rays', bg: true, x: W / 2, y: H / 2, a0: 0, life: 8.5, max: 8.5 });
+      eagles(3); streaks(70, PARTY); fireworks(6500, 300, PARTY); confetti(120, PARTY);
+      text([{ cls: 'fx-title', anim: 'in-stamp', text: 'Amazing Drive', style: 'font-size:20vmin', delay: 0.3 },
+        { cls: 'fx-sub', anim: 'in-rise', text: driveSub(i), delay: 1 }, { cls: 'fx-line', anim: 'in-fade', text: pick(DRIVE_LINES), delay: 2 }]);
+      snd('driveAmazing'); return 8800;
+    }
+  };
+  var DRIVE_LINES = ['Somebody call the long-drive tour.', 'That one has a passport.', 'The fairway felt that.', 'Grip it and rip it.', 'Air traffic control has questions.'];
+  function driveSub(i) {
+    var bits = [];
+    if (i.name) bits.push(i.name);
+    bits.push(Math.round(i.yards) + ' yds');
+    if (i.hole) bits.push('Hole ' + i.hole);
+    return bits.join(' · ');
+  }
+  Object.keys(DRIVE).forEach(function (k) { KINDS[k] = DRIVE[k]; });
+
   SF.fx = {
     init: function () {
       root = document.getElementById('fx'); canvas = root.querySelector('canvas'); g = canvas.getContext('2d');
@@ -291,7 +370,24 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
   /* ================= event handling for the animation layer ================= */
-  var st = { matchId: null, course: null, hole: null, names: {}, celebrated: {}, players: 0 };
+  var st = { matchId: null, course: null, hole: null, names: {}, clubs: {}, celebrated: {}, players: 0 };
+
+  /* Drive celebrations: Driver + finishes in the fairway (or on the green), by TOTAL distance in yards.
+     Tune with ?good=220&great=250&amazing=300, ?drivelie=any to drop the fairway rule, ?drives=0 to turn off. */
+  var DRIVE_ON = SF.params.get('drives') !== '0';
+  var D_GOOD = SF.num('good', 220), D_GREAT = SF.num('great', 250), D_AMAZING = SF.num('amazing', 300);
+  var D_ANYLIE = SF.params.get('drivelie') === 'any';
+  SF.driveTier = function (club, d) {
+    if (!DRIVE_ON || club !== 'Driver' || d.isPutt || d.outcome === 'Holed') return null;
+    if (d.outcome !== 'InPlay' && d.outcome !== 'Green') return null;           // OB, water, lost, unplayable: nothing
+    if (!D_ANYLIE && !(d.lie === 'Fairway' || d.outcome === 'Green' || d.lie === 'Green')) return null;
+    var yd = SF.yd(d.totalM);
+    if (yd == null) return null;
+    if (yd >= D_AMAZING) return 'driveAmazing';
+    if (yd >= D_GREAT) return 'driveGreat';
+    if (yd >= D_GOOD) return 'driveGood';
+    return null;
+  };
 
   SF.classify = function (d) {
     var s = d.holeStrokes, g2 = d.grossToPar;
@@ -308,13 +404,20 @@
         if (d.session) st.matchId = d.session.matchId;
         st.course = d.course ? d.course.displayName : null;
         st.hole = d.hole;
-        (d.players || []).forEach(function (p) { st.names[p.playerId] = p.name; });
+        (d.players || []).forEach(function (p) { st.names[p.playerId] = p.name; if (p.club) st.clubs[p.playerId] = p.club; });
         st.players = (d.players || []).length;
         break;
       case 'match.started':
         st.matchId = d.matchId; st.course = d.courseName; st.celebrated = {}; st.players = (d.playerIds || []).length;
         break;
       case 'player.joined': st.names[d.playerId] = d.name; break;
+      case 'shot.initialized': if (d.club) st.clubs[d.playerId] = d.club; break;
+      case 'player.club_changed': st.clubs[d.playerId] = d.current; break;
+      case 'shot.completed': {
+        var tier = SF.driveTier(st.clubs[d.playerId], d);
+        if (tier && live) SF.fx.celebrate(tier, { yards: SF.yd(d.totalM), hole: d.holeNumber, name: st.players > 1 ? st.names[d.playerId] : null });
+        break;
+      }
       case 'player.changed': if (d.current) st.names[d.playerId] = d.current.name; break;
       case 'hole.started':
         st.hole = { number: d.holeNumber, par: d.par, yards: d.yards, strokeIndex: d.strokeIndex };

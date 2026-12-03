@@ -10,7 +10,7 @@
 <!-- OBS Browser Source: Local file → this file. Size = your floor projector's resolution (e.g. 1920 × 1080). -->
 <div id="fx"><canvas></canvas></div>
 <div id="status"></div>
-<div id="help" hidden>Test keys: 1 Ace · 2 Albatross · 3 Eagle · 4 Birdie · 5 Par · 6 Bogey · 7 Double · 8 Triple · 9 Snowman · H Hole intro · R Round end</div>
+<div id="help" hidden>Test keys: 1 Ace · 2 Albatross · 3 Eagle · 4 Birdie · 5 Par · 6 Bogey · 7 Double · 8 Triple · 9 Snowman · D Good drive · F Great drive · G Amazing drive · H Hole intro · R Round end</div>
 <script src="js/pureplay.js"></script>
 <script src="js/demo.js"></script>
 <script src="js/sound.js"></script>
@@ -32,6 +32,9 @@
   window.addEventListener('keydown', function (e) {
     var k = e.key.toLowerCase();
     if (TEST[k]) SF.fx.celebrate(TEST[k][0], TEST[k][1]);
+    if (k === 'd') SF.fx.celebrate('driveGood', { yards: 236, hole: 4 });
+    if (k === 'f') SF.fx.celebrate('driveGreat', { yards: 278, hole: 4 });
+    if (k === 'g') SF.fx.celebrate('driveAmazing', { yards: 312, hole: 4 });
     if (k === 'h') SF.fx.holeIntro({ number: 7, par: 4, yards: 412, strokeIndex: 3 }, 'Stein Demo Links');
     if (k === 'r') SF.fx.roundEnd([{ playerId: 1, totalStrokes: 71, toPar: -1 }], { 1: 'Joshua' }, 'Stein Demo Links');
   });

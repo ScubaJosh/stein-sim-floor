@@ -9,7 +9,7 @@ Floor projection for the Stein Golf sim bay. It works with Pureplay and runs as 
 | **Stein logo** | Static logo above the hitting area | `assets/stein-logo-cream.png` (also `-white`, `-gold`) |
 | **Data panel** | Hole, club in hand, distance to pin, lie and slope, then ball speed, launch, spin, start line, carry, total, apex and what's left after each shot, all in one block | `data.html` |
 | **Single tiles** | Any one of those items on its own, so you can place each one anywhere | `tile.html?show=…` |
-| **Animations** | Hole intros, score celebrations (hole in one, albatross, eagle, birdie, par, bogey, double, triple+, snowman) and round summary, with sound | `fx.html` |
+| **Animations** | Hole intros, score celebrations (hole in one, albatross, eagle, birdie, par, bogey, double, triple+, snowman), drive celebrations (Good / Great / Amazing) and round summary, with sound | `fx.html` |
 
 It reads live from the sim's Accessory API (`ws://127.0.0.1:9770`, read-only). It cannot play shots or change anything in the game.
 
@@ -86,7 +86,7 @@ Text faces "up" in each source. Use OBS's **Transform** (right-click → Transfo
 
 - **Demo round:** add `?demo=1` to a source's file path (OBS: untick Local file and use the URL `http://absolute/D:/stein-sim-floor-main/fx.html?demo=1`). It plays a 9-hole round that hits every animation. Use `?demo=fast` for a quicker one.
 - **Test keys:** right-click the Animations source → **Interact**, then press:
-  `1` Ace · `2` Albatross · `3` Eagle · `4` Birdie · `5` Par · `6` Bogey · `7` Double · `8` Triple · `9` Snowman · `H` Hole intro · `R` Round summary
+  `1` Ace · `2` Albatross · `3` Eagle · `4` Birdie · `5` Par · `6` Bogey · `7` Double · `8` Triple · `9` Snowman · `D` Good drive · `F` Great drive · `G` Amazing drive · `H` Hole intro · `R` Round summary
 - **Test keys on the tiles and data panel** (live shots from the game always take over from a test shot): right-click a tile → **Interact**, click inside, then press:
   `1` Straight · `2` Fade · `3` Draw · `4` Slice · `5` Hook · `6` Push · `7` Pull · `8` Push Draw · `9` Pull Fade · `R` toggle the ready ring.
   Each key fakes a 7-iron on that one source: ready ring appears, then 1.5 s later the "hit" (ring vanishes, shape, tracer and ball numbers update), then the result numbers.
@@ -108,6 +108,10 @@ OBS caches pages. After replacing the files, open each Stein source's properties
 | `debug` | `?debug=1` | Show the raw event feed |
 | `shared` | `?shared=0` | Make this source connect on its own instead of sharing |
 | `demo` | `?demo=1` / `?demo=fast` | Play the scripted demo round |
+
+## Drive celebrations
+With the **Driver** selected, a drive that finishes in the **fairway** (or on the green) gets a celebration by **total** distance: **Good Drive** 220–250 yds, **Great Drive** 250–300, **Amazing Drive** 300+ (eagles across the floor, a screech, fireworks). Rough, OB and water get nothing; holing out with the driver plays the hole-in-one/score celebration instead.
+Options on `fx.html`: `good=230`, `great=260`, `amazing=310` (yards), `drivelie=any` (count any lie in play), `drives=0` (turn off).
 
 ## Notes
 
