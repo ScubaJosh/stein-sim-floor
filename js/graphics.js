@@ -26,24 +26,20 @@
      Iron and wedge use Joshua's face pictures (assets/art/clubs/face/, toe right); the rest are drawn.
      sx/sy = sweet spot in picture pixels, ppm = picture pixels per millimetre.
      ===================================================================== */
-  /* Face pictures, all stored TOE RIGHT, top edge UP. sx/sy = sweet spot in picture pixels, ppm = pixels per mm.
-     assets/art/local/clubs/face/ is checked first: pictures kept on this computer only (not on GitHub).
-     Then assets/art/clubs/face/ (Joshua's own iron and wedge art). Then a drawn face. */
-  var FACE_LOCAL = {
-    // Sweet spot = where the centre of gravity projects onto the face, not the middle of the grooves:
-    // irons and wedges ~20 mm above the leading edge and a few mm toward the heel (the hosel's weight);
-    // drivers near centre heel-to-toe and a little above the middle of the face; woods, hybrids and
-    // putters near the middle.
+  /* Face pictures (Joshua's photos of his own clubs), all stored TOE RIGHT, top edge UP.
+     sx/sy = sweet spot in picture pixels, ppm = pixels per mm. assets/art/local/clubs/face/ (kept off
+     GitHub) overrides assets/art/clubs/face/ when a file is there; with neither, a drawn face.
+     Sweet spot = where the centre of gravity projects onto the face, not the middle of the grooves:
+     irons and wedges ~20 mm above the leading edge and a few mm toward the heel (the hosel's weight);
+     drivers near centre heel-to-toe and a little above the middle of the face; woods, hybrids and
+     putters near the middle. */
+  var FACE = {
     iron:   { w: 397, h: 218, sx: 237, sy: 141, ppm: 3.2 },
     wedge:  { w: 522, h: 330, sx: 315, sy: 227, ppm: 4.2 },
     driver: { w: 412, h: 210, sx: 225, sy: 116, ppm: 2.9 },
     wood:   { w: 631, h: 253, sx: 341, sy: 150, ppm: 5.0 },
     hybrid: { w: 494, h: 194, sx: 299, sy: 112, ppm: 4.4 },
     putter: { w: 640, h: 218, sx: 318, sy: 140, ppm: 5.4 }
-  };
-  var FACE_ART = {
-    iron:  { w: 640, h: 238, sx: 395, sy: 132, ppm: 5.1 },
-    wedge: { w: 640, h: 308, sx: 390, sy: 162, ppm: 5.0 }
   };
   var FACE_DRAWN = {   // outline in mm, sweet spot at 0,0 (SVG y is down, so "up" is negative)
     driver: 'M-52 -4 C -52 -26 -30 -30 0 -30 C 34 -30 56 -24 56 0 C 56 22 36 27 0 27 C -32 27 -52 20 -52 -4 Z',
@@ -54,17 +50,15 @@
     wedge:  'M-30 -18 L 22 -27 Q 42 -28 42 -6 L 38 16 Q 36 22 28 22 L -30 22 Q -36 22 -36 16 L -36 -12 Q -36 -17 -30 -18 Z'
   };
   var faceUse = {};   // kind -> { src, m }
-  if (SF.params.get('clubart') !== '0') ['iron', 'wedge', 'driver', 'wood', 'hybrid', 'putter'].forEach(function (k) {
-    function tryRepo() {
-      if (!FACE_ART[k]) return;
-      var r = new Image();
-      r.onload = function () { if (!faceUse[k]) { faceUse[k] = { src: r.src, m: FACE_ART[k] }; renderStrike(); } };
-      r.src = BASE + 'assets/art/clubs/face/' + k + '.png';
-    }
-    var im = new Image();
-    im.onload = function () { faceUse[k] = { src: im.src, m: FACE_LOCAL[k] }; renderStrike(); };
-    im.onerror = tryRepo;
-    im.src = BASE + 'assets/art/local/clubs/face/' + k + '.png';
+  if (SF.params.get('clubart') !== '0') Object.keys(FACE).forEach(function (k) {
+    var tries = ['assets/art/local/clubs/face/', 'assets/art/clubs/face/'];
+    (function next() {
+      if (!tries.length) return;
+      var im = new Image();
+      im.onload = function () { faceUse[k] = { src: im.src, m: FACE[k] }; renderStrike(); };
+      im.onerror = next;
+      im.src = BASE + tries.shift() + k + '.png';
+    })();
   });
   var KEEP = Math.max(1, Math.min(30, SF.num('keep', 10)));   // how many earlier strikes stay as faint dots
   function renderStrike() {

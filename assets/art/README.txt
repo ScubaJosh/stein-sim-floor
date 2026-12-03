@@ -18,13 +18,11 @@ Put your own SVG artwork here (a transparent PNG with the same name works too, e
                   (driver.png, wood.png, hybrid.png, iron.png, wedge.png, putter.png).
                   Iron and wedge are face-on pictures, used on purpose. If you replace one, keep the same
                   layout; the face-centre position and size are set in js/visuals.js (ART table).
-  clubs/face/     Face-on pictures for the strike map, stored TOE RIGHT, top edge UP (iron.png, wedge.png).
-                  Right-handers see them mirrored (toe left, the way you look at your own club).
-  local/clubs/face/
-                  Strike-map face pictures kept on this computer only: this folder is never uploaded to
-                  GitHub, and a picture here wins over the one above. iron, wedge, driver, wood, hybrid,
-                  putter .png. Where the sweet spot is (sx, sy) and pixels per millimetre (ppm) are in
-                  js/graphics.js (FACE_LOCAL). Keep a copy: replacing the whole install folder removes it.
+  clubs/face/     Joshua's photos of his own club faces for the strike map: iron, wedge, driver, wood, hybrid,
+                  putter .png, stored TOE RIGHT, top edge UP (right-handers see them mirrored, toe left).
+                  Where the sweet spot is (sx, sy) and pixels per millimetre (ppm) are in js/graphics.js (FACE).
+  local/          Anything here (same folder layout, e.g. local/clubs/face/iron.png) overrides the project
+                  file on this computer only; this folder is never uploaded to GitHub.
 
 Overhead wings (seen from above) can fold instead of rotate: add data-fold="0.5" to the wing group.
 
