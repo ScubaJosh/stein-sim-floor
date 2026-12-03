@@ -374,9 +374,9 @@
       }
     }
     // Stein mark and the label
-    s += '<image href="' + BASE + 'assets/stein-logo-' + (black ? 'gold' : 'white') + '.png" x="174" y="272" width="52" height="32.2" class="gg-logo' + (black ? '' : ' ink') + '"/>';
-    s += '<text x="200" y="326" text-anchor="middle" class="gg-label">' + esc(GLABEL) + '</text>';
-    s += '<text x="200" y="346" text-anchor="middle" class="gg-unit">' + (GKIND === 'smash' ? '' : 'mph') + '</text>';
+    s += '<image href="' + BASE + 'assets/stein-logo-' + (black ? 'gold' : 'white') + '.png" x="176" y="284" width="48" height="29.8" class="gg-logo' + (black ? '' : ' ink') + '"/>';
+    s += '<text x="200" y="333" text-anchor="middle" class="gg-label">' + esc(GLABEL) + '</text>';
+    s += '<text x="200" y="351" text-anchor="middle" class="gg-unit">' + (GKIND === 'smash' ? '' : 'mph') + '</text>';
     // best-of-session mark
     if (best != null) { var bp = pol(181, gAng(best)), bi = pol(167, gAng(best));
       s += '<line id="gg-best" x1="' + bp[0].toFixed(1) + '" y1="' + bp[1].toFixed(1) + '" x2="' + bi[0].toFixed(1) + '" y2="' + bi[1].toFixed(1) + '" class="gg-best"/>'; }
@@ -417,7 +417,7 @@
     gs.club = club; gs.scale = gScale(club); gs.has = false; gs.shown = gs.scale.min; gs.target = gs.scale.min; gs.vel = 0;
     buildGauge();
   }
-  function gaugeShot(d, p) {
+  function gaugeShot(d, p, meta) {
     if (!$('d-gauge')) return;
     var v = null, m = d.measured || {}, c = d.club || {};
     if (GKIND === 'ball') v = d.ballSpeedMs != null ? SF.mph(d.ballSpeedMs) : null;
@@ -436,14 +436,17 @@
     gSet(v);
     var note = $('gg-note');
     if (note) {
-      if (isBest && prev != null) { note.textContent = 'New best!'; note.classList.add('hot'); var bm = $('gg-best'); if (bm) bm.classList.add('flash'); }
+      if (isBest && prev != null) {
+        note.textContent = 'New best!'; note.classList.add('hot'); var bm = $('gg-best'); if (bm) bm.classList.add('flash');
+        if (SF.sound && SF.sound.rev && !(meta && meta.replay)) SF.sound.rev();          // a V12 blip; &sound=0 turns it off
+      }
       else note.textContent = 'Best ' + gs.best[key].toFixed(gs.scale.dp);
     }
   }
 
   /* ---------- events ---------- */
   function cardRow(p, n) { return p.card[n] || (p.card[n] = {}); }
-  function handle(ev, d) {
+  function handle(ev, d, meta) {
     var p;
     switch (ev) {
       case 'state.snapshot':
@@ -469,10 +472,10 @@
         renderStrike(); renderWind(); if (p.club !== gs.club) gaugeClub(p.club);
         break;
       case 'player.club_changed': P(d.playerId).club = d.current; renderStrike(); if (d.playerId === g.active) gaugeClub(d.current); break;
-      case 'shot.launched': spinFrom(d); gaugeShot(d, P(d.playerId)); if (d.club) { strikeFrom(d); smashBar(d); } break;
+      case 'shot.launched': spinFrom(d); gaugeShot(d, P(d.playerId), meta); if (d.club) { strikeFrom(d); smashBar(d); } break;
       case 'shot.completed':
         p = P(d.playerId); if (d.end) p.ball = d.end;
-        if (d.club) { strikeFrom(d); smashBar(d); gaugeShot(d, p); }
+        if (d.club) { strikeFrom(d); smashBar(d); gaugeShot(d, p, meta); }
         break;
       case 'hole.completed':
         (d.results || []).forEach(function (r) {
@@ -500,7 +503,7 @@
   buildSpin(); renderSpin(); renderStrike(); renderWind(); renderRound(); buildGauge();
   if (SF.data && SF.data.handle) {
     var orig = SF.data.handle;
-    SF.data.handle = function (ev, d, meta) { orig(ev, d, meta); try { handle(ev, d); } catch (e) { console.error('[stein-floor] graphics', e); } };
+    SF.data.handle = function (ev, d, meta) { orig(ev, d, meta); try { handle(ev, d, meta); } catch (e) { console.error('[stein-floor] graphics', e); } };
   }
   SF.gfx = { handle: handle, idealSmash: idealSmash };
 })(window.SF = window.SF || {});
