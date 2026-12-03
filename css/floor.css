@@ -239,3 +239,9 @@ body.preview-bg{background:#000}
 .fx-eaglehead{z-index:55}
 .fx-albatross,.fx-birdie{z-index:40}
 .fx-eagle-fly.hero{filter:drop-shadow(0 0 2.4vmin rgba(243,213,142,.7)) drop-shadow(0 2vmin 2vmin rgba(0,0,0,.6))}
+
+/* ready ring after ?spin=N seconds: the band fades away and the disc fills to a plain white circle */
+.t-ready .ring{transition:opacity .8s ease}
+.t-ready .dot{transition:inset .8s ease}
+.t-ready.still .ring{opacity:0}
+.t-ready.still .dot{inset:0}

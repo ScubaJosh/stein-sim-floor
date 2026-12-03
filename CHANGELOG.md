@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9 — 2026-12-03
+- Ready ring: `&spin=8` stops the spinning after 8 seconds and leaves a plain white circle; without `spin` it spins the whole time.
+
 ## 1.8 — 2026-12-03
 - Eagle flocks: one big eagle flies over the title, the rest under it, for depth.
 

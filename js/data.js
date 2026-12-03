@@ -66,9 +66,22 @@
   }
 
   /* ---------- ready-to-hit ring ---------- */
+  // ?spin=8 : the band spins for 8 seconds, then the ring settles into a plain white circle.
+  // No spin= : it spins the whole time the ball is ready.
+  var SPIN_S = SF.num('spin', 0), stillTimer = null;
   function setReady(on) {
     var r = $('d-ready'); if (!r) return;
-    if (on) { r.classList.add('on'); } else { r.classList.remove('on'); }
+    var wasOn = r.classList.contains('on');
+    if (on) {
+      r.classList.add('on');
+      if (!wasOn) {                                  // a new ready period starts the spin clock again
+        r.classList.remove('still'); clearTimeout(stillTimer);
+        if (SPIN_S > 0) stillTimer = setTimeout(function () { r.classList.add('still'); }, SPIN_S * 1000);
+      }
+    } else {
+      r.classList.remove('on'); clearTimeout(stillTimer);
+      setTimeout(function () { if (!r.classList.contains('on')) r.classList.remove('still'); }, 400);
+    }
   }
 
   /* ---------- shot shape (from start direction + side spin) ----------
