@@ -3,7 +3,16 @@
 (function () {
     var P = new URLSearchParams(location.search);
     var CELL = { ballspeed: ['c-speed', 'Ball speed'], launch: ['c-launch', 'Launch'], spin: ['c-spin', 'Back spin'], startline: ['c-dir', 'Start line'],
-                 carry: ['c-carry', 'Carry'], total: ['c-total', 'Total'], apex: ['c-apex', 'Apex'], left: ['c-left', 'To pin'] };
+                 carry: ['c-carry', 'Carry'], total: ['c-total', 'Total'], apex: ['c-apex', 'Apex'], left: ['c-left', 'To pin'],
+                 // ball
+                 sidespin: ['c-side', 'Side spin'], totalspin: ['c-tspin', 'Total spin'],
+                 // result
+                 roll: ['c-roll', 'Roll'], offline: ['c-off', 'Offline'], descent: ['c-desc', 'Descent'], curve: ['c-curve', 'Curve'], rawcarry: ['c-raw', 'Raw carry'],
+                 // club (Pureplay 1.1 club data)
+                 clubspeed: ['c-cspd', 'Club speed'], smash: ['c-smash', 'Smash'], attack: ['c-aoa', 'Attack'], pathnum: ['c-path', 'Club path'],
+                 face: ['c-face', 'Face'], facetopath: ['c-ftp', 'Face to path'], loft: ['c-loft', 'Dynamic loft'],
+                 // before the shot / round
+                 elevation: ['c-elev', 'To pin'], liepenalty: ['c-liep', 'Lie penalty'], score: ['c-score', 'Score'], putts: ['c-putts', 'Putts'] };
     var OTHER = {
       hole:   '<div class="t-hole" id="d-hole">Stein Golf</div>',
       shot:   '<div class="t-shot" id="d-shot"></div>',

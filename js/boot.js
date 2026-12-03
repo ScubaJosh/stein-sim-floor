@@ -54,15 +54,19 @@
     /* ?sample=1 — show a fixed example shot (for gallery.html and layout planning). No connection. */
     if (SF.params.get('sample') === '1') {
       baseStatus('Sample data', 'ok');
-      var P1 = { playerId: 1, name: 'Joshua', handedness: 'RH', club: 'Iron7', clubId: null, distanceToHoleM: 139, lie: 'Fairway' };
+      var P1 = { playerId: 1, name: 'Joshua', handedness: 'RH', club: 'Iron7', clubId: null, distanceToHoleM: 139, lie: 'Fairway', toPar: 3, totalStrokes: 26, hole: { strokes: 1, putts: 0 } };
       var P2 = { playerId: 2, name: 'Will', handedness: 'RH', club: 'Driver', clubId: null, distanceToHoleM: 160, lie: 'Rough' };
       [
         ['state.snapshot', { session: { matchActive: true, matchId: 'sample' }, course: { displayName: 'Stein Demo Links' }, hole: { number: 7, par: 4, yards: 412 },
-          turn: { activeShooterId: 1, remainingPlayerIds: [1, 2] }, players: [P1, P2], lie: { surface: 'Fairway', slopeUpDownDeg: 1.8, slopeLeftRightDeg: -0.9 }, readiness: { ready: false, shotId: null } }],
+          turn: { activeShooterId: 1, remainingPlayerIds: [1, 2] }, players: [P1, P2], lie: { surface: 'Fairway', slopeUpDownDeg: 1.8, slopeLeftRightDeg: -0.9, powerMinPct: 100, powerMaxPct: 100, spinMinPct: 100, spinMaxPct: 100, elevationToPinM: -2.4 }, readiness: { ready: false, shotId: null },
+          scorecard: [{ playerId: 1, holes: [[1, 4, 5, 2], [2, 3, 3, 2], [3, 5, 5, 1], [4, 4, 4, 2], [5, 4, 5, 2], [6, 3, 4, 2]].map(function (h) { return { holeNumber: h[0], par: h[1], strokes: h[2], putts: h[3] }; }) }] }],
         ['shot.initialized', { shotId: 's', playerId: 1, strokeNumber: 2, club: 'Iron7', distanceToHoleM: 139 }],
-        ['lie.changed', { shotId: 's', playerId: 1, surface: 'Fairway', slopeUpDownDeg: 1.8, slopeLeftRightDeg: -0.9 }],
-        ['shot.launched', { shotId: 's', playerId: 1, ballSpeedMs: 53.4, launchAngleDeg: 17.6, directionDeg: 1.4, backSpinRpm: 6480, sideSpinRpm: 650 }],
-        ['shot.completed', { shotId: 's', playerId: 1, strokeNumber: 2, outcome: 'Green', isPutt: false, carryM: 133.2, totalM: 137.5, apexM: 27.4, startDistToHoleM: 139, endDistToHoleM: 5.5, lie: 'Green', holeStrokes: 2 }],
+        ['lie.changed', { shotId: 's', playerId: 1, surface: 'Fairway', slopeUpDownDeg: 1.8, slopeLeftRightDeg: -0.9, powerMinPct: 100, powerMaxPct: 100, spinMinPct: 100, spinMaxPct: 100, elevationToPinM: -2.4 }],
+        ['shot.launched', { shotId: 's', playerId: 1, ballSpeedMs: 53.4, launchAngleDeg: 17.6, directionDeg: 1.4, backSpinRpm: 6480, sideSpinRpm: 650,
+          measured: { totalSpinRpm: 6512, spinAxisDeg: 5.7 }, projected: { carryM: 135.6, apexM: 27.9, offlineM: 6.1, curveM: 3.4, descentAngleDeg: 47.2 }, powerPct: 100, spinPct: 100 }],
+        ['shot.completed', { shotId: 's', playerId: 1, strokeNumber: 2, outcome: 'Green', isPutt: false, carryM: 133.2, totalM: 137.5, apexM: 27.4, startDistToHoleM: 139, endDistToHoleM: 5.5, lie: 'Green', holeStrokes: 2,
+          offlineM: 4.8, descentAngleDeg: 46.8,
+          club: { headSpeedMs: 38.6, smashFactor: 1.38, attackAngleDeg: -3.4, pathDeg: -1.8, faceAngleDeg: 1.3, dynamicLoftDeg: 24.1, impactPointXMm: 4, impactPointYMm: -2 } }],
         ['shot.ready_changed', { shotId: 's2', playerId: 1, ready: true }]
       ].forEach(function (e, i) { setTimeout(function () { deliver(e[0], e[1]); }, 150 + i * 120); });
       return;

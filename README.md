@@ -70,6 +70,13 @@ Turn on **Refresh browser when scene becomes active** for both browser sources. 
 | `tracer` | A thin line that draws itself from the ball outward as you hit, bending with the shot. The ball is the bottom-center of the box and the target is straight up, so line the box up with your hitting line. `&width=3` sets line thickness in pixels, `&color=FFFFFF` the color, `&ms=1500` the draw time | tall, e.g. 400 × 1000 |
 | `ballspeed` `launch` `spin` `startline` | Ball data, the instant it's hit | 600 × 300 each |
 | `carry` `total` `apex` `left` | Shot result when the ball stops (on putts: putt length, starting distance, side spin, feet left) | 600 × 300 each |
+| `sidespin` `totalspin` | Side spin (rpm R / L) and total spin, the instant it's hit | 600 × 300 each |
+| `curve` `rawcarry` | Curve (yds R / L) and "raw" carry: the same strike on flat ground, sea level, no wind | 600 × 300 each |
+| `roll` `offline` `descent` | When the ball stops: roll (total − carry), yards right / left of the aim line, landing angle. Blank on putts | 600 × 300 each |
+| `clubspeed` `smash` `attack` `pathnum` `face` `facetopath` `loft` | Club data (Pureplay 1.1): club speed, smash factor, attack angle (Up / Down), club path (2.6° I-O / O-I), face angle (Open / Closed), face to path (R / L), dynamic loft. Left-handers read correctly. Club data usually arrives as the ball stops | 600 × 300 each |
+| `elevation` | Pin height above the ball before you hit: +12 ft uphill / −8 ft downhill | 600 × 300 |
+| `liepenalty` | The lie's power and spin range before the swing (85–95% power 60–80% spin, or None), the value used after | 900 × 300 |
+| `score` `putts` | Score to par for the round (E / +3 / −1) with total strokes; putts this hole and this round | 600 × 300 / 700 × 300 |
 
 **Which way is the target?** By default the shape arrow and the tracer point "up" the box. If your sim screen is to one side of the canvas, add `&target=left` (or `right` / `down`) to the `shape` and `tracer` URLs. Only the arrow turns, the text stays upright. With `target=left` the ball is the right end of the arrow (and the right-middle edge of the tracer box), the line travels left toward the screen, and a right-hander's fade bends toward the top of the canvas.
 
