@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Driving range, training center and course practice count as a live session (Pureplay's `session.mode`): the club, ready ring and other tiles no longer blank out when there's no round. With one player and no turn order, that player is the one shown. A mode change refreshes the full state.
 - Floor layout: Joshua's positions from the calibration grid are now the In Round scene and `layout.html` (shot shape on the aim line, hole / to pin / wind turned along the screen side, lie and club under the Eye Mini, distance and the gauge stack by the Tour Caddy, next player behind the border; leaderboard hidden). The animations page is widened to 2330 × 1080 so it fills the whole screen-side strip. The preview shows the launch square and aim line.
 - Animations use your own art even when OBS stalls on a missing file (the eagle head PNG no longer falls back to the drawn one).
 - Eagle screech: a recording at `assets/sound/screech.mp3` replaces the synthesized cry on Eagle and Amazing Drive.

@@ -21,7 +21,11 @@
   /* ---------- state ---------- */
   var S = { active: null, players: {}, order: [], hole: null, wagers: null, shots: {} };
   function P(id) { return S.players[id] || (S.players[id] = { name: null, club: null, hand: 'RH', card: {}, toPar: null, total: null, hist: {}, last: null }); }
-  function cur() { return S.active != null ? P(S.active) : null; }
+  function cur() {
+    if (S.active != null) return P(S.active);
+    var ids = Object.keys(S.players);
+    return ids.length === 1 ? S.players[ids[0]] : null;
+  }
   function nameOf(id) { var p = S.players[id]; return (p && p.name) || ('Player ' + id); }
   function shot(id) { return S.shots[id] || (S.shots[id] = {}); }
 
@@ -246,7 +250,7 @@
     var p, sh;
     switch (ev) {
       case 'state.snapshot':
-        if (!d.session || (!d.session.matchActive && !d.course)) { S.order = []; S.wagers = null; renderAll(); break; }
+        if (!SF.inSession(d)) { S.order = []; S.wagers = null; renderAll(); break; }
         if (d.hole) S.hole = { number: d.hole.number, par: d.hole.par };
         if (d.turn && d.turn.activeShooterId != null) S.active = d.turn.activeShooterId;
         S.order = (d.players || []).map(function (x) { return x.playerId; });

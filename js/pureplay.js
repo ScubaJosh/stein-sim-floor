@@ -7,6 +7,12 @@
 
   /* Portrait: a source taller than it is wide (the strip above the mat, the strip behind the border)
      gets the "portrait" class, so titles wrap and birds fly away from the golfer instead of across. */
+  /* Is the game in a session worth showing? A round, a course practice, the driving range or the
+     training center all count (session.mode); only the menu (no mode, no match, no course) doesn't. */
+  SF.inSession = function (d) {
+    var s = d && d.session;
+    return !!(s && (s.matchActive || s.mode || d.course));
+  };
   function orient() { document.documentElement.classList.toggle('portrait', window.innerHeight > window.innerWidth * 1.15); }
   orient(); window.addEventListener('resize', orient);
 
@@ -107,7 +113,7 @@
             if (SF.debug) SF.debug(m.event, m.data);
             opts.onEvent(m.event, m.data || {}, m);
             // The turn list ("who's still to play") lives only in the snapshot, so refresh it after turns.
-            if (/^(turn\.changed|shot\.completed|hole\.started)$/.test(m.event)) {
+            if (/^(turn\.changed|shot\.completed|hole\.started|session\.mode_changed)$/.test(m.event)) {
               clearTimeout(refreshTimer);
               refreshTimer = setTimeout(function () { send({ type: 'state.get', id: 'turns' }); }, 400);
             }

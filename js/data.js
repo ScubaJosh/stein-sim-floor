@@ -12,7 +12,11 @@
   var st = { hole: null, players: {}, active: null, stroke: null, multi: false, remaining: [], order: [] };
 
   function player(id) { return st.players[id] || (st.players[id] = { name: null, club: null, clubId: null, bag: null, distM: null, lie: null, ud: null, lr: null, hand: 'RH' }); }
-  function cur() { return st.active != null ? player(st.active) : null; }
+  function cur() {
+    if (st.active != null) return player(st.active);
+    var ids = Object.keys(st.players);                 // on the range there may be no turn: one player is "the" player
+    return ids.length === 1 ? st.players[ids[0]] : null;
+  }
   function fmt(v, dp) { return v == null || !isFinite(v) ? '—' : (dp ? v.toFixed(dp) : Math.round(v).toLocaleString('en-US')); }
   function clubLabel(p) {
     if (!p || !p.club) return '—';
@@ -424,7 +428,7 @@
       var p;
       switch (ev) {
         case 'state.snapshot':
-          if (!d.session || (!d.session.matchActive && !d.course)) { resetAll(); break; }
+          if (!SF.inSession(d)) { resetAll(); break; }
           st.hole = d.hole ? { number: d.hole.number, par: d.hole.par, yards: d.hole.yards } : st.hole;
           (d.players || []).forEach(function (x) {
             p = player(x.playerId);
@@ -491,7 +495,9 @@
           renderAddress();
           break;
         case 'player.club_changed':
-          p = player(d.playerId); p.club = d.current; p.clubId = d.currentClubId; renderAddress();
+          p = player(d.playerId); p.club = d.current; p.clubId = d.currentClubId;
+          if (st.active == null) st.active = d.playerId;
+          renderAddress();
           break;
         case 'lie.changed':
           p = player(d.playerId); if (d.surface) p.lie = d.surface; p.ud = d.slopeUpDownDeg; p.lr = d.slopeLeftRightDeg; renderAddress();

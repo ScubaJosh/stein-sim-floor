@@ -18,7 +18,11 @@
   /* ---------- what these tiles need to know ---------- */
   var g = { active: null, players: {}, hole: null, pin: null, wind: null };
   function P(id) { return g.players[id] || (g.players[id] = { club: null, hand: 'RH', ball: null, aim: null, card: {}, strikes: {} }); }
-  function curP() { return g.active != null ? P(g.active) : null; }
+  function curP() {
+    if (g.active != null) return P(g.active);
+    var ids = Object.keys(g.players);
+    return ids.length === 1 ? g.players[ids[0]] : null;
+  }
 
   /* =====================================================================
      STRIKE MAP — face-on club with a dot where the ball was struck.
@@ -444,7 +448,7 @@
     var p;
     switch (ev) {
       case 'state.snapshot':
-        if (!d.session || (!d.session.matchActive && !d.course)) { g = { active: null, players: {}, hole: null, pin: null, wind: g.wind }; break; }
+        if (!SF.inSession(d)) { g = { active: null, players: {}, hole: null, pin: null, wind: g.wind }; break; }
         if (d.hole) { g.hole = { number: d.hole.number, par: d.hole.par }; if (d.hole.pin) g.pin = d.hole.pin; }
         if (d.turn && d.turn.activeShooterId != null) g.active = d.turn.activeShooterId;
         (d.players || []).forEach(function (x) { p = P(x.playerId); p.club = x.club; p.hand = x.handedness || p.hand; p.ball = x.ball || p.ball; p.aim = x.aim; });
