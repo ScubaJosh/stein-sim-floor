@@ -15,10 +15,10 @@ Put your own SVG artwork here (a transparent PNG with the same name works too, e
   albatross.svg   Albatross that glides across on the Albatross celebration (draw it flying left).
 
   clubs/          Club heads for the path tile, seen from ABOVE: face on the LEFT edge, toe up, shaft down
-                  (driver.png, hybrid.png, putter.png; wood uses driver.png smaller). If you replace one,
-                  keep the same layout; the face-centre position is set in js/visuals.js (ART table).
-                  An iron.png / wedge.png drawn the same top-down way can be added the same way.
-  clubs/face/     Face-on iron and wedge pictures, kept for a future strike-map tile.
+                  (driver.png, hybrid.png, iron.png, wedge.png, putter.png; wood uses driver.png smaller).
+                  Iron and wedge are face-on pictures, used on purpose. If you replace one, keep the same
+                  layout; the face-centre position and size are set in js/visuals.js (ART table).
+  clubs/face/     Copies of the iron and wedge pictures, for a future strike-map tile.
 
 Overhead wings (seen from above) can fold instead of rotate: add data-fold="0.5" to the wing group.
 

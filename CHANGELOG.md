@@ -6,7 +6,7 @@
 - Demo round and mock sim include a launch monitor that arms after the game is ready.
 - New `path` tile: top-down impact view with a club head for the selected club (driver, wood, hybrid, iron, wedge, putter), impact cross, animated club path (2.6° I-O / 1.8° O-I), glowing face line (Face Open / Closed), start line, face to path and attack angle. `target=`, `exaggerate=`; left-handers mirrored. Uses Pureplay 1.1 club data.
 - Test keys 1–9 now send club data (path and face matching each shot shape).
-- Path tile uses Joshua's own club art for driver, wood (driver art, smaller), hybrid and putter, from `assets/art/clubs/`. Iron and wedge keep the drawn blades for now (their art is a face-on view, saved in `assets/art/clubs/face/` for a future strike map). `&clubart=0` goes back to the drawn heads.
+- Path tile uses Joshua's own club art for every club from `assets/art/clubs/`: driver, wood (driver art, smaller), hybrid, iron, wedge and putter. `&clubart=0` goes back to the drawn heads.
 
 ## 1.9 — 2026-12-03
 - Docs: versioned PDFs of *Panels & Options* and *Animation Workbook* now live in `docs/`, updated with every release.

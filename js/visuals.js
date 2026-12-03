@@ -28,9 +28,8 @@
   };
   /* Joshua's own club art (assets/art/clubs/*.png): top-down, face on the LEFT edge, toe up, shaft down.
      ax/ay = face centre in image pixels, len = toe-to-heel in pixels, size = toe-to-heel in frame units.
-     Turned 180° it lands in the frame above. Iron and wedge art is face-on, so those keep the drawn blades
-     (the face-on pictures live in assets/art/clubs/face/ for a future strike-map tile). Wood uses the
-     driver picture, a little smaller. If a picture fails to load, the drawn head is used. */
+     Turned 180° it lands in the frame above. Iron and wedge use Joshua's face-on pictures on purpose
+     (they read better on the floor). Wood uses the driver picture, a little smaller. If a picture fails to load, the drawn head is used. */
   var BASE = (function () {
     var cs = document.currentScript && document.currentScript.src;
     return cs ? cs.replace(/js\/visuals\.js(\?.*)?$/, '') : '';
@@ -39,6 +38,8 @@
     driver: { file: 'driver', w: 396, h: 640, ax: 4.0, ay: 222.2, len: 439.9, size: 138 },
     wood:   { file: 'driver', w: 396, h: 640, ax: 4.0, ay: 222.2, len: 439.9, size: 112 },
     hybrid: { file: 'hybrid', w: 357, h: 640, ax: 2.1, ay: 221.6, len: 440.5, size: 110 },
+    iron:   { file: 'iron',   w: 238, h: 640, ax: 42.7, ay: 199.3, len: 393.2, size: 100 },
+    wedge:  { file: 'wedge',  w: 308, h: 640, ax: 11.6, ay: 222.3, len: 440.0, size: 100 },
     putter: { file: 'putter', w: 493, h: 640, ax: 2.3, ay: 279.1, len: 555.5, size: 118 }
   };
   var artOK = {};
