@@ -26,9 +26,20 @@
      Iron and wedge use Joshua's face pictures (assets/art/clubs/face/, toe right); the rest are drawn.
      sx/sy = sweet spot in picture pixels, ppm = picture pixels per millimetre.
      ===================================================================== */
+  /* Face pictures, all stored TOE RIGHT, top edge UP. sx/sy = sweet spot in picture pixels, ppm = pixels per mm.
+     assets/art/local/clubs/face/ is checked first: pictures kept on this computer only (not on GitHub).
+     Then assets/art/clubs/face/ (Joshua's own iron and wedge art). Then a drawn face. */
+  var FACE_LOCAL = {
+    iron:   { w: 397, h: 218, sx: 247, sy: 125, ppm: 3.2 },
+    wedge:  { w: 522, h: 330, sx: 327, sy: 190, ppm: 4.2 },
+    driver: { w: 412, h: 210, sx: 225, sy: 122, ppm: 2.9 },
+    wood:   { w: 631, h: 253, sx: 341, sy: 150, ppm: 5.0 },
+    hybrid: { w: 494, h: 194, sx: 299, sy: 112, ppm: 4.4 },
+    putter: { w: 640, h: 218, sx: 318, sy: 140, ppm: 5.4 }
+  };
   var FACE_ART = {
-    iron:  { file: 'iron',  w: 640, h: 238, sx: 410, sy: 112, ppm: 5.1 },
-    wedge: { file: 'wedge', w: 640, h: 308, sx: 405, sy: 130, ppm: 5.0 }
+    iron:  { w: 640, h: 238, sx: 410, sy: 112, ppm: 5.1 },
+    wedge: { w: 640, h: 308, sx: 405, sy: 130, ppm: 5.0 }
   };
   var FACE_DRAWN = {   // outline in mm, sweet spot at 0,0 (SVG y is down, so "up" is negative)
     driver: 'M-52 -4 C -52 -26 -30 -30 0 -30 C 34 -30 56 -24 56 0 C 56 22 36 27 0 27 C -32 27 -52 20 -52 -4 Z',
@@ -38,12 +49,18 @@
     iron:   'M-30 -16 L 24 -24 Q 40 -24 40 -8 L 38 14 Q 37 20 30 20 L -30 20 Q -36 20 -36 14 L -36 -10 Q -36 -15 -30 -16 Z',
     wedge:  'M-30 -18 L 22 -27 Q 42 -28 42 -6 L 38 16 Q 36 22 28 22 L -30 22 Q -36 22 -36 16 L -36 -12 Q -36 -17 -30 -18 Z'
   };
-  var faceArtOK = {};
-  Object.keys(FACE_ART).forEach(function (k) {
-    if (SF.params.get('clubart') === '0') return;
+  var faceUse = {};   // kind -> { src, m }
+  if (SF.params.get('clubart') !== '0') ['iron', 'wedge', 'driver', 'wood', 'hybrid', 'putter'].forEach(function (k) {
+    function tryRepo() {
+      if (!FACE_ART[k]) return;
+      var r = new Image();
+      r.onload = function () { if (!faceUse[k]) { faceUse[k] = { src: r.src, m: FACE_ART[k] }; renderStrike(); } };
+      r.src = BASE + 'assets/art/clubs/face/' + k + '.png';
+    }
     var im = new Image();
-    im.onload = function () { faceArtOK[k] = true; renderStrike(); };
-    im.src = BASE + 'assets/art/clubs/face/' + FACE_ART[k].file + '.png';
+    im.onload = function () { faceUse[k] = { src: im.src, m: FACE_LOCAL[k] }; renderStrike(); };
+    im.onerror = tryRepo;
+    im.src = BASE + 'assets/art/local/clubs/face/' + k + '.png';
   });
   var KEEP = Math.max(1, Math.min(30, SF.num('keep', 10)));   // how many earlier strikes stay as faint dots
   function renderStrike() {
@@ -51,11 +68,14 @@
     var p = curP(), kind = kindOf(p && p.club);
     var list = (p && p.strikes[kind]) || [];
     var last = list[list.length - 1];
-    var s = '<svg class="gx-svg" viewBox="-80 -44 160 96" preserveAspectRatio="xMidYMid meet">';
-    var a = FACE_ART[kind];
-    if (a && faceArtOK[kind]) {
-      s += '<image href="' + BASE + 'assets/art/clubs/face/' + a.file + '.png" x="' + (-a.sx / a.ppm).toFixed(2) + '" y="' + (-a.sy / a.ppm).toFixed(2) +
-        '" width="' + (a.w / a.ppm).toFixed(2) + '" height="' + (a.h / a.ppm).toFixed(2) + '"/>';
+    // drawn toe-right, then mirrored for a right-hander so the face looks the way you see your own club (toe left)
+    var lh = p && p.hand === 'LH';
+    var s = '<svg class="gx-svg" viewBox="-80 -44 160 96" preserveAspectRatio="xMidYMid meet"><g transform="' + (lh ? '' : 'scale(-1 1)') + '">';
+    var u = faceUse[kind];
+    if (u) {
+      var a = u.m;
+      s += '<image href="' + u.src + '" x="' + (-a.sx / a.ppm).toFixed(2) + '" y="' + (-a.sy / a.ppm).toFixed(2) +
+        '" width="' + (a.w / a.ppm).toFixed(2) + '" height="' + (a.h / a.ppm).toFixed(2) + '" preserveAspectRatio="none"/>';
     } else {
       s += '<path class="gx-face" d="' + FACE_DRAWN[kind] + '"/>';
       if (kind !== 'putter') for (var i = -3; i <= 3; i++) s += '<line class="gx-groove" x1="-26" x2="28" y1="' + (i * 4.2) + '" y2="' + (i * 4.2) + '"/>';
@@ -66,6 +86,7 @@
       s += '<circle class="gx-old" cx="' + pt[0] + '" cy="' + (-pt[1]) + '" r="2.6" style="opacity:' + (0.18 + 0.5 * (i + 1) / (arr.length + 1)).toFixed(2) + '"/>';
     });
     if (last) s += '<circle class="gx-hit" cx="' + last[0] + '" cy="' + (-last[1]) + '" r="4.2"/>';
+    s += '</g>';
     var label;
     if (!last) label = p && p.noStrike ? 'No strike data from the launch monitor' : 'Strike';
     else {

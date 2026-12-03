@@ -6,9 +6,10 @@
 - Demo round and mock sim include a launch monitor that arms after the game is ready.
 - New `path` tile: top-down impact view with a club head for the selected club (driver, wood, hybrid, iron, wedge, putter), impact cross, animated club path (2.6° I-O / 1.8° O-I), glowing face line (Face Open / Closed), start line, face to path and attack angle. `target=`, `exaggerate=`; left-handers mirrored. Uses Pureplay 1.1 club data.
 - Test keys 1–9 now send club data (path and face matching each shot shape).
+- Strike map uses face pictures from `assets/art/local/clubs/face/` when present (kept off GitHub), mirrored so a right-hander sees toe-left like their own club; left-handers see toe-right. Path tile wood now uses Joshua's overhead fairway wood art.
 - Picture tiles (first pass, art can be swapped): `strike` (strike map on your iron and wedge art), `spinaxis` (spinning ball on its tilted axis), `wind` (arrow turned to the shot), `fairways`, `gir`, `scorecard`; and a bar under `smash`. Sample data and the demo round fill them.
 - 18 new single tiles, each with its own OBS page in `tiles/`: `sidespin`, `totalspin`, `curve`, `rawcarry`, `roll`, `offline`, `descent`, `clubspeed`, `smash`, `attack`, `pathnum`, `face`, `facetopath`, `loft`, `elevation`, `liepenalty`, `score`, `putts`. All in the gallery; test keys, sample data and the demo round fill them.
-- Path tile uses Joshua's own club art for every club from `assets/art/clubs/`: driver, wood (driver art, smaller), hybrid, iron, wedge and putter. `&clubart=0` goes back to the drawn heads.
+- Path tile uses Joshua's own club art for every club from `assets/art/clubs/`: driver, wood, hybrid, iron, wedge and putter. `&clubart=0` goes back to the drawn heads.
 
 ## 1.9 — 2026-12-03
 - Docs: versioned PDFs of *Panels & Options* and *Animation Workbook* now live in `docs/`, updated with every release.

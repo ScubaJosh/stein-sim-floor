@@ -1,2 +1,5 @@
 node_modules/
 .DS_Store
+
+# Pictures kept on this computer only (not shared on GitHub)
+assets/art/local/
