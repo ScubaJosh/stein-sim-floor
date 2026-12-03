@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased (next version)
+- `grid.html`: calibration grid for the floor. 100 px squares labelled column·row, edges marked; project it and photograph it to place panels exactly.
+- Portrait mode: any source taller than it is wide (the strip above the mat, behind the border) wraps animation titles, stacks the two eagle heads above and below, flies the eagles away from the golfer, and stacks "Up next" over the name.
 - Shared connection: a source OBS is showing always holds the sim connection. Sources in another scene get put to sleep by the browser and woke once a minute to fight over it (the "leading… handing over" lines every minute in the OBS log); now visible beats hidden, and a hidden leader hands over straight away.
 - Ready ring: the launch monitor counts once Pureplay says it's connected, even with a blank name; when the monitor can sense the ball, the ring waits for the ball to be detected as well as armed. `&ready=armed` ignores ball detection. `&lmdebug=1` shows what the monitor reports under the ring.
 

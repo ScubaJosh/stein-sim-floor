@@ -206,6 +206,7 @@
   function eagles(n, dir) {
     // dir: 'up' (bottom to top) or 'ltr' (left to right). Custom art is drawn head-up.
     dir = dir || 'ltr';
+    if (dir === 'ltr' && document.documentElement.classList.contains('portrait')) dir = 'up';   // narrow strip: fly away from the golfer
     if (SF.art.eagle) {
       var hero = Math.floor(n / 2);                                     // one bird flies OVER the title, the rest under it, for depth
       for (var j = 0; j < n; j++) (function (j) {

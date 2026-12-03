@@ -386,3 +386,18 @@ body.preview-bg{background:#000}
 .pn-dot{fill:#F3D58E}
 
 #lm-debug{position:fixed;left:2vw;bottom:2vh;font-size:3.2vmin;line-height:1.35;color:#F3D58E;background:rgba(0,0,0,.6);padding:1vmin 1.6vmin;border-radius:1vmin;z-index:99}
+
+/* ---------- portrait sources (taller than wide) ---------- */
+.portrait .fx-title{font-size:22vw;white-space:normal;line-height:1.02}
+.portrait .fx-title.serif{font-size:12.5vw;letter-spacing:.06em}
+.portrait .fx-sub{font-size:5.6vw;letter-spacing:.14em;margin-top:2.5vw}
+.portrait .fx-line{font-size:6vw;padding:0 6vw;white-space:normal}
+.portrait .fx-sub{white-space:normal;padding:0 4vw}
+.portrait .fx-eaglehead.side{width:46vw;height:48vw;margin:-24vw 0 0 -23vw}
+.portrait .fx-eaglehead.side.left{left:50%;top:15%}
+.portrait .fx-eaglehead.side.right{left:50%;top:85%}
+.portrait .fx-albatross{width:96vw;height:55vw}
+.portrait .tile-page .t-next{font-size:min(34vh,30vw);overflow-wrap:anywhere;white-space:normal;text-align:center;line-height:1.05}
+.portrait .tile-page .t-next small{font-size:.32em}
+.portrait .tile-page .t-player{font-size:min(40vh,24vw);white-space:normal;text-align:center}
+.portrait .tile-page .t-club{font-size:min(50vh,26vw);white-space:normal;text-align:center}
