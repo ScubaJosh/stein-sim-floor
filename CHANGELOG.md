@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Gauges: the number in the middle shows the reading the moment it arrives (it used to count up with the needle), and the needle settles in about half a second instead of a second and a half.
 
 ## 2.6 — 2026-12-03
 

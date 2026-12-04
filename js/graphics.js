@@ -412,12 +412,12 @@
   function gNeedle() {
     var n = $('gg-ptr'); if (!n) return;
     n.setAttribute('transform', 'rotate(' + gAng(gs.shown).toFixed(2) + ' 200 200)');
-    var r = $('gg-read'); if (r && gs.has) r.textContent = Math.max(gs.scale.min, gs.shown).toFixed(gs.scale.dp);
+    var r = $('gg-read'); if (r && gs.has) r.textContent = gs.target.toFixed(gs.scale.dp);   // the number shows at once; only the needle swings
   }
   function gStep(now) {
     var dt = gs.t ? Math.min(0.033, (now - gs.t) / 1000) : 0.016; gs.t = now;
     var span = gs.scale.max - gs.scale.min;
-    var k = 60, c = 9;                                          // a stiff spring: whips up, overshoots, settles
+    var k = 160, c = 17;                                        // a stiff spring: whips up, overshoots a touch, settles in about half a second
     var acc = k * (gs.target - gs.shown) - c * gs.vel;
     gs.vel += acc * dt; gs.shown += gs.vel * dt;
     gNeedle();
@@ -429,7 +429,8 @@
     gs.raf = requestAnimationFrame(gStep);
   }
   function gSet(v) {
-    gs.target = v; if (!gs.raf) { gs.t = null; gs.raf = requestAnimationFrame(gStep); }
+    gs.target = v; var r = $('gg-read'); if (r) r.textContent = v.toFixed(gs.scale.dp);
+    if (!gs.raf) { gs.t = null; gs.raf = requestAnimationFrame(gStep); }
   }
   /* A new club rescales the dial but keeps the last reading up until the next shot: on the range Pureplay
      sets up the next ball (and its club) a moment after a shot, which used to wipe the reading at once. */
