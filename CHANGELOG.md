@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Wind: `windflip=1` swaps helping and into (mirrors the arrow across the line square to the target line); `windmirror=1` still swaps L to R and R to L. Use both to turn it 180°.
 
 ## 2.4 — 2026-12-03
 

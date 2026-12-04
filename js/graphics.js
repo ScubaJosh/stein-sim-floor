@@ -168,6 +168,9 @@
   /* ?windmirror=1 flips the crosswind (arrow and words) if the sim reports it the other way round;
      ?mirror=1 flips only the drawing, for a projector image that is flipped. */
   var WMIRROR = SF.params.get('windmirror') === '1', DMIRROR = SF.params.get('mirror') === '1';
+  /* ?windflip=1 swaps helping and into (mirrors the arrow across the line that crosses the target line);
+     windmirror=1 swaps L to R and R to L (mirrors it across the target line). Both together turn it 180°. */
+  var WFLIP = SF.params.get('windflip') === '1';
   function bearing(a, b) { return (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI + 360) % 360; }   // x east, y north
   function renderWind() {
     var root = $('d-wind'); if (!root) return;
@@ -181,6 +184,7 @@
     else if (tgt && p.ball) {
       rel = ((w.toward - bearing(p.ball, tgt) + WTURN) % 360 + 360) % 360;     // 0 = blowing at the target
       if (WMIRROR) rel = (360 - rel) % 360;
+      if (WFLIP) rel = ((180 - rel) % 360 + 360) % 360;
       var r = rel * Math.PI / 180, along = Math.cos(r), across = Math.sin(r), out = [];
       if (along > 0.38) out.push('Helping'); else if (along < -0.38) out.push('Into');
       if (across > 0.38) out.push('L to R'); else if (across < -0.38) out.push('R to L');
