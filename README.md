@@ -1,6 +1,6 @@
 # Stein Sim Floor
 
-**Current version: 2.4** (also in `VERSION.txt`). Compare the `VERSION.txt` in your folder with the one on GitHub to know whether you're up to date.
+**Current version: 2.5** (also in `VERSION.txt`). Compare the `VERSION.txt` in your folder with the one on GitHub to know whether you're up to date.
 
 **Docs (PDF, one per version, in `docs/`):** *Panels & Options* (setup, floor layout, every option), *Tile Reference* (a section per tile: address, every `?` / `&` option, OBS Interact keys, debug options and a picture) and *Animation Workbook* (every animation with screenshots). Each doc's version matches the code version; the newest PDFs are the ones with the highest version number.
 
@@ -137,7 +137,7 @@ Open `layout.html` in Chrome to see the same layout with sample data (the dashed
 - **Mock sim (developers):** `npm install`, then `npm run mock`. This runs a fake Accessory API on port 9770 that pairs and plays the demo round, so you can test the live connection code.
 
 ## After updating the files
-OBS caches pages. After replacing the files, open each Stein source's properties and click **Refresh cache of current page**.
+OBS caches pages. After replacing the files, refresh every Stein source. One click: load `tools/stein-refresh-all.lua` once (OBS > Tools > Scripts > + > pick the file), then press **Refresh all Stein sources** in that window, or give it a hotkey under Settings > Hotkeys ("Stein: refresh all sources"). Without the script, open each Stein source's properties and click **Refresh cache of current page**.
 
 ## Options (add to the URL)
 

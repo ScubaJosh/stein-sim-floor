@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased (next version)
+
+## 2.5 — 2026-12-03
+
+Wind and gauge fixes from the first night on the floor, plus one-click refresh for OBS.
+- `tools/stein-refresh-all.lua`: an OBS script that refreshes every Stein browser source (clearing its cache) with one button or a hotkey. Load it once under Tools > Scripts.
 - Gauges keep the last reading up until the next shot. On the range they flashed the number for under a second, because Pureplay sets up the next ball (and its club) right after a shot and that wiped the dial.
 - Wind fixed to match Pureplay's own arrow with no options (it now does what 2.4 did with `windmirror=1&windturn=90`). Drop `windflip`, `windmirror` and `windturn` from the Wind source after updating.
 - Wind: `windflip=1` swaps helping and into (mirrors the arrow across the line square to the target line); `windmirror=1` still swaps L to R and R to L. Use both to turn it 180°.
