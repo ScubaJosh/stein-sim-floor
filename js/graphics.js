@@ -345,9 +345,11 @@
     // Smash tops out at 1.5 in real life; 1.5-1.6 is misread territory, so that's the red rim.
     if (GKIND === 'smash') return { min: 1.0, max: 1.6, major: 0.1, minor: 0.02, dp: 2, red: 1.5 };
     var ball = GKIND !== 'club';
-    var max = { driver: ball ? 200 : 125, wood: ball ? 180 : 125, hybrid: ball ? 160 : 120, iron: ball ? 160 : 110, wedge: ball ? 120 : 100, putter: ball ? 20 : 15 }[k] || 160;
-    if (k === 'iron' && ironN && +ironN[1] >= 8) max = ball ? 140 : 100;
+    var max = { driver: ball ? 200 : 125, wood: ball ? 175 : 125, hybrid: ball ? 175 : 120, iron: ball ? 150 : 110, wedge: ball ? 125 : 100, putter: ball ? 20 : 15 }[k] || (ball ? 175 : 120);
+    if (k === 'iron' && ironN && +ironN[1] >= 8) max = ball ? 125 : 100;
     if (k === 'putter') return { min: 0, max: max, major: ball ? 2 : 3, minor: ball ? 0.5 : 1, dp: 1 };
+    // Ball speed starts at 25 mph so the numbers can spread out; anything slower shows in the readout only.
+    if (ball) return { min: 25, max: max, major: 25, minor: 5, dp: 1 };
     return { min: 0, max: max, major: max === 125 ? 25 : 20, minor: 5, dp: 1 };
   }
   var gs = { club: null, val: 0, shown: 0, vel: 0, target: 0, raf: null, best: {}, scale: gScale(null), newBest: 0 };
@@ -398,12 +400,12 @@
     if (best != null) { var bp = pol(182, gAng(best)), bi = pol(160, gAng(best));
       s += '<line id="gg-best" x1="' + bp[0].toFixed(1) + '" y1="' + bp[1].toFixed(1) + '" x2="' + bi[0].toFixed(1) + '" y2="' + bi[1].toFixed(1) + '" class="gg-best"/>'; }
     // needle (outer pointer, its ring rotates around the readout) and the readout
-    s += '<g id="gg-ptr" filter="url(#gg-shadow)"><path d="M 266 200 L 350 192 L 366 200 L 350 208 Z" fill="url(#gg-needle)" stroke="#5e070c" stroke-width="1.5"/>' +
-      '<path d="M 134 200 L 110 193 L 110 207 Z" fill="#8f0c14"/>' +
-      '<circle cx="200" cy="200" r="70" fill="none" stroke="url(#gg-chrome)" stroke-width="9"/><circle cx="270" cy="200" r="9" fill="#E3262E" stroke="#5e070c" stroke-width="1.5"/></g>' +
-      '<circle cx="200" cy="200" r="64" class="gg-disc"/>' +
-      '<text id="gg-read" x="200" y="217" text-anchor="middle" class="gg-read">' + (gs.has ? gs.shown.toFixed(sc.dp) : '—') + '</text>' +
-      '<text id="gg-note" x="200" y="244" text-anchor="middle" class="gg-note">' + (best != null ? 'Best ' + best.toFixed(sc.dp) : '') + '</text>';
+    s += '<g id="gg-ptr" filter="url(#gg-shadow)"><path d="M 254 200 L 350 192 L 366 200 L 350 208 Z" fill="url(#gg-needle)" stroke="#5e070c" stroke-width="1.5"/>' +
+      '<path d="M 146 200 L 120 193 L 120 207 Z" fill="#8f0c14"/>' +
+      '<circle cx="200" cy="200" r="58" fill="none" stroke="url(#gg-chrome)" stroke-width="8"/><circle cx="258" cy="200" r="8" fill="#E3262E" stroke="#5e070c" stroke-width="1.5"/></g>' +
+      '<circle cx="200" cy="200" r="53" class="gg-disc"/>' +
+      '<text id="gg-read" x="200" y="213" text-anchor="middle" class="gg-read">' + (gs.has ? gs.shown.toFixed(sc.dp) : '—') + '</text>' +
+      '<text id="gg-note" x="200" y="234" text-anchor="middle" class="gg-note">' + (best != null ? 'Best ' + best.toFixed(sc.dp) : '') + '</text>';
     root.innerHTML = s + '</svg>';
     gNeedle();
   }
@@ -437,7 +439,8 @@
     if (v == null || v <= gs.scale.max || GKIND === 'smash') return;
     // Ball speed never needs more than 200 mph and club speed 125: those are the biggest dials.
     var steps = GKIND === 'smash' ? [gScale(null)] :
-      (GKIND === 'club' ? [100, 110, 120, 125] : [120, 140, 160, 180, 200]).map(function (m) { return { min: 0, max: m, major: m === 125 ? 25 : 20, minor: 5, dp: 1 }; });
+      (GKIND === 'club' ? [100, 110, 120, 125].map(function (m) { return { min: 0, max: m, major: m === 125 ? 25 : 20, minor: 5, dp: 1 }; })
+                        : [125, 150, 175, 200].map(function (m) { return { min: 25, max: m, major: 25, minor: 5, dp: 1 }; }));
     for (var i = 0; i < steps.length; i++) if (v <= steps[i].max) { gs.scale = steps[i]; return; }
     gs.scale = steps[steps.length - 1];
   }
