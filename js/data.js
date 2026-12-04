@@ -209,13 +209,17 @@
   }
   function fadeTracer() { var e = $('d-tracer'); if (e) e.classList.add('fade'); }
 
+  /* The shape's name fades out ?shapetime= seconds after the shot (default 5); shapetime=0 keeps it. */
+  var SHAPE_S = SF.num('shapetime', 5), shapeTimer = null;
   function renderShape(sh, putt) {
     var e = $('d-shape'); if (!e) return;
+    clearTimeout(shapeTimer);
     e.classList.remove('stale');
     if (putt) { e.innerHTML = '<span class="shape-name">Putt</span>'; return; }
     if (!sh) { e.innerHTML = '<span class="shape-name">—</span>'; return; }
     e.innerHTML = shapeSvg(sh) + '<span class="shape-name">' + sh.name + '</span>';
     e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash');
+    if (SHAPE_S > 0) shapeTimer = setTimeout(function () { var n = e.querySelector('.shape-name'); if (n) n.classList.add('gone'); }, SHAPE_S * 1000);
   }
 
   /* ---------- shot numbers ---------- */
