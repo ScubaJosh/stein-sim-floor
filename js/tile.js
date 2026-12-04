@@ -64,4 +64,22 @@
     if (P.get('ring')) document.documentElement.style.setProperty('--ring', '#' + P.get('ring').replace(/[^0-9a-f]/gi, '').slice(0, 6));
     if (P.get('label') === '0') document.body.classList.add('no-label');
     document.title = 'Stein Floor — ' + show.join(', ');
+
+    /* One-line words (club, player, lie, hole, shot, next, pin, cell values) shrink to fit the source's
+       width, so "Gap Wedge" or "Driver" never runs off the edge. They never grow past the CSS size. */
+    var FIT = '.t-club,.t-player,.t-next,.t-lie,.t-hole,.t-shot,.t-pin,.t-cell .v';
+    function fitOne(e) {
+      if (!e.dataset.base) e.dataset.base = parseFloat(getComputedStyle(e).fontSize);
+      var base = +e.dataset.base, room = (box.clientWidth || window.innerWidth) * 0.96;
+      e.style.fontSize = base + 'px';
+      var w = e.scrollWidth;
+      if (w > room && w > 0) e.style.fontSize = Math.max(8, base * room / w * 0.98) + 'px';
+    }
+    function fitAll() { Array.prototype.forEach.call(box.querySelectorAll(FIT), fitOne); }
+    var pending = false;
+    function soon() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; fitAll(); }); }
+    if (window.MutationObserver) new MutationObserver(soon).observe(box, { childList: true, characterData: true, subtree: true });
+    window.addEventListener('resize', function () { Array.prototype.forEach.call(box.querySelectorAll(FIT), function (e) { delete e.dataset.base; e.style.fontSize = ''; }); soon(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+    soon();
 })();
