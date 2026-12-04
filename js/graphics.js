@@ -18,6 +18,13 @@
   /* ---------- what these tiles need to know ---------- */
   var g = { active: null, players: {}, hole: null, pin: null, wind: null };
   function P(id) { return g.players[id] || (g.players[id] = { club: null, hand: 'RH', ball: null, aim: null, card: {}, strikes: {} }); }
+  // The club in hand by type: the bag entry for the held club id wins (on the range Pureplay can keep
+  // updating the id while players[].club lags), then the club field.
+  function clubOf(p) {
+    if (!p) return null;
+    if (p.bag && p.clubId) for (var i = 0; i < p.bag.length; i++) if (p.bag[i].clubId === p.clubId && p.bag[i].type) return p.bag[i].type;
+    return p.club;
+  }
   function curP() {
     if (g.active != null) return P(g.active);
     var ids = Object.keys(g.players);
@@ -423,11 +430,20 @@
   }
   /* A new club rescales the dial but keeps the last reading up until the next shot: on the range Pureplay
      sets up the next ball (and its club) a moment after a shot, which used to wipe the reading at once. */
+  // Never peg the needle on a wrong guess of the club: a reading past the top of the dial picks the next
+  // bigger scale (ball 20/120/140/160/180/200 mph, club 15/100/110/120/130/140, smash 1.6/2.0).
+  function fitScale(v) {
+    if (v == null || v <= gs.scale.max) return;
+    var steps = GKIND === 'smash' ? [{ min: 1.0, max: 2.0, major: 0.2, minor: 0.05, dp: 2 }] :
+      (GKIND === 'club' ? [100, 110, 120, 130, 140, 160, 200] : [120, 140, 160, 180, 200, 220, 250]).map(function (m) { return { min: 0, max: m, major: 20, minor: 5, dp: 1 }; });
+    for (var i = 0; i < steps.length; i++) if (v <= steps[i].max) { gs.scale = steps[i]; return; }
+    gs.scale = steps[steps.length - 1];
+  }
   function gaugeClub(club) {
     if (!club && gs.scale) return;
     if (club === gs.club && gs.scale) return;
     gs.club = club; gs.scale = gScale(club);
-    if (gs.has) { gs.target = Math.max(gs.scale.min, Math.min(gs.scale.max, gs.target)); gs.shown = gs.target; gs.vel = 0; }
+    if (gs.has) { fitScale(gs.target); gs.shown = gs.target; gs.vel = 0; }
     else { gs.shown = gs.scale.min; gs.target = gs.scale.min; gs.vel = 0; }
     buildGauge();
   }
@@ -441,9 +457,10 @@
     if (v == null) return;
     if (gs.lastShot === d.shotId + ':' + GKIND && gs.has) return;
     gs.lastShot = d.shotId + ':' + GKIND;
-    gaugeClub(p.club);
+    gaugeClub(clubOf(p));
     var key = gs.club || '-', prev = gs.best[key], isBest = prev == null || v > prev;
     if (isBest) { gs.best[key] = v; try { if (SF.params.get('best') === 'keep') localStorage.setItem('sf-best-' + GKIND, JSON.stringify(gs.best)); } catch (e) {} }
+    fitScale(v);
     var startFrom = gs.scale.min;
     buildGauge();                                             // red zone / best mark follow the new best
     gs.has = true; gs.shown = startFrom; gs.vel = 0; gNeedle();
@@ -471,7 +488,7 @@
         if (!SF.inSession(d)) { g = { active: null, players: {}, hole: null, pin: null, wind: g.wind }; break; }
         if (d.hole) { g.hole = { number: d.hole.number, par: d.hole.par }; if (d.hole.pin) g.pin = d.hole.pin; }
         if (d.turn && d.turn.activeShooterId != null) g.active = d.turn.activeShooterId;
-        (d.players || []).forEach(function (x) { p = P(x.playerId); p.club = x.club; p.hand = x.handedness || p.hand; p.ball = x.ball || p.ball; p.aim = x.aim; });
+        (d.players || []).forEach(function (x) { p = P(x.playerId); p.club = x.club; if (x.bag) p.bag = x.bag; if (x.clubId !== undefined) p.clubId = x.clubId; p.hand = x.handedness || p.hand; p.ball = x.ball || p.ball; p.aim = x.aim; });
         (d.scorecard || []).forEach(function (sc) {
           var cp = P(sc.playerId);
           (sc.holes || []).forEach(function (h) { cp.card[h.holeNumber] = { par: h.par, strokes: h.strokes, fir: h.fairwayInRegulation, gir: h.greenInRegulation }; });
@@ -487,9 +504,9 @@
       case 'player.joined': P(d.playerId).hand = d.handedness || P(d.playerId).hand; break;
       case 'shot.initialized':
         g.active = d.playerId; p = P(d.playerId); if (d.club) p.club = d.club; if (d.ballLocation) p.ball = d.ballLocation;
-        renderStrike(); renderWind(); if (p.club !== gs.club) gaugeClub(p.club);
+        if (d.clubId !== undefined) p.clubId = d.clubId; renderStrike(); renderWind(); if (clubOf(p) !== gs.club) gaugeClub(clubOf(p));
         break;
-      case 'player.club_changed': P(d.playerId).club = d.current; renderStrike(); if (d.playerId === g.active) gaugeClub(d.current); break;
+      case 'player.club_changed': P(d.playerId).club = d.current; if (d.currentClubId !== undefined) P(d.playerId).clubId = d.currentClubId; renderStrike(); if (d.playerId === g.active || g.active == null) gaugeClub(clubOf(P(d.playerId))); break;
       case 'shot.launched': spinFrom(d); gaugeShot(d, P(d.playerId), meta); if (d.club) { strikeFrom(d); smashBar(d); } break;
       case 'shot.completed':
         p = P(d.playerId); if (d.end) p.ball = d.end;

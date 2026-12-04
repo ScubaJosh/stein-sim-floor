@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Gauges read the right numbers: the dial took its scale from a stale club (a putter, 0–20 mph) and pegged a 46 mph wedge shot at 20. The club now comes from the bag's held-club id first, a reading past the top of the dial switches to the next bigger scale, and the number shown is always the real one.
 
 ## 2.5 — 2026-12-03
 
