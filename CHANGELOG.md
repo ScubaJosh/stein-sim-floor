@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased (next version)
+
+## 2.4 — 2026-12-03
+
+Floor readability release: bolder gauges, new-best pulse, shot shape fade, feet only on the green, and the new Tile Reference doc.
 - Gauges are bolder so they read on the grass carpet: heavier ticks and numbers, a wider needle and hub, a bigger readout, label and best mark.
 - Gauges: the dial that sets a new best (the one that plays the Ferrari rev) glows gold and pulses (brighter, a touch smaller, gold halo) for about 3 seconds, so you can see which one fired.
 - Distance to the hole is in yards everywhere except on the green, where it's feet (to pin, left, the last-shot card). Before, anything within 20 m (about 22 yds) showed feet, even from the fringe or rough.
