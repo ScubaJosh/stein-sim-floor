@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased (next version)
+
+## 2.7 — 2026-12-04
+
+Pureplay 2026-12-04 update and snappier gauges.
 - Wind: Pureplay's 2026-12-04 update stops sending ball, aim and pin positions to apps it hasn't approved, and the wind needs them to turn to your shot. Without them the tile now shows a plain compass (N at the top, "Toward NE") instead of an arrow that would point the wrong way. Everything else on the floor uses distances, which are not restricted.
 - Gauges: the number in the middle shows the reading the moment it arrives (it used to count up with the needle), and the needle settles in about half a second instead of a second and a half.
 
