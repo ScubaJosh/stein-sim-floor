@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased (next version)
+
+## 2.2 — 2026-12-03
+
+Range and layout release: your floor layout, the club on the range, standings between holes.
 - Shot shape: a ball projected to finish within 5 yards of the line is called Straight whatever the spin. Change the window with `?straight=` (yards) on any page that names the shape; `?straight=0` turns it off.
 - Hole intro shows the standings (position, strokes, to par; ties as T2) from hole 2 on when two or more are playing. `?standings=0` on the Animations source turns it off.
 - Club tile only shows real clubs from Pureplay's club list (or the bag's name for the club in hand), never a stray word.
