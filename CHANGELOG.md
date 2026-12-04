@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- New doc: *Tile Reference*, a section per tile with its address, options, OBS Interact keys, debug options and a rendered picture. Its PDF ships in `docs/` with each release from now on.
 - Shot shape and tracer now default to `target=left` like path, wind and dispersion (the docs already said so). Sources that set `target=` are unchanged.
 - README shows the version number.
 
