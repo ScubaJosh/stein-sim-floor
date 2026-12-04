@@ -421,9 +421,14 @@
   function gSet(v) {
     gs.target = v; if (!gs.raf) { gs.t = null; gs.raf = requestAnimationFrame(gStep); }
   }
+  /* A new club rescales the dial but keeps the last reading up until the next shot: on the range Pureplay
+     sets up the next ball (and its club) a moment after a shot, which used to wipe the reading at once. */
   function gaugeClub(club) {
+    if (!club && gs.scale) return;
     if (club === gs.club && gs.scale) return;
-    gs.club = club; gs.scale = gScale(club); gs.has = false; gs.shown = gs.scale.min; gs.target = gs.scale.min; gs.vel = 0;
+    gs.club = club; gs.scale = gScale(club);
+    if (gs.has) { gs.target = Math.max(gs.scale.min, Math.min(gs.scale.max, gs.target)); gs.shown = gs.target; gs.vel = 0; }
+    else { gs.shown = gs.scale.min; gs.target = gs.scale.min; gs.vel = 0; }
     buildGauge();
   }
   function gaugeShot(d, p, meta) {
