@@ -1,6 +1,6 @@
 # Stein Sim Floor
 
-**Current version: 2.5** (also in `VERSION.txt`). Compare the `VERSION.txt` in your folder with the one on GitHub to know whether you're up to date.
+**Current version: 2.6** (also in `VERSION.txt`). Compare the `VERSION.txt` in your folder with the one on GitHub to know whether you're up to date.
 
 **Docs (PDF, one per version, in `docs/`):** *Panels & Options* (setup, floor layout, every option), *Tile Reference* (a section per tile: address, every `?` / `&` option, OBS Interact keys, debug options and a picture) and *Animation Workbook* (every animation with screenshots). Each doc's version matches the code version; the newest PDFs are the ones with the highest version number.
 
