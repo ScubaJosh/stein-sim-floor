@@ -202,9 +202,13 @@
       words = 'Toward ' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(w.toward / 45) % 8];
     }
     var C = 150;
-    s += '<g transform="rotate(' + TROT + ' 200 ' + C + ')">' +
+    // Without the ball and aim positions (Pureplay keeps world positions for approved apps since its
+    // 2026-12-04 update) the wind can't be turned to the shot: show it on a compass instead, N at the top.
+    var compass = rel == null;
+    s += '<g transform="rotate(' + (compass ? 0 : TROT) + ' 200 ' + C + ')">' +
       '<circle cx="200" cy="' + C + '" r="120" class="gx-ring"/>' +
-      '<line x1="200" y1="' + C + '" x2="200" y2="' + (C - 118) + '" class="gx-tline"/><polygon points="200,' + (C - 132) + ' 191,' + (C - 114) + ' 209,' + (C - 114) + '" class="gx-tdot"/>' +
+      (compass ? '<text x="200" y="' + (C - 96) + '" text-anchor="middle" class="gx-cap">N</text>'
+               : '<line x1="200" y1="' + C + '" x2="200" y2="' + (C - 118) + '" class="gx-tline"/><polygon points="200,' + (C - 132) + ' 191,' + (C - 114) + ' 209,' + (C - 114) + '" class="gx-tdot"/>') +
       '<circle cx="200" cy="' + C + '" r="7" class="gx-tdot"/>';
     if (mph >= 0.5) {
       var ang = rel != null ? rel : w.toward;
