@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased (next version)
+
+## 2.3 — 2026-12-03
+
+Fit and sound release: club names fit their tile, your eagle screech.
 - One-line tiles (club, player, next, lie, hole, shot, to pin, single numbers) shrink to fit the source's width, so long club names like Gap Wedge or 7 Wood no longer get cut off. They never grow past their normal size.
 - Eagle screech: Joshua's recording is now `assets/sound/screech.mp3` (plays on Eagle and Amazing Drive).
 
