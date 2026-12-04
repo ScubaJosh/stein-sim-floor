@@ -182,9 +182,9 @@
     var rel = null, words = '';
     if (mph < 0.5) words = 'Calm';
     else if (tgt && p.ball) {
-      // Checked against Pureplay's own wind arrow on Joshua's floor: the wind reads 180° from windTowardDeg
-      // taken at face value against the ball-to-aim bearing, so turn it round by default.
-      rel = ((w.toward - bearing(p.ball, tgt) + 180 + WTURN) % 360 + 360) % 360;     // 0 = blowing at the target
+      // Matched to Pureplay's own wind arrow on Joshua's floor (2.4 with windmirror=1&windturn=90 read right):
+      // the wind angle runs the other way round from the ball-to-aim bearing, so mirror it and turn it 270°.
+      rel = ((270 - (w.toward - bearing(p.ball, tgt)) + WTURN) % 360 + 360) % 360;     // 0 = blowing at the target
       if (WMIRROR) rel = (360 - rel) % 360;
       if (WFLIP) rel = ((180 - rel) % 360 + 360) % 360;
       var r = rel * Math.PI / 180, along = Math.cos(r), across = Math.sin(r), out = [];
