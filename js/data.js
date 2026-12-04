@@ -215,13 +215,15 @@
   var SHAPE_S = SF.num('shapetime', 5), shapeTimer = null;
   function renderShape(sh, putt) {
     var e = $('d-shape'); if (!e) return;
-    clearTimeout(shapeTimer); e.classList.remove('gone');
+    clearTimeout(shapeTimer); e.classList.remove('gone'); e.style.transition = 'none'; e.style.opacity = '';
     e.classList.remove('stale');
     if (putt) { e.innerHTML = '<span class="shape-name">Putt</span>'; return; }
     if (!sh) { e.innerHTML = '<span class="shape-name">—</span>'; return; }
     e.innerHTML = shapeSvg(sh) + '<span class="shape-name">' + sh.name + '</span>';
     e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash');
-    if (SHAPE_S > 0) shapeTimer = setTimeout(function () { e.classList.add('gone'); }, SHAPE_S * 1000);
+    // The fade is set on the element itself (not only in floor.css) so it works even if OBS is holding an
+    // old copy of the stylesheet.
+    if (SHAPE_S > 0) shapeTimer = setTimeout(function () { e.classList.add('gone'); e.style.transition = 'opacity .8s ease-out'; e.style.opacity = '0'; }, SHAPE_S * 1000);
   }
 
   /* ---------- shot numbers ---------- */

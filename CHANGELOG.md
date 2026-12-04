@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Shot shape fade no longer depends on the stylesheet: it's set on the tile itself, so it fades even when OBS still holds an old copy of floor.css.
 - Ball speed dials start at 25 mph and are labelled every 25 (driver 25–200, woods and hybrids to 175, long irons to 150, short irons and wedges to 125), so the numbers spread out; anything slower shows only in the readout. The readout in the middle of every gauge is smaller so the dial has more room.
 - Gauge scales: smash is 1.0–1.6 for every club with the red rim from 1.5 (real smash tops out at 1.5; above it is a misread). Ball speed tops out at 200 mph and club speed at 125 mph (driver and wood dials now go to 125, labelled every 25).
 - Gauges read the right numbers: the dial took its scale from a stale club (a putter, 0–20 mph) and pegged a 46 mph wedge shot at 20. The club now comes from the bag's held-club id first, a reading past the top of the dial switches to the next bigger scale, and the number shown is always the real one.
