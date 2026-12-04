@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Wind fixed: it read exactly backwards (Into, R to L when Pureplay showed Helping, L to R). It now matches Pureplay with no options; drop `windflip`, `windmirror` and `windturn=180` from the Wind source after updating.
 - Wind: `windflip=1` swaps helping and into (mirrors the arrow across the line square to the target line); `windmirror=1` still swaps L to R and R to L. Use both to turn it 180°.
 
 ## 2.4 — 2026-12-03
