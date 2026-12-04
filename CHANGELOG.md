@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Gauges: the dial that sets a new best (the one that plays the Ferrari rev) glows gold and pulses (brighter, a touch smaller, gold halo) for about 3 seconds, so you can see which one fired.
 - Distance to the hole is in yards everywhere except on the green, where it's feet (to pin, left, the last-shot card). Before, anything within 20 m (about 22 yds) showed feet, even from the fringe or rough.
 - Shot shape: the curve and name fade out 5 seconds after the shot. `shapetime=8` keeps it 8 seconds, `shapetime=0` never hides it.
 - Wind: `windmirror=1` flips the crosswind (arrow and words) when it reads the opposite way to Pureplay; `mirror=1` now also works on wind (flips only the drawing).

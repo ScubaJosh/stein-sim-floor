@@ -442,6 +442,10 @@
       if (isBest && prev != null) {
         note.textContent = 'New best!'; note.classList.add('hot'); var bm = $('gg-best'); if (bm) bm.classList.add('flash');
         if (SF.sound && SF.sound.rev && !(meta && meta.replay)) SF.sound.rev();          // a V12 blip; &sound=0 turns it off
+        if (!(meta && meta.replay)) {                         // the dial that set the best glows while the rev plays
+          var gr = $('d-gauge'); gr.classList.remove('revving'); void gr.offsetWidth; gr.classList.add('revving');
+          clearTimeout(gs.revT); gs.revT = setTimeout(function () { gr.classList.remove('revving'); }, 3200);
+        }
       }
       else note.textContent = 'Best ' + gs.best[key].toFixed(gs.scale.dp);
     }

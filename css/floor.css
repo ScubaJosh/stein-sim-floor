@@ -407,3 +407,6 @@ body.preview-bg{background:#000}
 .standings.hole-board{font-size:4.6vmin;margin-top:2.4vmin}
 .standings.hole-board td{padding:.5vmin 2.6vmin}
 .t-shape.gone{opacity:0;transition:opacity .8s ease-out}
+/* new best: the dial that set it glows gold and pulses while the rev plays */
+#d-gauge.revving{animation:ggrev .8s ease-in-out 4}
+@keyframes ggrev{0%,100%{filter:none;transform:scale(1)}50%{filter:brightness(1.18) drop-shadow(0 0 2.6vmin rgba(255,196,64,1)) drop-shadow(0 0 .8vmin #fff3c4);transform:scale(.9)}}
