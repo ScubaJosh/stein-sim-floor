@@ -165,6 +165,9 @@
      pin). If the arrow is off on your course, ?windturn=90 (or 180, -90) turns it.
      ===================================================================== */
   var WTURN = SF.num('windturn', 0);
+  /* ?windmirror=1 flips the crosswind (arrow and words) if the sim reports it the other way round;
+     ?mirror=1 flips only the drawing, for a projector image that is flipped. */
+  var WMIRROR = SF.params.get('windmirror') === '1', DMIRROR = SF.params.get('mirror') === '1';
   function bearing(a, b) { return (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI + 360) % 360; }   // x east, y north
   function renderWind() {
     var root = $('d-wind'); if (!root) return;
@@ -177,6 +180,7 @@
     if (mph < 0.5) words = 'Calm';
     else if (tgt && p.ball) {
       rel = ((w.toward - bearing(p.ball, tgt) + WTURN) % 360 + 360) % 360;     // 0 = blowing at the target
+      if (WMIRROR) rel = (360 - rel) % 360;
       var r = rel * Math.PI / 180, along = Math.cos(r), across = Math.sin(r), out = [];
       if (along > 0.38) out.push('Helping'); else if (along < -0.38) out.push('Into');
       if (across > 0.38) out.push('L to R'); else if (across < -0.38) out.push('R to L');
@@ -191,6 +195,7 @@
       '<circle cx="200" cy="' + C + '" r="7" class="gx-tdot"/>';
     if (mph >= 0.5) {
       var ang = rel != null ? rel : w.toward;
+      if (DMIRROR) ang = (360 - ang) % 360;
       s += '<g transform="rotate(' + ang.toFixed(1) + ' 200 ' + C + ')"><line x1="200" y1="' + (C + 92) + '" x2="200" y2="' + (C - 60) + '" class="gx-wind"/>' +
         '<polygon points="200,' + (C - 96) + ' 178,' + (C - 54) + ' 222,' + (C - 54) + '" class="gx-windhead"/></g>';
     }

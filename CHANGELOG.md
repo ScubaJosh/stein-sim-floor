@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Wind: `windmirror=1` flips the crosswind (arrow and words) when it reads the opposite way to Pureplay; `mirror=1` now also works on wind (flips only the drawing).
 - New doc: *Tile Reference*, a section per tile with its address, options, OBS Interact keys, debug options and a rendered picture. Its PDF ships in `docs/` with each release from now on.
 - Shot shape and tracer now default to `target=left` like path, wind and dispersion (the docs already said so). Sources that set `target=` are unchanged.
 - README shows the version number.
