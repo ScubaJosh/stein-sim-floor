@@ -11,7 +11,7 @@
 
   var NS = 'http://www.w3.org/2000/svg';
   var EXAG = SF.num('exaggerate', 3);
-  var TARGET = (SF.params.get('target') || 'left').toLowerCase();
+  var TARGET = (SF.params.get('target') || 'right').toLowerCase();
   var ROTS = { right: 0, down: 90, left: 180, up: -90 };
   var ROT = ROTS.hasOwnProperty(TARGET) ? ROTS[TARGET] : 180;
   var IX = 300, IY = 200;                       // impact point in the frame (viewBox 600 x 400)

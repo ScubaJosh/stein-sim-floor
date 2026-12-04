@@ -66,7 +66,7 @@ Turn on **Refresh browser when scene becomes active** for both browser sources. 
 | `next` | Who's up next (multiplayer only; blank when playing alone). Follows the game's list of players still to play | 800 × 260 |
 | `ready` | White disc with a colored band spinning around it. Appears when the game is ready for your shot **and** the launch monitor is armed with a ball down (game ready alone if no launch monitor is reported), and disappears the instant the ball is hit. The band spins 3 seconds, then it's a plain white circle: `&spin=8` for 8 seconds, `&spin=0` to spin the whole time. `&ready=monitor` or `&ready=game` uses one signal only. `&ring=D9B46A` changes the band color | 400 × 400 |
 | `shape` | Shot shape with a small curve icon: Straight, Fade, Draw, Slice, Hook, Push, Pull, or combinations like Push Draw | 800 × 300 |
-| `path` | Top-down impact view: club head for the selected club, impact cross, club path animating through impact (2.6° I-O / 1.8° O-I), glowing face line (Face Open / Closed), face to path and attack angle. `&target=left` (default) / `right` / `up` / `down`; `&exaggerate=1` for true-scale angles. Needs Pureplay 1.1 club data | 1000 × 660 |
+| `path` | Top-down impact view: club head for the selected club, impact cross, club path animating through impact (2.6° I-O / 1.8° O-I), glowing face line (Face Open / Closed), face to path and attack angle. `&target=right` (default) / `left` / `up` / `down`; `&exaggerate=1` for true-scale angles. Needs Pureplay 1.1 club data | 1000 × 660 |
 | `tracer` | A thin line that draws itself from the ball outward as you hit, bending with the shot. The ball is the bottom-center of the box and the target is straight up, so line the box up with your hitting line. `&width=3` sets line thickness in pixels, `&color=FFFFFF` the color, `&ms=1500` the draw time | tall, e.g. 400 × 1000 |
 | `ballspeed` `launch` `spin` `startline` | Ball data, the instant it's hit | 600 × 300 each |
 | `carry` `total` `apex` `left` | Shot result when the ball stops (on putts: putt length, starting distance, side spin, feet left) | 600 × 300 each |
@@ -90,7 +90,7 @@ Turn on **Refresh browser when scene becomes active** for both browser sources. 
 | `lastshot` | A card of the shot just hit: club, total / carry / ball speed (putts: length and speed), shape, where it finished, what's left | 1000 × 460 |
 | `score` `putts` | Score to par for the round (E / +3 / −1) with total strokes; putts this hole and this round | 600 × 300 / 700 × 300 |
 
-**Which way is the target?** By default the shape arrow and the tracer point "up" the box. If your sim screen is to one side of the canvas, add `&target=left` (or `right` / `down`) to the `shape` and `tracer` URLs. Only the arrow turns, the text stays upright. With `target=left` the ball is the right end of the arrow (and the right-middle edge of the tracer box), the line travels left toward the screen, and a right-hander's fade bends toward the top of the canvas.
+**Which way is the target?** Arrow tiles default to `target=right`. Set `&target=left` (or `up` / `down`) on any arrow tile (shape, tracer, path, wind, dispersion) to match where your sim screen is. Only the arrow turns, the text stays upright. With `target=left` the ball is the right end of the arrow (and the right-middle edge of the tracer box), the line travels left toward the screen, and a right-hander's fade bends toward the top of the canvas.
 
 **Floor check:** stand at address and press `2` (fade) on the tracer: the line should bend *away from your feet*. If it bends toward your feet, the projector image is mirrored; add `&mirror=1` to the `shape` and `tracer` URLs.
 
@@ -108,7 +108,7 @@ Text faces "up" in each source. Use OBS's **Transform** (right-click → Transfo
 
 | Rotation in OBS | Add to the address |
 |---|---|
-| 0° (not rotated) | `target=left` (the default for this bay) |
+| 0° (not rotated) | `target=left` |
 | 90° | `target=down` |
 | 180° | `target=right` |
 | 270° | `target=up` |

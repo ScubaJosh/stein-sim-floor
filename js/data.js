@@ -28,7 +28,9 @@
     if (held && CLUB_TYPE.test(held.type || '')) return SF.clubName(held.type);
     return '—';                                        // anything outside Pureplay's club list is not a club
   }
-  function onGreen(p) { return p && (p.lie === 'Green' || (p.distM != null && p.distM < 20)); }
+  // Feet only on the green; everywhere else (fringe and chip shots included) yards. Before Pureplay
+  // has said where the ball lies, fall back to "within 20 m".
+  function onGreen(p) { return !!p && (p.lie ? p.lie === 'Green' : (p.distM != null && p.distM < 20)); }
 
   /* ---------- top + address section ---------- */
   function renderAddress() {
@@ -155,10 +157,10 @@
     var name = (start && curve) ? start + ' ' + curve : (start || curve || 'Straight');
     return { name: name, dir: dirDeg, side: sideRpm };
   };
-  /* Which way the target is on the floor canvas: left (default, like the other arrow tiles), up, right or down. Set with
+  /* Which way the target is on the floor canvas: right (default, like the other arrow tiles), left, up, right or down. Set with
      ?target=left. Only the arrow turns; text stays upright. Lateral +l means the golfer's right
      (right-handed golfer), which is where a fade or slice bends. */
-  var TARGET = (SF.params.get('target') || 'left').toLowerCase();
+  var TARGET = (SF.params.get('target') || 'right').toLowerCase();
   var MIRROR = SF.params.get('mirror') === '1';   // projector image flipped: bend the other way
   function frame(W, H, pad) {
     // returns map(a, l): a = 0 at the ball .. 1 at the target, l = sideways offset in "cross units"
@@ -209,17 +211,17 @@
   }
   function fadeTracer() { var e = $('d-tracer'); if (e) e.classList.add('fade'); }
 
-  /* The shape's name fades out ?shapetime= seconds after the shot (default 5); shapetime=0 keeps it. */
+  /* The shape (curve and name) fades out ?shapetime= seconds after the shot (default 5); shapetime=0 keeps it. */
   var SHAPE_S = SF.num('shapetime', 5), shapeTimer = null;
   function renderShape(sh, putt) {
     var e = $('d-shape'); if (!e) return;
-    clearTimeout(shapeTimer);
+    clearTimeout(shapeTimer); e.classList.remove('gone');
     e.classList.remove('stale');
     if (putt) { e.innerHTML = '<span class="shape-name">Putt</span>'; return; }
     if (!sh) { e.innerHTML = '<span class="shape-name">—</span>'; return; }
     e.innerHTML = shapeSvg(sh) + '<span class="shape-name">' + sh.name + '</span>';
     e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash');
-    if (SHAPE_S > 0) shapeTimer = setTimeout(function () { var n = e.querySelector('.shape-name'); if (n) n.classList.add('gone'); }, SHAPE_S * 1000);
+    if (SHAPE_S > 0) shapeTimer = setTimeout(function () { e.classList.add('gone'); }, SHAPE_S * 1000);
   }
 
   /* ---------- shot numbers ---------- */
@@ -263,7 +265,7 @@
     }
     var left = d.endDistToHoleM;
     if (d.outcome === 'Holed') setCell('c-left', 'To pin', 'In', '', flash);
-    else if (left != null && left < 20) setCell('c-left', 'To cup', fmt(SF.ft(left)), 'ft', flash);
+    else if (left != null && (d.lie ? d.lie === 'Green' : left < 20)) setCell('c-left', 'To cup', fmt(SF.ft(left)), 'ft', flash);
     else setCell('c-left', 'To pin', fmt(SF.yd(left)), 'yds', flash);
     resultCells(d, flash);
     if (d.club) clubCells(d.club, player(d.playerId).hand, flash);

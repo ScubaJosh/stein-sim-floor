@@ -8,7 +8,7 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
-  var TARGET = (SF.params.get('target') || 'left').toLowerCase();
+  var TARGET = (SF.params.get('target') || 'right').toLowerCase();
   var TROT = ({ up: 0, right: 90, down: 180, left: -90 })[TARGET];
   if (TROT == null) TROT = -90;
   var KEEP = Math.max(5, Math.min(50, SF.num('keep', 20)));
@@ -236,7 +236,7 @@
     if (sh.shape) tags.push('<span class="pn-tag">' + esc(sh.shape) + '</span>');
     var res = sh.outcome === 'Holed' ? 'Holed' : sh.outcome === 'InPlay' && sh.lie ? sh.lie.replace(/([a-z])([A-Z])/g, '$1 $2') : sh.outcome;
     if (res) tags.push('<span class="pn-tag ' + (/Holed|Green|Fairway/.test(res) ? 'good' : /OB|Water|Lost|Unplayable/.test(res) ? 'bad' : '') + '">' + esc(res === 'OB' ? 'Out of bounds' : res) + '</span>');
-    if (sh.endDistToHoleM != null && sh.outcome !== 'Holed') tags.push('<span class="pn-tag dim">' + (sh.endDistToHoleM < 20 ? f0(SF.ft(sh.endDistToHoleM)) + ' ft to cup' : f0(SF.yd(sh.endDistToHoleM)) + ' yds left') + '</span>');
+    if (sh.endDistToHoleM != null && sh.outcome !== 'Holed') tags.push('<span class="pn-tag dim">' + ((sh.lie ? sh.lie === 'Green' : sh.endDistToHoleM < 20) ? f0(SF.ft(sh.endDistToHoleM)) + ' ft to cup' : f0(SF.yd(sh.endDistToHoleM)) + ' yds left') + '</span>');
     root.innerHTML = h + '<div class="pn-tags">' + tags.join('') + '</div>'; fit(root);
   }
 
@@ -284,7 +284,7 @@
         break;
       case 'shot.completed':
         sh = shot(d.shotId); p = P(d.playerId);
-        ['isPutt', 'carryM', 'totalM', 'apexM', 'outcome', 'endDistToHoleM', 'offlineM', 'descentAngleDeg', 'strokeNumber'].forEach(function (k) { if (d[k] !== undefined) sh[k] = d[k]; });
+        ['isPutt', 'carryM', 'totalM', 'apexM', 'outcome', 'lie', 'endDistToHoleM', 'offlineM', 'descentAngleDeg', 'strokeNumber'].forEach(function (k) { if (d[k] !== undefined) sh[k] = d[k]; });
         if (d.club) sh.club = d.club;
         if (d.lie) sh.endLie = d.lie;
         sh.lie = sh.lie || null; sh.clubName = sh.clubName || p.club;

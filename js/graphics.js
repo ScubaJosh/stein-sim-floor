@@ -5,7 +5,7 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
-  var TARGET = (SF.params.get('target') || 'left').toLowerCase();
+  var TARGET = (SF.params.get('target') || 'right').toLowerCase();
   var ROTS = { up: 0, right: 90, down: 180, left: -90 };               // these tiles draw the target "up"
   var TROT = ROTS.hasOwnProperty(TARGET) ? ROTS[TARGET] : -90;
   var BASE = (function () {
