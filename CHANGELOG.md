@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased (next version)
+- Shot shape and tracer now default to `target=left` like path, wind and dispersion (the docs already said so). Sources that set `target=` are unchanged.
+- README shows the version number.
 
 ## 2.3 — 2026-12-03
 

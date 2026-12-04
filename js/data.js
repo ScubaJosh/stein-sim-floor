@@ -155,10 +155,10 @@
     var name = (start && curve) ? start + ' ' + curve : (start || curve || 'Straight');
     return { name: name, dir: dirDeg, side: sideRpm };
   };
-  /* Which way the target is on the floor canvas: up (default), left, right or down. Set with
+  /* Which way the target is on the floor canvas: left (default, like the other arrow tiles), up, right or down. Set with
      ?target=left. Only the arrow turns; text stays upright. Lateral +l means the golfer's right
      (right-handed golfer), which is where a fade or slice bends. */
-  var TARGET = (SF.params.get('target') || 'up').toLowerCase();
+  var TARGET = (SF.params.get('target') || 'left').toLowerCase();
   var MIRROR = SF.params.get('mirror') === '1';   // projector image flipped: bend the other way
   function frame(W, H, pad) {
     // returns map(a, l): a = 0 at the ball .. 1 at the target, l = sideways offset in "cross units"
