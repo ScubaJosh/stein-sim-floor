@@ -342,12 +342,13 @@
   var A0 = 135, SWEEP = 270;                                    // degrees: 0 at bottom-left, max at bottom-right
   function gScale(club) {
     var k = kindOf(club), ironN = /^Iron(\d)/.exec(club || '');
-    if (GKIND === 'smash') return k === 'putter' ? { min: 1.0, max: 2.0, major: 0.2, minor: 0.05, dp: 2 } : { min: 1.0, max: 1.6, major: 0.1, minor: 0.02, dp: 2 };
+    // Smash tops out at 1.5 in real life; 1.5-1.6 is misread territory, so that's the red rim.
+    if (GKIND === 'smash') return { min: 1.0, max: 1.6, major: 0.1, minor: 0.02, dp: 2, red: 1.5 };
     var ball = GKIND !== 'club';
-    var max = { driver: ball ? 200 : 140, wood: ball ? 180 : 130, hybrid: ball ? 160 : 120, iron: ball ? 160 : 110, wedge: ball ? 120 : 100, putter: ball ? 20 : 15 }[k] || 160;
+    var max = { driver: ball ? 200 : 125, wood: ball ? 180 : 125, hybrid: ball ? 160 : 120, iron: ball ? 160 : 110, wedge: ball ? 120 : 100, putter: ball ? 20 : 15 }[k] || 160;
     if (k === 'iron' && ironN && +ironN[1] >= 8) max = ball ? 140 : 100;
     if (k === 'putter') return { min: 0, max: max, major: ball ? 2 : 3, minor: ball ? 0.5 : 1, dp: 1 };
-    return { min: 0, max: max, major: 20, minor: 5, dp: 1 };
+    return { min: 0, max: max, major: max === 125 ? 25 : 20, minor: 5, dp: 1 };
   }
   var gs = { club: null, val: 0, shown: 0, vel: 0, target: 0, raf: null, best: {}, scale: gScale(null), newBest: 0 };
   try { if (SF.params.get('best') === 'keep') gs.best = JSON.parse(localStorage.getItem('sf-best-' + GKIND) || '{}'); } catch (e) {}
@@ -373,7 +374,7 @@
     s += '<circle cx="200" cy="200" r="198" fill="url(#gg-chrome)"/><circle cx="200" cy="200" r="189" fill="#0c0c0b"/>' +
       '<circle cx="200" cy="200" r="183" fill="none" stroke="#D9B46A" stroke-width="2.5"/><circle cx="200" cy="200" r="179" fill="url(#gg-face)"/>';
     // red zone: the top of the scale, like a real tach
-    var redFrom = sc.min + (sc.max - sc.min) * (SF.num('red', 85) / 100);
+    var redFrom = SF.params.has('red') || sc.red == null ? sc.min + (sc.max - sc.min) * (SF.num('red', 85) / 100) : sc.red;
     s += '<path d="' + arc(160, gAng(redFrom), A0 + SWEEP) + '" class="gg-red"/>';
     // ticks and numbers
     var ink = black ? '#EEECE2' : '#141412';
@@ -431,11 +432,12 @@
   /* A new club rescales the dial but keeps the last reading up until the next shot: on the range Pureplay
      sets up the next ball (and its club) a moment after a shot, which used to wipe the reading at once. */
   // Never peg the needle on a wrong guess of the club: a reading past the top of the dial picks the next
-  // bigger scale (ball 20/120/140/160/180/200 mph, club 15/100/110/120/130/140, smash 1.6/2.0).
+  // bigger scale (ball up to 200 mph, club up to 125).
   function fitScale(v) {
-    if (v == null || v <= gs.scale.max) return;
-    var steps = GKIND === 'smash' ? [{ min: 1.0, max: 2.0, major: 0.2, minor: 0.05, dp: 2 }] :
-      (GKIND === 'club' ? [100, 110, 120, 130, 140, 160, 200] : [120, 140, 160, 180, 200, 220, 250]).map(function (m) { return { min: 0, max: m, major: 20, minor: 5, dp: 1 }; });
+    if (v == null || v <= gs.scale.max || GKIND === 'smash') return;
+    // Ball speed never needs more than 200 mph and club speed 125: those are the biggest dials.
+    var steps = GKIND === 'smash' ? [gScale(null)] :
+      (GKIND === 'club' ? [100, 110, 120, 125] : [120, 140, 160, 180, 200]).map(function (m) { return { min: 0, max: m, major: m === 125 ? 25 : 20, minor: 5, dp: 1 }; });
     for (var i = 0; i < steps.length; i++) if (v <= steps[i].max) { gs.scale = steps[i]; return; }
     gs.scale = steps[steps.length - 1];
   }

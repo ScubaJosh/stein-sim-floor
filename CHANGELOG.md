@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Gauge scales: smash is 1.0–1.6 for every club with the red rim from 1.5 (real smash tops out at 1.5; above it is a misread). Ball speed tops out at 200 mph and club speed at 125 mph (driver and wood dials now go to 125, labelled every 25).
 - Gauges read the right numbers: the dial took its scale from a stale club (a putter, 0–20 mph) and pegged a 46 mph wedge shot at 20. The club now comes from the bag's held-club id first, a reading past the top of the dial switches to the next bigger scale, and the number shown is always the real one.
 
 ## 2.5 — 2026-12-03
