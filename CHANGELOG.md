@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Eagle screech: Joshua's recording is now `assets/sound/screech.mp3` (plays on Eagle and Amazing Drive).
 
 ## 2.2 — 2026-12-03
 
