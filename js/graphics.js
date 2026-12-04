@@ -367,29 +367,29 @@
     for (var v = sc.min; v <= sc.max + 1e-9; v += sc.minor) {
       var major = Math.abs((v - sc.min) / sc.major - Math.round((v - sc.min) / sc.major)) < 1e-6;
       var half = !major && Math.abs((v - sc.min) / (sc.major / 2) - Math.round((v - sc.min) / (sc.major / 2))) < 1e-6;
-      var a = gAng(v), p1 = pol(172, a), p2 = pol(major ? 146 : half ? 156 : 162, a);
+      var a = gAng(v), p1 = pol(172, a), p2 = pol(major ? 142 : half ? 154 : 160, a);
       var hot = v >= redFrom - 1e-9;
       s += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) +
-        '" stroke="' + (hot && !major ? '#B3121C' : ink) + '" stroke-width="' + (major ? 4.5 : half ? 2.6 : 1.6) + '" stroke-linecap="butt"/>';
+        '" stroke="' + (hot && !major ? '#B3121C' : ink) + '" stroke-width="' + (major ? 8 : half ? 4.5 : 3) + '" stroke-linecap="butt"/>';
       if (major) {
-        var pn = pol(124, a), txt = sc.dp === 2 ? v.toFixed(1) : (sc.max <= 20 ? String(Math.round(v)) : String(Math.round(v)));
-        s += '<text x="' + pn[0].toFixed(1) + '" y="' + (pn[1] + 9).toFixed(1) + '" text-anchor="middle" class="gg-num' + (hot ? ' hot' : '') + '">' + txt + '</text>';
+        var pn = pol(118, a), txt = sc.dp === 2 ? v.toFixed(1) : (sc.max <= 20 ? String(Math.round(v)) : String(Math.round(v)));
+        s += '<text x="' + pn[0].toFixed(1) + '" y="' + (pn[1] + 12).toFixed(1) + '" text-anchor="middle" class="gg-num' + (hot ? ' hot' : '') + '">' + txt + '</text>';
       }
     }
     // Stein mark and the label
-    s += '<image href="' + BASE + 'assets/stein-logo-' + (black ? 'gold' : 'white') + '.png" x="176" y="284" width="48" height="29.8" class="gg-logo' + (black ? '' : ' ink') + '"/>';
-    s += '<text x="200" y="333" text-anchor="middle" class="gg-label">' + esc(GLABEL) + '</text>';
-    s += '<text x="200" y="351" text-anchor="middle" class="gg-unit">' + (GKIND === 'smash' ? '' : 'mph') + '</text>';
+    s += '<image href="' + BASE + 'assets/stein-logo-' + (black ? 'gold' : 'white') + '.png" x="172" y="280" width="56" height="34.8" class="gg-logo' + (black ? '' : ' ink') + '"/>';
+    s += '<text x="200" y="336" text-anchor="middle" class="gg-label">' + esc(GLABEL) + '</text>';
+    s += '<text x="200" y="357" text-anchor="middle" class="gg-unit">' + (GKIND === 'smash' ? '' : 'mph') + '</text>';
     // best-of-session mark
-    if (best != null) { var bp = pol(181, gAng(best)), bi = pol(167, gAng(best));
+    if (best != null) { var bp = pol(182, gAng(best)), bi = pol(160, gAng(best));
       s += '<line id="gg-best" x1="' + bp[0].toFixed(1) + '" y1="' + bp[1].toFixed(1) + '" x2="' + bi[0].toFixed(1) + '" y2="' + bi[1].toFixed(1) + '" class="gg-best"/>'; }
     // needle (outer pointer, its ring rotates around the readout) and the readout
-    s += '<g id="gg-ptr" filter="url(#gg-shadow)"><path d="M 268 200 L 352 196.5 L 362 200 L 352 203.5 Z" fill="url(#gg-needle)"/>' +
-      '<path d="M 132 200 L 112 197 L 112 203 Z" fill="#8f0c14"/>' +
-      '<circle cx="200" cy="200" r="70" fill="none" stroke="url(#gg-chrome)" stroke-width="9"/><circle cx="270" cy="200" r="6" fill="#E3262E"/></g>' +
+    s += '<g id="gg-ptr" filter="url(#gg-shadow)"><path d="M 266 200 L 350 192 L 366 200 L 350 208 Z" fill="url(#gg-needle)" stroke="#5e070c" stroke-width="1.5"/>' +
+      '<path d="M 134 200 L 110 193 L 110 207 Z" fill="#8f0c14"/>' +
+      '<circle cx="200" cy="200" r="70" fill="none" stroke="url(#gg-chrome)" stroke-width="9"/><circle cx="270" cy="200" r="9" fill="#E3262E" stroke="#5e070c" stroke-width="1.5"/></g>' +
       '<circle cx="200" cy="200" r="64" class="gg-disc"/>' +
-      '<text id="gg-read" x="200" y="214" text-anchor="middle" class="gg-read">' + (gs.has ? gs.shown.toFixed(sc.dp) : '—') + '</text>' +
-      '<text id="gg-note" x="200" y="240" text-anchor="middle" class="gg-note">' + (best != null ? 'Best ' + best.toFixed(sc.dp) : '') + '</text>';
+      '<text id="gg-read" x="200" y="217" text-anchor="middle" class="gg-read">' + (gs.has ? gs.shown.toFixed(sc.dp) : '—') + '</text>' +
+      '<text id="gg-note" x="200" y="244" text-anchor="middle" class="gg-note">' + (best != null ? 'Best ' + best.toFixed(sc.dp) : '') + '</text>';
     root.innerHTML = s + '</svg>';
     gNeedle();
   }
