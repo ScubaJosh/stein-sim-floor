@@ -95,7 +95,7 @@
     root.innerHTML =
       '<div class="pv-label pv-path"><span class="k">Club path</span><span class="v">—</span><span class="d"></span></div>' +
       '<div class="pv-label pv-face"><span class="k">Face angle</span><span class="v">—</span><span class="d"></span></div>' +
-      '<div class="pv-foot"><span class="pv-ftp"></span><span class="pv-aoa"></span></div>' +
+      '<div class="pv-foot"><span class="pv-ftp"></span><span class="pv-aoa"></span><span class="pv-fin"></span></div>' +
       '<div class="pv-none">Waiting for club data</div>';
     var svg = el('svg', { viewBox: '0 0 600 400', class: 'pv-svg', preserveAspectRatio: 'xMidYMid meet' });
     root.insertBefore(svg, root.firstChild);
@@ -114,12 +114,15 @@
     this.pathLine = el('line', { class: 'pv-pathline' }, f);
     this.normLine = el('line', { class: 'pv-normline', opacity: 0 }, f);             // where the face pointed
     this.ballLine = el('line', { class: 'pv-ballline' }, f);
+    this.flight = el('path', { class: 'pv-flight', opacity: 0 }, f);                 // ball flight, shape only (not to scale)
+    this.fdot = el('circle', { r: 7, class: 'pv-fdot', opacity: 0 }, f);
     this.club = el('g', { class: 'pv-club' }, f);
     this.faceLine = el('line', { class: 'pv-faceline', filter: 'url(#pv-glow)' }, f);
     this.ball = el('circle', { cx: IX + 17, cy: IY, r: 13, class: 'pv-ball' }, f);
     this.ballImg = ballArt(this.ball, f);
     // the wedge's label sits outside the mirror and is turned back upright, so it always reads from your stance
     this.wlab = el('text', { class: 'pv-wlab', 'text-anchor': 'middle', 'dominant-baseline': 'middle', opacity: 0 }, this.g);
+
     this.drawHead('iron');
     this.club.setAttribute('opacity', '0');
     var self = this;
@@ -189,6 +192,32 @@
     this.ballLine.setAttribute('x1', IX + 17); this.ballLine.setAttribute('y1', IY);
     this.ballLine.setAttribute('x2', IX + 17 + Math.cos(dth) * 210); this.ballLine.setAttribute('y2', IY + Math.sin(dth) * 210);
     this.ball.setAttribute('cx', IX + 17); this.ball.setAttribute('cy', IY); syncBall(this.ball, this.ballImg);
+    // Ball flight (opts.flight): starts on the real start line, bends by the real curve, ends with the real
+    // offline. Squeezed into the tile, so the shape is true but the distances are not to scale.
+    var flightOn = !!this.opts.flight && (data.curveM != null || data.offlineM != null);
+    if (flightOn) {
+      var x0 = IX + 17, L = 580 - x0, sl = Math.tan(dth);
+      var curveYd = data.curveM != null ? data.curveM * 1.09361 : 0;
+      var bend = Math.max(-70, Math.min(70, curveYd * 4));
+      var ey = Math.max(30, Math.min(370, IY + L * sl + bend));
+      var cx1 = x0 + L * 0.55, cy1 = IY + L * 0.55 * sl;
+      this.flight.setAttribute('d', 'M' + x0 + ' ' + IY + ' Q' + cx1.toFixed(1) + ' ' + cy1.toFixed(1) + ' 580 ' + ey.toFixed(1));
+      var offYd = data.offlineM != null ? data.offlineM * 1.09361 : null;
+      this.fdot.setAttribute('cx', 580); this.fdot.setAttribute('cy', ey.toFixed(1));
+      this.root.querySelector('.pv-fin').textContent = offYd == null ? '' : 'Finish ' + (Math.abs(offYd) < 0.5 ? 'on line' : Math.round(Math.abs(offYd)) + ' yds ' + ((offYd > 0) !== lh ? 'R' : 'L'));
+      var flen = this.flight.getTotalLength ? this.flight.getTotalLength() : 320;
+      this.flight.style.strokeDasharray = flen; this.flight.style.strokeDashoffset = flen; this.flight.style.transition = '';
+    }
+    if (!flightOn) this.root.querySelector('.pv-fin').textContent = '';
+    var flight = this.flight, flab = this.fdot, fin = this.root.querySelector('.pv-fin');
+    function flightShow(on, animate) {
+      if (!flightOn) { flight.setAttribute('opacity', '0'); flab.setAttribute('opacity', '0'); return; }
+      flight.setAttribute('opacity', on ? '1' : '0'); flab.setAttribute('opacity', '0'); fin.style.opacity = on ? '' : '0';
+      if (!on) { flight.style.transition = ''; flight.style.strokeDashoffset = flight.style.strokeDasharray; return; }
+      flight.style.transition = animate ? 'stroke-dashoffset 1.1s ease-out' : '';
+      void flight.getBoundingClientRect(); flight.style.strokeDashoffset = 0;
+      setTimeout(function () { flab.setAttribute('opacity', '1'); fin.style.opacity = '1'; }, animate ? 1000 : 0);
+    }
 
     // the face-to-path wedge: between the path direction and the direction the face pointed
     var WR = 190;
@@ -200,7 +229,8 @@
     // label past the wedge's end; a thin wedge pushes it off to its own side so it never sits on the lines
     var mid = (pth + fth) / 2, lx = IX + Math.cos(mid) * (WR + 52), ly = IY + Math.sin(mid) * (WR + 52);
     var thin = Math.abs(fth - pth) < rad(12);
-    if (thin) ly += (fth > pth ? 1 : -1) * 30;
+    var away = fth > pth ? 1 : -1;
+    if (thin) ly += (lh ? -away : away) * 30;
     if (lh) ly = 400 - ly;
     this.wlab.setAttribute('x', lx.toFixed(1)); this.wlab.setAttribute('y', ly.toFixed(1));
     this.wlab.setAttribute('transform', 'rotate(' + (-ROT) + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')');
@@ -218,12 +248,12 @@
       self.faceLine.setAttribute('opacity', o); self.ballLine.setAttribute('opacity', o);
       self.normLine.setAttribute('opacity', on && wedgeOn ? '1' : '0');
       self.wedge.setAttribute('opacity', on && wedgeOn ? '1' : '0');
-      self.wlab.setAttribute('opacity', on && wedgeOn ? '1' : '0');
+      self.wlab.setAttribute('opacity', on && wedgeOn && !flightOn ? '1' : '0');   // with the flight on, the gap is in the caption
     }
     function hold() {                                      // the finished picture: head at impact, every line drawn
       club.setAttribute('opacity', '1'); place(0, 1);
       self.pathLine.style.transition = ''; self.pathLine.style.strokeDashoffset = 0;
-      impactLines(true); self.root.classList.add('done');
+      impactLines(true); self.root.classList.add('done'); flightShow(true, false);
     }
     cancelAnimationFrame(this.raf); clearTimeout(this.tmo);
     this.pathLine.style.transition = '';
@@ -235,7 +265,7 @@
     function swing() {
       n++;
       var t0 = performance.now();
-      impactLines(false); club.setAttribute('opacity', '1');
+      impactLines(false); club.setAttribute('opacity', '1'); flightShow(false);
       self.pathLine.style.transition = ''; self.pathLine.style.strokeDashoffset = len;
       function frame(now) {
         var t = Math.min(1, (now - t0) / DUR);
@@ -246,7 +276,7 @@
         if (t < 1) { self.raf = requestAnimationFrame(frame); return; }
         // impact: path continues through, face line lights up, ball starts its line
         self.pathLine.style.transition = 'stroke-dashoffset .5s ease-out'; self.pathLine.style.strokeDashoffset = 0;
-        impactLines(true); self.root.classList.add('done');
+        impactLines(true); self.root.classList.add('done'); flightShow(true, true);
         var last = loops > 0 && n >= loops;
         if (!slow) return;                                 // the quick version stops at impact
         // slow motion: pause on impact, follow through and fade, then go again (or hold on impact)
@@ -260,7 +290,7 @@
             self.tmo = setTimeout(swing, 600);
           }
           self.raf = requestAnimationFrame(thru);
-        }, 900);
+        }, flightOn ? 1900 : 900);
       }
       self.raf = requestAnimationFrame(frame);
     }

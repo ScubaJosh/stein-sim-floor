@@ -424,3 +424,8 @@ body.preview-bg{background:#000}
 .av-lowtri{fill:#D9B46A}
 .av-divot{fill:#9a6b3f;stroke:#c99a62;stroke-width:1.5}
 .pv-foot .av-lowtxt{color:#D9B46A}
+.pv-flight{fill:none;stroke:#6FB7FF;stroke-width:4;stroke-linecap:round;transition:opacity .3s}
+.pv-fdot{fill:#6FB7FF;transition:opacity .3s}
+.pv-foot .pv-fin{color:#6FB7FF;transition:opacity .3s}
+.pv-foot span{white-space:nowrap}.pv-foot span:empty{display:none}
+.t-pathview .pv-foot{gap:3.5vw;font-size:4.2vh}

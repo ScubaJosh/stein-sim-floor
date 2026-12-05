@@ -456,8 +456,8 @@
      looping ?loops= times (default 3, 0 = forever) at ?slowmo= seconds a swing (default 2.6),
      swingattack = the side view (attack angle, dynamic loft, launch). */
   var VIEWS = [['d-path', 'PathView', {}],
-               ['d-swpath', 'PathView', { mode: 'still' }],
-               ['d-swmotion', 'PathView', { dur: SF.num('slowmo', 2.6), loops: SF.num('loops', 3) }],
+               ['d-swpath', 'PathView', { mode: 'still', flight: SF.params.get('flight') === '1' }],
+               ['d-swmotion', 'PathView', { dur: SF.num('slowmo', 2.6), loops: SF.num('loops', 3), flight: SF.params.get('flight') !== '0' }],
                ['d-swattack', 'AttackView', { dur: SF.num('slowmo', 2.6), loops: SF.num('loops', 3), mode: SF.params.get('still') === '1' ? 'still' : null }]];
   var views = [], pathShown = null;
   function makeViews() {
@@ -475,7 +475,9 @@
     var pl = player(d.playerId);
     var dir = (d.measured && d.measured.directionDeg != null) ? d.measured.directionDeg : (d.directionDeg != null ? d.directionDeg : st.lastDir);
     var data = { club: pl.club, hand: pl.hand, pathDeg: c.pathDeg, faceDeg: c.faceAngleDeg, attackDeg: c.attackAngleDeg,
-      loftDeg: c.dynamicLoftDeg, launchDeg: d.launchAngleDeg != null ? d.launchAngleDeg : st.lastLaunch, directionDeg: dir };
+      loftDeg: c.dynamicLoftDeg, launchDeg: d.launchAngleDeg != null ? d.launchAngleDeg : st.lastLaunch, directionDeg: dir,
+      curveM: d.curveM != null ? d.curveM : (d.projected && d.projected.curveM != null ? d.projected.curveM : st.lastCurve),
+      offlineM: d.offlineM != null ? d.offlineM : (d.projected && d.projected.offlineM != null ? d.projected.offlineM : st.lastOff) };
     views.forEach(function (v) { v.view.show(data); });
   }
 
@@ -562,7 +564,7 @@
           break;
         case 'shot.launched':
           rs.game = false; rs.lmArmed = false; setReady(false);   // ball is struck: the ring goes away immediately
-          st.lastDir = d.directionDeg; st.lastLaunch = d.launchAngleDeg; pathFrom(d);
+          st.lastDir = d.directionDeg; st.lastLaunch = d.launchAngleDeg; st.lastCurve = d.projected && d.projected.curveM; st.lastOff = d.projected && d.projected.offlineM; pathFrom(d);
           st.lastSide = d.sideSpinRpm;
           var pl = player(d.playerId), putt = pl.club === 'Putter';
           var sh = putt ? null : SF.shotShape(d.directionDeg, d.sideSpinRpm, pl.hand, d.projected && d.projected.offlineM);

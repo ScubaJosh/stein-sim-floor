@@ -4,7 +4,7 @@
 - Golf ball: Joshua's ball picture (`assets/art/ball.png`) replaces the plain white circle on `path`, `swingpath`, `swingmotion` and `swingattack`. `ballart=0` brings back the circle.
 - Swing tiles, for the Swing dashboard (each its own source, placed independently):
   - `swingpath`: still top view with club path, face line, face direction and the face-to-path gap shaded and labelled.
-  - `swingmotion`: the same in slow motion, looping `loops=3` times (0 = forever) at `slowmo=2.6` seconds a swing, then holding on impact.
+  - `swingmotion`: the same in slow motion, looping `loops=3` times (0 = forever) at `slowmo=2.6` seconds a swing, then holding on impact. After impact the ball flight draws itself: starts on the real start line, bends by the real curve, ends with "Finish 12 yds R" in the caption (shape only, not to scale). `flight=0` hides it; `flight=1` adds it to `swingpath`.
   - `swingattack`: side view of attack angle, dynamic loft, shaft lean and launch, with drawn heads until the side-view photos arrive.
 - Low point: an estimate of where the bottom of the swing is, ahead of the ball (attack down) or behind it (up), from the attack angle and typical swing radius and plane for each club. Shown on `swingattack` (marker, divot for irons) and as the `lowpoint` tile. `units=cm` for centimetres, `height=` (your height in inches, or cm) tunes it.
 
