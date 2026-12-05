@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (next version)
+- Test keys: Shift + 1–9 fakes a driver with the same nine shapes as 1–9 (about 150 mph ball speed, 3° up, teed, 260 yds out), on every tile page, so the swing tiles, gauges and the rest can be shown with a driver.
 - Golf ball: Joshua's ball picture (`assets/art/ball.png`) replaces the plain white circle on `path`, `swingpath`, `swingmotion` and `swingattack`. `ballart=0` brings back the circle.
 - Swing tiles, for the Swing dashboard (each its own source, placed independently):
   - `swingpath`: still top view with club path, face line, face direction and the face-to-path gap shaded and labelled.

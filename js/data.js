@@ -414,37 +414,53 @@
   }
 
   /* Test keys (OBS: right-click the source → Interact, click inside, press a key).
-     Fakes a shot on THIS source only, so you can check layout without hitting a ball. */
+     Fakes a shot on THIS source only, so you can check layout without hitting a ball.
+     1-9 = a 7-iron with that shape, Shift + 1-9 = a driver with the same shape. */
   // [start direction, side spin, club path, face angle]  (right-handed)
   var TEST_SHOTS = {
     '1': [0, 0, 0.2, 0.1], '2': [1, 700, -1.8, 1.3], '3': [-1, -700, 2.6, -0.8], '4': [0.5, 2000, -4.5, 2.0], '5': [-0.5, -2000, 4.8, -2.2],
     '6': [4, 100, 3.6, 4.2], '7': [-4, -100, -3.8, -4.3], '8': [4, -800, 6.2, 3.1], '9': [-4, 800, -6.0, -2.9]
   };
   var testN = 0;
-  function testShot(dir, side, cpath, cface) {
-    var h = SF.data.handle, id = 'test' + (++testN), r = function (a, b) { return a + Math.random() * (b - a); };
+  /* club: 'Iron7' (keys 1-9) or 'Driver' (Shift + 1-9): the same nine shapes, driver numbers
+     (about 150 mph ball speed, 3° up, 13° loft, teed up, 260 yds out). */
+  var TEST_CLUB = {
+    Iron7:  { dist: 150, ball: [50, 56], launch: [15, 20], back: [5800, 7000], carry: [130, 138], total: [132, 141], apex: [24, 30], desc: [44, 50],
+              speed: [38, 42], smash: [1.33, 1.38], attack: [-4.5, -2], loft: [24, 28], spinDiv: 1, lie: 'Green' },
+    Driver: { dist: 260, ball: [66, 70], launch: [11, 14], back: [2300, 2900], carry: [228, 245], total: [250, 268], apex: [30, 36], desc: [36, 40],
+              speed: [45, 47.5], smash: [1.46, 1.49], attack: [2, 4], loft: [12, 15], spinDiv: 1.6, lie: 'Fairway' }
+  };
+  function testShot(dir, side, cpath, cface, clubName) {
+    var h = SF.data.handle, id = 'test' + (++testN), r = function (a) { return a[0] + Math.random() * (a[1] - a[0]); };
+    var club = clubName || 'Iron7', T = TEST_CLUB[club], sideS = side / T.spinDiv;
     if (!st.hole) h('hole.started', { holeNumber: 7, par: 4, yards: 412, playerIds: [1] });
     // A separate pretend player, so a live round can't overwrite the test shot (e.g. switch it to a putter).
     if (!player(99).name) h('player.joined', { playerId: 99, name: 'Test', handedness: 'RH' });
-    h('shot.initialized', { shotId: id, playerId: 99, strokeNumber: 1 + (testN % 3), club: 'Iron7', distanceToHoleM: 150 });
+    h('shot.initialized', { shotId: id, playerId: 99, strokeNumber: 1 + (testN % 3), club: club, distanceToHoleM: T.dist });
     h('shot.ready_changed', { shotId: id, playerId: 99, ready: true });
     if (rs.lmKnown) setTimeout(function () { h('launch_monitor.armed', { name: 'Test', connected: true, armed: true, readyState: 'BallDetected' }); }, 500);
+    var far = T.dist / 150;                           // offline and curve grow with the distance
     setTimeout(function () {
-      var back = Math.round(r(5800, 7000));
-      h('shot.launched', { shotId: id, playerId: 99, ballSpeedMs: r(50, 56), launchAngleDeg: r(15, 20), directionDeg: dir, backSpinRpm: back, sideSpinRpm: side,
-        measured: { totalSpinRpm: Math.round(Math.sqrt(back * back + side * side)), spinAxisDeg: Math.atan2(side, back) * 180 / Math.PI },
-        projected: { carryM: r(130, 138), apexM: r(25, 30), offlineM: dir * 2.2 + side / 160, curveM: side / 180, descentAngleDeg: r(44, 50) },
+      var back = Math.round(r(T.back));
+      h('shot.launched', { shotId: id, playerId: 99, ballSpeedMs: r(T.ball), launchAngleDeg: r(T.launch), directionDeg: dir, backSpinRpm: back, sideSpinRpm: sideS,
+        measured: { totalSpinRpm: Math.round(Math.sqrt(back * back + sideS * sideS)), spinAxisDeg: Math.atan2(sideS, back) * 180 / Math.PI },
+        projected: { carryM: r(T.carry), apexM: r(T.apex), offlineM: (dir * 2.2 + side / 160) * far, curveM: side / 180 * far, descentAngleDeg: r(T.desc) },
         powerPct: 100, spinPct: 100 });
       setTimeout(function () {
+        var wild = Math.abs(dir) > 3 || Math.abs(side) > 1500;
         h('shot.completed', { shotId: id, playerId: 99, strokeNumber: 1,
-          club: { headSpeedMs: r(38, 42), smashFactor: r(1.33, 1.38), attackAngleDeg: r(-4.5, -2), pathDeg: cpath, faceAngleDeg: cface, dynamicLoftDeg: r(24, 28), impactPointXMm: r(-8, 8), impactPointYMm: r(-5, 5) }, outcome: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'InPlay' : 'Green', isPutt: false,
-          carryM: r(128, 136), totalM: r(132, 141), apexM: r(24, 30), startDistToHoleM: 150, endDistToHoleM: r(3, 25),
-          offlineM: dir * 2.2 + side / 160, descentAngleDeg: r(44, 50), lie: Math.abs(dir) > 3 || Math.abs(side) > 1500 ? 'Rough' : 'Green' });
+          club: { headSpeedMs: r(T.speed), smashFactor: r(T.smash), attackAngleDeg: r(T.attack), pathDeg: cpath, faceAngleDeg: cface, dynamicLoftDeg: r(T.loft), impactPointXMm: r([-8, 8]), impactPointYMm: r([-5, 5]) },
+          outcome: wild ? 'InPlay' : (club === 'Driver' ? 'InPlay' : 'Green'), isPutt: false,
+          carryM: r(T.carry) - 2, totalM: r(T.total), apexM: r(T.apex), startDistToHoleM: T.dist, endDistToHoleM: club === 'Driver' ? r([120, 150]) : r([3, 25]),
+          offlineM: (dir * 2.2 + side / 160) * far, descentAngleDeg: r(T.desc), lie: wild ? 'Rough' : T.lie });
       }, 1600);
     }, 1500);
   }
   window.addEventListener('keydown', function (e) {
     var k = e.key.toLowerCase();
+    // Shift + 1-9 (e.key would be "!", "@"…, so read the key's position instead): the driver versions
+    var dg = /^Digit([1-9])$/.exec(e.code || '') || /^Numpad([1-9])$/.exec(e.code || '');
+    if (e.shiftKey && dg) { var t = TEST_SHOTS[dg[1]]; testShot(t[0], t[1], t[2], t[3], 'Driver'); return; }
     if (TEST_SHOTS[k]) testShot(TEST_SHOTS[k][0], TEST_SHOTS[k][1], TEST_SHOTS[k][2], TEST_SHOTS[k][3]);
     if (k === 'r') setReady(!($('d-ready') && $('d-ready').classList.contains('on')));
   });
