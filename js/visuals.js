@@ -71,8 +71,12 @@
   function rad(d) { return d * Math.PI / 180; }
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
-  function PathView(root) {
+  /* opts.mode: 'motion' (default; the head swings in) or 'still' (impact drawn at once).
+     opts.dur: seconds for the head to reach impact. opts.loops: how many times the swing plays
+     (0 = forever), then it holds on impact. opts.wedge: shade and label the face-to-path gap. */
+  function PathView(root, opts) {
     this.root = root;
+    this.opts = opts || {};
     root.innerHTML =
       '<div class="pv-label pv-path"><span class="k">Club path</span><span class="v">—</span><span class="d"></span></div>' +
       '<div class="pv-label pv-face"><span class="k">Face angle</span><span class="v">—</span><span class="d"></span></div>' +
@@ -91,11 +95,15 @@
     el('line', { x1: 0, y1: IY, x2: 600, y2: IY, class: 'pv-target' }, f);              // target line
     el('line', { x1: IX, y1: 20, x2: IX, y2: 380, class: 'pv-square' }, f);              // square-face line
     el('circle', { cx: IX, cy: IY, r: 26, class: 'pv-cross-ring' }, f);                  // impact cross
+    this.wedge = el('path', { class: 'pv-wedge', opacity: 0 }, f);                   // face-to-path gap, shaded
     this.pathLine = el('line', { class: 'pv-pathline' }, f);
+    this.normLine = el('line', { class: 'pv-normline', opacity: 0 }, f);             // where the face pointed
     this.ballLine = el('line', { class: 'pv-ballline' }, f);
     this.club = el('g', { class: 'pv-club' }, f);
     this.faceLine = el('line', { class: 'pv-faceline', filter: 'url(#pv-glow)' }, f);
     this.ball = el('circle', { cx: IX + 17, cy: IY, r: 13, class: 'pv-ball' }, f);
+    // the wedge's label sits outside the mirror and is turned back upright, so it always reads from your stance
+    this.wlab = el('text', { class: 'pv-wlab', 'text-anchor': 'middle', 'dominant-baseline': 'middle', opacity: 0 }, this.g);
     this.drawHead('iron');
     this.club.setAttribute('opacity', '0');
     var self = this;
@@ -166,27 +174,224 @@
     this.ballLine.setAttribute('x2', IX + 17 + Math.cos(dth) * 210); this.ballLine.setAttribute('y2', IY + Math.sin(dth) * 210);
     this.ball.setAttribute('cx', IX + 17); this.ball.setAttribute('cy', IY);
 
-    // animate: head swings in along the path, face rotating to its impact angle; path line draws behind it
-    cancelAnimationFrame(this.raf);
-    var t0 = performance.now(), DUR = 900;
-    var club = this.club; club.setAttribute('opacity', '1');
-    function frame(now) {
-      var t = Math.min(1, (now - t0) / DUR), e = ease(t);
-      var dist = (1 - e) * BACK;                          // distance still to travel to impact
+    // the face-to-path wedge: between the path direction and the direction the face pointed
+    var WR = 190;
+    this.normLine.setAttribute('x1', IX); this.normLine.setAttribute('y1', IY);
+    this.normLine.setAttribute('x2', IX + ux * WR); this.normLine.setAttribute('y2', IY + uy * WR);
+    var sweep = fth > pth ? 1 : 0;
+    this.wedge.setAttribute('d', 'M' + IX + ' ' + IY + ' L' + (IX + cx * WR).toFixed(1) + ' ' + (IY + cy * WR).toFixed(1) +
+      ' A' + WR + ' ' + WR + ' 0 0 ' + sweep + ' ' + (IX + ux * WR).toFixed(1) + ' ' + (IY + uy * WR).toFixed(1) + ' Z');
+    var mid = (pth + fth) / 2, lx = IX + Math.cos(mid) * (WR + 34), ly = IY + Math.sin(mid) * (WR + 34);
+    if (lh) ly = 400 - ly;
+    this.wlab.setAttribute('x', lx.toFixed(1)); this.wlab.setAttribute('y', ly.toFixed(1));
+    this.wlab.setAttribute('transform', 'rotate(' + (-ROT) + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')');
+    this.wlab.textContent = Math.abs(ftp).toFixed(1) + '°' + (Math.abs(ftp) < 0.05 ? '' : (ftp > 0 ? ' R' : ' L'));
+    var wedgeOn = this.opts.wedge !== false && Math.abs(ftp) >= 0.05;
+
+    var club = this.club;
+    function place(dist, e) {                              // dist: + before impact, - after
       var hx = IX - 2 - cx * dist, hy = IY - cy * dist;
-      var rot = faceDegShown * (0.35 + 0.65 * e);         // face squares/opens/closes into impact
+      var rot = faceDegShown * (0.35 + 0.65 * Math.min(1, e));   // face squares/opens/closes into impact
       club.setAttribute('transform', 'translate(' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ') rotate(' + rot.toFixed(2) + ')');
-      self.pathLine.style.strokeDashoffset = (len - (BACK - dist) - (t === 1 ? THRU : 0)).toFixed(1);
-      if (t < 1) { self.raf = requestAnimationFrame(frame); return; }
-      // impact: path continues through, face line lights up, ball starts its line
-      self.pathLine.style.transition = 'stroke-dashoffset .5s ease-out'; self.pathLine.style.strokeDashoffset = 0;
-      self.faceLine.setAttribute('opacity', '1'); self.ballLine.setAttribute('opacity', '1');
-      self.root.classList.add('done');
-      setTimeout(function () { self.pathLine.style.transition = ''; }, 600);
     }
+    function impactLines(on) {
+      var o = on ? '1' : '0';
+      self.faceLine.setAttribute('opacity', o); self.ballLine.setAttribute('opacity', o);
+      self.normLine.setAttribute('opacity', on && wedgeOn ? '1' : '0');
+      self.wedge.setAttribute('opacity', on && wedgeOn ? '1' : '0');
+      self.wlab.setAttribute('opacity', on && wedgeOn ? '1' : '0');
+    }
+    function hold() {                                      // the finished picture: head at impact, every line drawn
+      club.setAttribute('opacity', '1'); place(0, 1);
+      self.pathLine.style.transition = ''; self.pathLine.style.strokeDashoffset = 0;
+      impactLines(true); self.root.classList.add('done');
+    }
+    cancelAnimationFrame(this.raf); clearTimeout(this.tmo);
     this.pathLine.style.transition = '';
-    this.raf = requestAnimationFrame(frame);
+    club.setAttribute('opacity', '1');
+    if (this.opts.mode === 'still') { hold(); return; }
+
+    var DUR = (this.opts.dur || 0.9) * 1000, slow = (this.opts.dur || 0.9) > 1.2;
+    var loops = this.opts.loops == null ? 1 : this.opts.loops, n = 0;
+    function swing() {
+      n++;
+      var t0 = performance.now();
+      impactLines(false); club.setAttribute('opacity', '1');
+      self.pathLine.style.transition = ''; self.pathLine.style.strokeDashoffset = len;
+      function frame(now) {
+        var t = Math.min(1, (now - t0) / DUR);
+        var e = slow ? 1 - Math.pow(1 - t, 3) : ease(t);  // slow motion eases right down into impact
+        var dist = (1 - e) * BACK;
+        place(dist, e);
+        self.pathLine.style.strokeDashoffset = (len - (BACK - dist)).toFixed(1);
+        if (t < 1) { self.raf = requestAnimationFrame(frame); return; }
+        // impact: path continues through, face line lights up, ball starts its line
+        self.pathLine.style.transition = 'stroke-dashoffset .5s ease-out'; self.pathLine.style.strokeDashoffset = 0;
+        impactLines(true); self.root.classList.add('done');
+        var last = loops > 0 && n >= loops;
+        if (!slow) return;                                 // the quick version stops at impact
+        // slow motion: pause on impact, follow through and fade, then go again (or hold on impact)
+        self.tmo = setTimeout(function () {
+          if (last) { hold(); return; }
+          var t1 = performance.now(), FT = DUR * 0.6;
+          function thru(now) {
+            var u = Math.min(1, (now - t1) / FT);
+            place(-u * THRU * 0.8, 1); club.setAttribute('opacity', (1 - u).toFixed(2));
+            if (u < 1) { self.raf = requestAnimationFrame(thru); return; }
+            self.tmo = setTimeout(swing, 600);
+          }
+          self.raf = requestAnimationFrame(thru);
+        }, 900);
+      }
+      self.raf = requestAnimationFrame(frame);
+    }
+    swing();
   };
 
-  SF.visual = { PathView: PathView, headFor: headFor };
+
+  /* ---------- side view: angle of attack and dynamic loft (show=swingattack) ----------
+     Seen from the toe end, standing across the target line: target to the RIGHT, ground at the bottom.
+     The head comes in along an arc whose slope at the ball is the attack angle (exaggerated like the
+     top view, labels show the real numbers), the face tilted back by the dynamic loft, then the ball
+     leaves at the launch angle. These heads are drawn stand-ins until Joshua's side-view photos arrive.
+     Toe-view profiles: face centre at (0,0), face along x = 0, body behind (negative x), sole at +y. */
+  var SIDE = {
+    driver: { body: 'M0 -30 Q 5 0 1 28 L -14 33 Q -96 36 -118 16 Q -132 -10 -96 -30 Q -50 -46 0 -30 Z', fill: 'url(#av-black)', trim: 'M -110 -6 Q -60 -30 -6 -26', hosel: [-18, -26], h: 30 },
+    wood:   { body: 'M0 -22 Q 4 0 1 22 L -12 26 Q -78 28 -96 12 Q -106 -8 -76 -22 Q -40 -34 0 -22 Z', fill: 'url(#av-black)', trim: 'M -88 -4 Q -48 -22 -6 -19', hosel: [-14, -20], h: 22 },
+    hybrid: { body: 'M0 -20 Q 4 0 1 21 L -10 24 Q -60 26 -74 10 Q -80 -8 -56 -19 Q -28 -28 0 -20 Z', fill: 'url(#av-black)', trim: 'M -68 -4 Q -36 -19 -6 -17', hosel: [-12, -18], h: 21 },
+    iron:   { body: 'M0 -24 L 1 22 Q -2 28 -12 28 L -22 26 Q -26 2 -14 -22 Z', fill: 'url(#av-steel)', hosel: [-10, -22], h: 24 },
+    wedge:  { body: 'M0 -27 L 1 24 Q -3 30 -15 30 L -26 27 Q -30 0 -16 -25 Z', fill: 'url(#av-steel)', hosel: [-11, -25], h: 27 },
+    putter: { body: 'M0 -14 L 0 14 L -30 14 L -30 -14 Z', fill: 'url(#av-steel)', hosel: [-15, -14], h: 14 }
+  };
+  var GY = 300, BX = 330, BR = 20;                // ground line and ball in the side frame (viewBox 600 x 400)
+  // static loft per head: the shaft leans forward by (static - dynamic loft), so hands-ahead shows as it does
+  var STATIC = { driver: 10.5, wood: 15, hybrid: 21, iron: 34, wedge: 52, putter: 3 };
+
+  function AttackView(root, opts) {
+    this.root = root; this.opts = opts || {};
+    root.innerHTML =
+      '<div class="pv-label pv-path"><span class="k">Attack</span><span class="v">—</span></div>' +
+      '<div class="pv-label pv-face"><span class="k">Dynamic loft</span><span class="v">—</span></div>' +
+      '<div class="pv-foot"><span class="av-launch"></span></div>' +
+      '<div class="pv-none">Waiting for club data</div>';
+    var svg = el('svg', { viewBox: '0 0 600 400', class: 'pv-svg', preserveAspectRatio: 'xMidYMid meet' });
+    root.insertBefore(svg, root.firstChild);
+    el('defs', {}, svg).innerHTML =
+      '<linearGradient id="av-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e6ea"/><stop offset=".55" stop-color="#a3a9b2"/><stop offset="1" stop-color="#6c727c"/></linearGradient>' +
+      '<linearGradient id="av-black" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3c40"/><stop offset=".6" stop-color="#16171a"/><stop offset="1" stop-color="#050506"/></linearGradient>' +
+      '<filter id="av-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+    var SROT = { right: 0, left: 180, up: -90, down: 90 }[TARGET] || 0;
+    // turning a side view upside down would put the ground on top, so left mirrors instead of turning
+    var tf = TARGET === 'left' ? 'translate(600 0) scale(-1 1)' : 'rotate(' + SROT + ' 300 200)';
+    this.g = el('g', { transform: tf }, svg);
+    var g = this.g;
+    el('line', { x1: 20, y1: GY, x2: 580, y2: GY, class: 'av-ground' }, g);
+    this.arc = el('path', { class: 'pv-pathline av-arc' }, g);
+    this.launchLine = el('line', { class: 'pv-ballline', opacity: 0 }, g);
+    this.tee = el('line', { class: 'av-tee', opacity: 0 }, g);
+    this.club = el('g', { class: 'av-club' }, g);
+    this.shaft = el('line', { class: 'av-shaft' }, this.club);
+    this.head = el('g', {}, this.club);
+    this.loftLine = el('line', { class: 'pv-faceline', filter: 'url(#av-glow)', opacity: 0 }, g);
+    this.ball = el('circle', { cx: BX, cy: GY - BR, r: BR, class: 'pv-ball' }, g);
+  }
+  AttackView.prototype.drawHead = function (kind) {
+    if (this.kind === kind) return;
+    this.kind = kind;
+    var h = SIDE[kind], c = this.head; c.innerHTML = '';
+    this.sc = kind === 'driver' ? 1.5 : 1.5 * BR / h.h;   // face half again as tall as the ball; driver teed
+    c = el('g', { transform: 'scale(' + this.sc.toFixed(3) + ')' }, c);
+    el('path', { d: h.body, fill: h.fill, class: 'av-head' }, c);
+    if (h.trim) el('path', { d: h.trim, class: 'av-trim' }, c);
+    el('line', { x1: 0.5, y1: -h.h + 2, x2: 0.5, y2: h.h - 2, class: 'av-face' }, c);
+  };
+  /* data: { club, attackDeg, loftDeg, launchDeg } */
+  AttackView.prototype.show = function (data) {
+    var self = this, kind = headFor(data.club), h = SIDE[kind];
+    this.drawHead(kind);
+    if (data.attackDeg == null) { this.root.classList.add('nodata'); return; }
+    this.root.classList.remove('nodata');
+    var aoa = data.attackDeg, loft = data.loftDeg;
+    this.root.querySelector('.pv-path .v').textContent = Math.abs(aoa).toFixed(1) + '° ' + (Math.abs(aoa) < 0.05 ? 'Level' : aoa > 0 ? 'Up' : 'Down');
+    this.root.querySelector('.pv-face .v').textContent = loft == null ? '—' : loft.toFixed(1) + '°';
+    this.root.querySelector('.av-launch').textContent = data.launchDeg == null ? '' : 'Launch ' + data.launchDeg.toFixed(1) + '°';
+
+    // the arc: a circle whose slope at impact is the attack angle (up = rising toward the target)
+    var a = rad(aoa * EXAG), R = 900;
+    var teed = kind === 'driver', hh = h.h * this.sc;
+    var by = teed ? GY - hh - 2 : GY - BR;            // driver: ball teed so the face centre meets it
+    this.ball.setAttribute('cy', by.toFixed(1));
+    this.tee.setAttribute('x1', BX); this.tee.setAttribute('x2', BX); this.tee.setAttribute('y1', (by + BR).toFixed(1)); this.tee.setAttribute('y2', GY + 6);
+    this.tee.setAttribute('opacity', teed ? '1' : '0');
+    var ix = BX - BR - 1, iy = by;                    // face meets the back of the ball at its centre height
+    var dy = teed ? 0 : (GY - hh) - by;               // sole on the ground: the ball meets the lower half of the face
+    var ccx = ix - R * Math.sin(a), ccy = iy - R * Math.cos(a);   // centre above, so the arc bottoms out behind the ball when hitting up
+    // a circle centred above: points are (ccx + R sin phi, ccy + R cos phi); at impact phi0 gives (ix, iy)
+    var phi0 = Math.atan2(ix - ccx, iy - ccy);
+    function at(s) {                                  // s = distance along the arc, 0 at impact, + toward the target
+      var phi = phi0 + s / R;
+      return { x: ccx + R * Math.sin(phi), y: ccy + R * Math.cos(phi), ang: a + s / R };
+    }
+    var BACK = 230, THRU = 170, p0 = at(-BACK), p1 = at(THRU);
+    this.arc.setAttribute('d', 'M' + p0.x.toFixed(1) + ' ' + p0.y.toFixed(1) + ' A' + R + ' ' + R + ' 0 0 0 ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1));
+    var len = BACK + THRU;
+    this.arc.style.strokeDasharray = len;
+    // loft line along the face at impact, and the launch line off the ball
+    var L = rad((loft == null ? 0 : loft)), fl = hh + 40 - (teed ? 0 : (GY - hh) - by), down = (GY - iy) / Math.max(0.2, Math.cos(L));
+    this.loftLine.setAttribute('x1', (ix + Math.sin(L) * down).toFixed(1)); this.loftLine.setAttribute('y1', (iy + Math.cos(L) * down).toFixed(1));
+    this.loftLine.setAttribute('x2', (ix - Math.sin(L) * fl).toFixed(1)); this.loftLine.setAttribute('y2', (iy - Math.cos(L) * fl).toFixed(1));
+    var la = rad(data.launchDeg == null ? 0 : data.launchDeg);
+    this.launchLine.setAttribute('x1', BX); this.launchLine.setAttribute('y1', by.toFixed(1));
+    this.launchLine.setAttribute('x2', (BX + Math.cos(la) * 240).toFixed(1)); this.launchLine.setAttribute('y2', (by - Math.sin(la) * 240).toFixed(1));
+    // shaft: from the hosel up toward the hands, leaning forward by static minus dynamic loft (hands ahead)
+    var lean = rad(loft == null ? 0 : Math.max(-15, Math.min(25, STATIC[kind] - loft)));
+    var hs = [h.hosel[0] * this.sc, h.hosel[1] * this.sc], Lr = rad(-(loft == null ? 0 : loft));
+    var hx0 = hs[0] * Math.cos(Lr) - hs[1] * Math.sin(Lr), hy0 = hs[0] * Math.sin(Lr) + hs[1] * Math.cos(Lr);
+    this.shaft.setAttribute('x1', hx0.toFixed(1)); this.shaft.setAttribute('y1', (hy0 + dy).toFixed(1));
+    this.shaft.setAttribute('x2', (hx0 + Math.sin(lean) * 270).toFixed(1)); this.shaft.setAttribute('y2', (hy0 + dy - Math.cos(lean) * 270).toFixed(1));
+    var head = this.head;
+
+    var club = this.club;
+    function place(s) {
+      var p = at(s), tilt = -(loft == null ? 0 : loft);
+      // the head rides the arc with its face laid back by the dynamic loft (loft is measured from vertical)
+      club.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')');
+      head.setAttribute('transform', 'translate(0 ' + dy.toFixed(1) + ') rotate(' + tilt.toFixed(2) + ')');
+    }
+    function lines(on) {
+      var o = on ? '1' : '0';
+      self.loftLine.setAttribute('opacity', loft == null ? '0' : o); self.launchLine.setAttribute('opacity', data.launchDeg == null ? '0' : o);
+    }
+    function hold() { club.setAttribute('opacity', '1'); place(0); self.arc.style.strokeDashoffset = 0; lines(true); self.root.classList.add('done'); }
+    cancelAnimationFrame(this.raf); clearTimeout(this.tmo);
+    this.root.classList.remove('done');
+    if (this.opts.mode === 'still') { hold(); return; }
+    var DUR = (this.opts.dur || 2.6) * 1000, loops = this.opts.loops == null ? 3 : this.opts.loops, n = 0;
+    function swing() {
+      n++; var t0 = performance.now();
+      lines(false); club.setAttribute('opacity', '1'); self.arc.style.strokeDashoffset = len;
+      function frame(now) {
+        var t = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - t, 3), s = -(1 - e) * BACK;
+        place(s); self.arc.style.strokeDashoffset = (len - (BACK + s)).toFixed(1);
+        if (t < 1) { self.raf = requestAnimationFrame(frame); return; }
+        lines(true); self.root.classList.add('done'); self.arc.style.strokeDashoffset = 0;
+        var last = loops > 0 && n >= loops;
+        self.tmo = setTimeout(function () {
+          if (last) { hold(); return; }
+          var t1 = performance.now(), FT = DUR * 0.6;
+          function thru(now) {
+            var u = Math.min(1, (now - t1) / FT);
+            place(u * THRU * 0.8); club.setAttribute('opacity', (1 - u).toFixed(2));
+            if (u < 1) { self.raf = requestAnimationFrame(thru); return; }
+            self.tmo = setTimeout(swing, 600);
+          }
+          self.raf = requestAnimationFrame(thru);
+        }, 900);
+      }
+      self.raf = requestAnimationFrame(frame);
+    }
+    swing();
+  };
+
+  SF.visual = { PathView: PathView, AttackView: AttackView, headFor: headFor };
 })(window.SF = window.SF || {});

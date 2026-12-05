@@ -426,21 +426,35 @@
   /* ---------- path / face view (show=path) ----------
      Club data often arrives a moment after the ball data, so it is drawn from shot.launched when it
      has club data, otherwise from shot.completed. Each shot animates once. */
-  var pathView = null, pathShown = null;
+  /* Swing tiles: swingpath = the still top view with lines, swingmotion = the same in slow motion,
+     looping ?loops= times (default 3, 0 = forever) at ?slowmo= seconds a swing (default 2.6),
+     swingattack = the side view (attack angle, dynamic loft, launch). */
+  var VIEWS = [['d-path', 'PathView', {}],
+               ['d-swpath', 'PathView', { mode: 'still' }],
+               ['d-swmotion', 'PathView', { dur: SF.num('slowmo', 2.6), loops: SF.num('loops', 3) }],
+               ['d-swattack', 'AttackView', { dur: SF.num('slowmo', 2.6), loops: SF.num('loops', 3), mode: SF.params.get('still') === '1' ? 'still' : null }]];
+  var views = [], pathShown = null;
+  function makeViews() {
+    views = [];
+    if (!SF.visual) return;
+    VIEWS.forEach(function (v) { var e = $(v[0]); if (e) views.push({ kind: v[1], view: new SF.visual[v[1]](e, v[2]) }); });
+  }
   function pathFrom(d) {
-    var pv = $('d-path'); if (!pv || !SF.visual) return;
-    if (!pathView) pathView = new SF.visual.PathView(pv);
+    if (!views.length) makeViews();
+    if (!views.length) return;
     var c = d.club || null;
     if (!c || c.pathDeg == null || c.faceAngleDeg == null) return;
     if (pathShown === d.shotId) return;
     pathShown = d.shotId;
     var pl = player(d.playerId);
-    pathView.show({ club: pl.club, hand: pl.hand, pathDeg: c.pathDeg, faceDeg: c.faceAngleDeg, attackDeg: c.attackAngleDeg,
-      directionDeg: (d.measured && d.measured.directionDeg != null) ? d.measured.directionDeg : (d.directionDeg != null ? d.directionDeg : st.lastDir) });
+    var dir = (d.measured && d.measured.directionDeg != null) ? d.measured.directionDeg : (d.directionDeg != null ? d.directionDeg : st.lastDir);
+    var data = { club: pl.club, hand: pl.hand, pathDeg: c.pathDeg, faceDeg: c.faceAngleDeg, attackDeg: c.attackAngleDeg,
+      loftDeg: c.dynamicLoftDeg, launchDeg: d.launchAngleDeg != null ? d.launchAngleDeg : st.lastLaunch, directionDeg: dir };
+    views.forEach(function (v) { v.view.show(data); });
   }
 
   SF.data = {
-    init: function () { resetAll(); var pv = $('d-path'); if (pv && SF.visual) pathView = new SF.visual.PathView(pv); },
+    init: function () { resetAll(); makeViews(); },
     handle: function (ev, d) {
       var p;
       switch (ev) {
@@ -522,7 +536,7 @@
           break;
         case 'shot.launched':
           rs.game = false; rs.lmArmed = false; setReady(false);   // ball is struck: the ring goes away immediately
-          st.lastDir = d.directionDeg; pathFrom(d);
+          st.lastDir = d.directionDeg; st.lastLaunch = d.launchAngleDeg; pathFrom(d);
           st.lastSide = d.sideSpinRpm;
           var pl = player(d.playerId), putt = pl.club === 'Putter';
           var sh = putt ? null : SF.shotShape(d.directionDeg, d.sideSpinRpm, pl.hand, d.projected && d.projected.offlineM);

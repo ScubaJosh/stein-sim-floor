@@ -410,3 +410,13 @@ body.preview-bg{background:#000}
 /* new best: the dial that set it glows gold and pulses while the rev plays */
 #d-gauge.revving{animation:ggrev .8s ease-in-out 4}
 @keyframes ggrev{0%,100%{filter:none;transform:scale(1)}50%{filter:brightness(1.18) drop-shadow(0 0 2.6vmin rgba(255,196,64,1)) drop-shadow(0 0 .8vmin #fff3c4);transform:scale(.9)}}
+/* swing tiles (2.8): face-to-path wedge, face direction, side view */
+.pv-wedge{fill:#3FE07A;fill-opacity:.18;stroke:#3FE07A;stroke-opacity:.45;stroke-width:1.5;transition:opacity .3s}
+.pv-normline{stroke:#3FE07A;stroke-width:3;stroke-dasharray:10 7;stroke-linecap:round;transition:opacity .3s}
+.pv-wlab{fill:#3FE07A;font-size:26px;font-weight:700;letter-spacing:.04em;transition:opacity .3s}
+.av-ground{stroke:#EEECE2;stroke-opacity:.35;stroke-width:2;stroke-dasharray:6 7}
+.av-head{stroke:#2b2e33;stroke-width:1.5}
+.av-trim{fill:none;stroke:#D9B46A;stroke-width:2.5;stroke-linecap:round}
+.av-face{stroke:#c9ccd1;stroke-width:3;stroke-linecap:round}
+.av-shaft{stroke:#b9bec6;stroke-width:5;stroke-linecap:round}
+.av-tee{stroke:#D9B46A;stroke-width:5;stroke-linecap:round}

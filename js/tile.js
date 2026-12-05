@@ -26,6 +26,9 @@
       shape:  '<div class="t-shape" id="d-shape"><span class="shape-name">—</span></div>',
       tracer: '<div class="t-tracer" id="d-tracer"></div>',
       path:   '<div class="t-pathview" id="d-path"></div>',
+      swingpath:   '<div class="t-pathview" id="d-swpath"></div>',
+      swingmotion: '<div class="t-pathview" id="d-swmotion"></div>',
+      swingattack: '<div class="t-pathview t-attack" id="d-swattack"></div>',
       strike:    '<div class="t-gfx" id="d-strike"></div>',
       spinaxis:  '<div class="t-gfx" id="d-spinaxis"></div>',
       wind:      '<div class="t-gfx" id="d-wind"></div>',
@@ -48,7 +51,7 @@
       skins:       '<div class="t-panel" id="d-skins"></div>',
       lastshot:    '<div class="t-panel" id="d-lastshot"></div>'
     };
-    var GFX = { tracer: 1, path: 1, strike: 1, spinaxis: 1, wind: 1, fairways: 1, gir: 1, scorecard: 1, gauge: 1,
+    var GFX = { tracer: 1, path: 1, swingpath: 1, swingmotion: 1, swingattack: 1, strike: 1, spinaxis: 1, wind: 1, fairways: 1, gir: 1, scorecard: 1, gauge: 1,
                 speeds: 1, distance: 1, flight: 1, spins: 1, delivery: 1, putter: 1, dispersion: 1, session: 1, leaderboard: 1, longdrive: 1, ctp: 1, skins: 1, lastshot: 1 };
     var show = (window.STEIN_TILE || P.get('show') || 'club').toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     var html = show.map(function (k) {

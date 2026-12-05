@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased (next version)
+- Swing tiles, for the Swing dashboard (each its own source, placed independently):
+  - `swingpath`: still top view with club path, face line, face direction and the face-to-path gap shaded and labelled.
+  - `swingmotion`: the same in slow motion, looping `loops=3` times (0 = forever) at `slowmo=2.6` seconds a swing, then holding on impact.
+  - `swingattack`: side view of attack angle, dynamic loft, shaft lean and launch, with drawn heads until the side-view photos arrive.
 
 ## 2.7 — 2026-12-04
 
