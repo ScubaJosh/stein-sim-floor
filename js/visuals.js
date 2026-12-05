@@ -197,7 +197,10 @@
     var sweep = fth > pth ? 1 : 0;
     this.wedge.setAttribute('d', 'M' + IX + ' ' + IY + ' L' + (IX + cx * WR).toFixed(1) + ' ' + (IY + cy * WR).toFixed(1) +
       ' A' + WR + ' ' + WR + ' 0 0 ' + sweep + ' ' + (IX + ux * WR).toFixed(1) + ' ' + (IY + uy * WR).toFixed(1) + ' Z');
-    var mid = (pth + fth) / 2, lx = IX + Math.cos(mid) * (WR + 34), ly = IY + Math.sin(mid) * (WR + 34);
+    // label past the wedge's end; a thin wedge pushes it off to its own side so it never sits on the lines
+    var mid = (pth + fth) / 2, lx = IX + Math.cos(mid) * (WR + 52), ly = IY + Math.sin(mid) * (WR + 52);
+    var thin = Math.abs(fth - pth) < rad(12);
+    if (thin) ly += (fth > pth ? 1 : -1) * 30;
     if (lh) ly = 400 - ly;
     this.wlab.setAttribute('x', lx.toFixed(1)); this.wlab.setAttribute('y', ly.toFixed(1));
     this.wlab.setAttribute('transform', 'rotate(' + (-ROT) + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')');
