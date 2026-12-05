@@ -420,3 +420,7 @@ body.preview-bg{background:#000}
 .av-face{stroke:#c9ccd1;stroke-width:3;stroke-linecap:round}
 .av-shaft{stroke:#b9bec6;stroke-width:5;stroke-linecap:round}
 .av-tee{stroke:#D9B46A;stroke-width:5;stroke-linecap:round}
+.av-lowline{stroke:#D9B46A;stroke-width:2;stroke-dasharray:4 5}
+.av-lowtri{fill:#D9B46A}
+.av-divot{fill:#9a6b3f;stroke:#c99a62;stroke-width:1.5}
+.pv-foot .av-lowtxt{color:#D9B46A}

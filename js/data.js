@@ -138,6 +138,29 @@
     }
   }
 
+  /* ---------- low point (estimate) ----------
+     The club moves on a tilted circle. From the attack angle at the ball, the swing radius and the
+     plane's tilt, the bottom of that circle is: tan(psi) = tan(attack) / sin(plane), distance = R sin(psi).
+     Down = low point ahead of the ball, up = behind it. Pureplay sends neither radius nor plane, so
+     typical values per club are used (radius = lead arm + club, for a 5'10" golfer); ?height= (inches,
+     or cm when over 100) scales the radius. ?units=cm shows centimetres instead of inches. */
+  var LOW = { Driver: [1.80, 48], Wood3: [1.74, 51], Wood5: [1.72, 53], Wood7: [1.70, 54], Hybrid: [1.66, 56],
+              Iron2: [1.68, 55], Iron3: [1.67, 56], Iron4: [1.66, 57], Iron5: [1.64, 58], Iron6: [1.62, 59], Iron7: [1.60, 60],
+              Iron8: [1.58, 61], Iron9: [1.56, 62], Wedge: [1.54, 63] };
+  var HEIGHT_IN = (function () { var h = SF.num('height', 70); return h > 100 ? h / 2.54 : h; })();
+  var UNITS_CM = (SF.params.get('units') || '').toLowerCase() === 'cm';
+  SF.lowPoint = function (club, attackDeg) {
+    if (attackDeg == null || !club || club === 'Putter') return null;
+    var k = LOW[club] || (/^Wood/.test(club) ? LOW.Wood5 : /^Hybrid/.test(club) ? LOW.Hybrid : /Wedge$/.test(club) ? LOW.Wedge : /^Iron/.test(club) ? LOW.Iron7 : null);
+    if (!k) return null;
+    var R = k[0] * HEIGHT_IN / 70, pl = k[1] * Math.PI / 180, a = attackDeg * Math.PI / 180;
+    var psi = Math.atan(Math.tan(a) / Math.sin(pl));
+    var m = -R * Math.sin(psi);                       // + = ahead of the ball (toward the target)
+    var v = UNITS_CM ? m * 100 : m * 39.3701;
+    return { m: m, value: v, unit: UNITS_CM ? 'cm' : 'in', ahead: m > 0,
+             text: (UNITS_CM ? Math.round(Math.abs(v)) : Math.abs(v).toFixed(1)) + ' ' + (UNITS_CM ? 'cm' : 'in') + (Math.abs(v) < 0.05 ? ' at the ball' : m > 0 ? ' ahead' : ' behind') };
+  };
+
   /* ---------- shot shape (from start direction + side spin) ----------
      Start: within ±2° is on line; right of that is a push, left is a pull (right-handed).
      Curve: side spin under 300 rpm is straight, 300-1200 a fade/draw, over 1200 a slice/hook.
@@ -229,7 +252,7 @@
   /* ---------- shot numbers ---------- */
   var CELLS = ['c-speed', 'c-launch', 'c-spin', 'c-dir', 'c-carry', 'c-total', 'c-apex', 'c-left',
                'c-side', 'c-tspin', 'c-roll', 'c-off', 'c-desc', 'c-curve', 'c-raw',
-               'c-cspd', 'c-smash', 'c-aoa', 'c-path', 'c-face', 'c-ftp', 'c-loft', 'c-elev', 'c-liep', 'c-score', 'c-putts'];
+               'c-cspd', 'c-smash', 'c-aoa', 'c-path', 'c-face', 'c-ftp', 'c-loft', 'c-low', 'c-elev', 'c-liep', 'c-score', 'c-putts'];
   function setCell(id, k, v, unit, flash) {
     var c = $(id); if (!c) return;
     c.querySelector('.k').textContent = k;
@@ -252,7 +275,7 @@
     setCell('c-dir', 'Start line', dir == null ? '—' : (Math.abs(dir) < 0.1 ? '0.0' : Math.abs(dir).toFixed(1)), dir == null || Math.abs(dir) < 0.1 ? '°' : ('° ' + (dir > 0 ? 'R' : 'L')), flash);
     ballCells(d, flash);
     var pl = player(d.playerId);
-    clubCells(d.club || null, pl.hand, flash);
+    clubCells(d.club || null, pl.hand, flash, pl.club);
     if (d.powerPct != null) { lieNow.pAt = d.powerPct; lieNow.sAt = d.spinPct; lieCells(); }
   }
   function result(d, flash) {
@@ -270,7 +293,7 @@
     else if (left != null && (d.lie ? d.lie === 'Green' : left < 20)) setCell('c-left', 'To cup', fmt(SF.ft(left)), 'ft', flash);
     else setCell('c-left', 'To pin', fmt(SF.yd(left)), 'yds', flash);
     resultCells(d, flash);
-    if (d.club) clubCells(d.club, player(d.playerId).hand, flash);
+    if (d.club) clubCells(d.club, player(d.playerId).hand, flash, player(d.playerId).club);
   }
   function clearResult() {
     setCell('c-carry', 'Carry', '—'); setCell('c-total', 'Total', '—'); setCell('c-apex', 'Apex', '—'); setCell('c-left', 'To pin', '—');
@@ -289,9 +312,9 @@
     if (v == null || !isFinite(v)) return ['—', ''];
     return [Math.round(Math.abs(v)).toLocaleString('en-US'), unit + (Math.round(v) === 0 ? '' : (v > 0 ? ' R' : ' L'))];
   }
-  function clubCells(c, hand, flash) {
+  function clubCells(c, hand, flash, clubName) {
     var lh = hand === 'LH';
-    if (!c) { ['c-cspd', 'c-smash', 'c-aoa', 'c-path', 'c-face', 'c-ftp', 'c-loft'].forEach(function (id) { var e = $(id); if (e) setCell(id, e.querySelector('.k').textContent, '—'); }); return; }
+    if (!c) { ['c-cspd', 'c-smash', 'c-aoa', 'c-path', 'c-face', 'c-ftp', 'c-loft', 'c-low'].forEach(function (id) { var e = $(id); if (e) setCell(id, e.querySelector('.k').textContent, '—'); }); return; }
     setCell('c-cspd', 'Club speed', fmt(SF.mph(c.headSpeedMs), 1), 'mph', flash);
     setCell('c-smash', 'Smash', fmt(c.smashFactor, 2), '', flash);
     var a = c.attackAngleDeg;
@@ -303,6 +326,9 @@
     var f2p = (fa != null && pa != null) ? lr(fa - pa, 1, '°') : ['—', ''];
     setCell('c-ftp', 'Face to path', f2p[0], f2p[1], flash);
     setCell('c-loft', 'Dynamic loft', fmt(c.dynamicLoftDeg, 1), '°', flash);
+    var lp = SF.lowPoint(clubName, a);
+    setCell('c-low', 'Low point', lp ? '~' + (lp.unit === 'cm' ? String(Math.round(Math.abs(lp.value))) : Math.abs(lp.value).toFixed(1)) : '—',
+      lp ? lp.unit + (Math.abs(lp.value) < 0.05 ? '' : lp.ahead ? ' ahead' : ' behind') : '', flash);
   }
   function ballCells(d, flash) {
     var m = d.measured || {};

@@ -272,7 +272,7 @@
     root.innerHTML =
       '<div class="pv-label pv-path"><span class="k">Attack</span><span class="v">—</span></div>' +
       '<div class="pv-label pv-face"><span class="k">Dynamic loft</span><span class="v">—</span></div>' +
-      '<div class="pv-foot"><span class="av-launch"></span></div>' +
+      '<div class="pv-foot"><span class="av-launch"></span><span class="av-lowtxt"></span></div>' +
       '<div class="pv-none">Waiting for club data</div>';
     var svg = el('svg', { viewBox: '0 0 600 400', class: 'pv-svg', preserveAspectRatio: 'xMidYMid meet' });
     root.insertBefore(svg, root.firstChild);
@@ -286,7 +286,9 @@
     this.g = el('g', { transform: tf }, svg);
     var g = this.g;
     el('line', { x1: 20, y1: GY, x2: 580, y2: GY, class: 'av-ground' }, g);
+    this.divot = el('path', { class: 'av-divot', opacity: 0 }, g);
     this.arc = el('path', { class: 'pv-pathline av-arc' }, g);
+
     this.launchLine = el('line', { class: 'pv-ballline', opacity: 0 }, g);
     this.tee = el('line', { class: 'av-tee', opacity: 0 }, g);
     this.club = el('g', { class: 'av-club' }, g);
@@ -294,6 +296,9 @@
     this.head = el('g', {}, this.club);
     this.loftLine = el('line', { class: 'pv-faceline', filter: 'url(#av-glow)', opacity: 0 }, g);
     this.ball = el('circle', { cx: BX, cy: GY - BR, r: BR, class: 'pv-ball' }, g);
+    this.lowMark = el('g', { class: 'av-low', opacity: 0 }, g);      // on top, so the driver head can't hide it
+    el('line', { x1: 0, y1: -70, x2: 0, y2: 0, class: 'av-lowline' }, this.lowMark);
+    el('path', { d: 'M -9 12 L 9 12 L 0 0 Z', class: 'av-lowtri' }, this.lowMark);
   }
   AttackView.prototype.drawHead = function (kind) {
     if (this.kind === kind) return;
@@ -316,8 +321,15 @@
     this.root.querySelector('.pv-face .v').textContent = loft == null ? '—' : loft.toFixed(1) + '°';
     this.root.querySelector('.av-launch').textContent = data.launchDeg == null ? '' : 'Launch ' + data.launchDeg.toFixed(1) + '°';
 
-    // the arc: a circle whose slope at impact is the attack angle (up = rising toward the target)
+    // the arc: a circle whose slope at impact is the attack angle (up = rising toward the target), sized
+    // so its bottom sits at the estimated low point (1 frame unit is about 1 mm, the ball being 20 units)
+    var lp = SF.lowPoint ? SF.lowPoint(data.club, aoa) : null;
+    this.root.querySelector('.av-lowtxt').textContent = lp ? 'Low point ~' + lp.text : '';
     var a = rad(aoa * EXAG), R = 900;
+    if (lp && Math.abs(a) > 0.003) {
+      var dpx = Math.max(-230, Math.min(230, lp.m * 1000 * 20 / 21.3));
+      R = Math.max(250, Math.min(4000, Math.abs(dpx / Math.sin(a))));
+    }
     var teed = kind === 'driver', hh = h.h * this.sc;
     var by = teed ? GY - hh - 2 : GY - BR;            // driver: ball teed so the face centre meets it
     this.ball.setAttribute('cy', by.toFixed(1));
@@ -333,6 +345,11 @@
       return { x: ccx + R * Math.sin(phi), y: ccy + R * Math.cos(phi), ang: a + s / R };
     }
     var BACK = 230, THRU = 170, p0 = at(-BACK), p1 = at(THRU);
+    // low point marker on the arc's bottom, and for irons a divot from the ball to just past it
+    var lowx = ccx, lowy = ccy + R, showLow = !!lp && lowx > 30 && lowx < 570;
+    this.lowMark.setAttribute('transform', 'translate(' + lowx.toFixed(1) + ' ' + GY + ')');
+    var dv = showLow && aoa < 0 && !teed && kind !== 'putter' && SF.params.get('divot') !== '0';
+    if (dv) this.divot.setAttribute('d', 'M' + (BX + 4) + ' ' + GY + ' Q ' + ((BX + lowx) / 2).toFixed(1) + ' ' + (GY + 9) + ' ' + (lowx + 45).toFixed(1) + ' ' + GY + ' Z');
     this.arc.setAttribute('d', 'M' + p0.x.toFixed(1) + ' ' + p0.y.toFixed(1) + ' A' + R + ' ' + R + ' 0 0 0 ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1));
     var len = BACK + THRU;
     this.arc.style.strokeDasharray = len;
@@ -358,8 +375,10 @@
       club.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')');
       head.setAttribute('transform', 'translate(0 ' + dy.toFixed(1) + ') rotate(' + tilt.toFixed(2) + ')');
     }
+    var lowMark = this.lowMark, divot = this.divot;
     function lines(on) {
       var o = on ? '1' : '0';
+      lowMark.setAttribute('opacity', on && showLow ? '1' : '0'); divot.setAttribute('opacity', on && dv ? '1' : '0');
       self.loftLine.setAttribute('opacity', loft == null ? '0' : o); self.launchLine.setAttribute('opacity', data.launchDeg == null ? '0' : o);
     }
     function hold() { club.setAttribute('opacity', '1'); place(0); self.arc.style.strokeDashoffset = 0; lines(true); self.root.classList.add('done'); }

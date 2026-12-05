@@ -10,7 +10,7 @@
                  roll: ['c-roll', 'Roll'], offline: ['c-off', 'Offline'], descent: ['c-desc', 'Descent'], curve: ['c-curve', 'Curve'], rawcarry: ['c-raw', 'Raw carry'],
                  // club (Pureplay 1.1 club data)
                  clubspeed: ['c-cspd', 'Club speed'], smash: ['c-smash', 'Smash'], attack: ['c-aoa', 'Attack'], pathnum: ['c-path', 'Club path'],
-                 face: ['c-face', 'Face'], facetopath: ['c-ftp', 'Face to path'], loft: ['c-loft', 'Dynamic loft'],
+                 face: ['c-face', 'Face'], facetopath: ['c-ftp', 'Face to path'], loft: ['c-loft', 'Dynamic loft'], lowpoint: ['c-low', 'Low point'],
                  // before the shot / round
                  elevation: ['c-elev', 'To pin'], liepenalty: ['c-liep', 'Lie penalty'], score: ['c-score', 'Score'], putts: ['c-putts', 'Putts'] };
     var OTHER = {
