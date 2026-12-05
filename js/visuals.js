@@ -69,6 +69,21 @@
     return e;
   }
   function rad(d) { return d * Math.PI / 180; }
+  /* Joshua's golf ball picture over the plain circle (the circle stays underneath if the picture can't load).
+     ?ballart=0 uses the plain white circle. */
+  function ballArt(circle, parent) {
+    if (SF.params.get('ballart') === '0') return null;
+    var r = +circle.getAttribute('r');
+    var img = el('image', { href: BASE + 'assets/art/ball.png', width: 2 * r, height: 2 * r, class: 'pv-ballart' }, parent);
+    img.addEventListener('error', function () { img.remove(); });
+    syncBall(circle, img);
+    return img;
+  }
+  function syncBall(circle, img) {
+    if (!img) return;
+    var r = +circle.getAttribute('r');
+    img.setAttribute('x', (+circle.getAttribute('cx') - r).toFixed(1)); img.setAttribute('y', (+circle.getAttribute('cy') - r).toFixed(1));
+  }
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
   /* opts.mode: 'motion' (default; the head swings in) or 'still' (impact drawn at once).
@@ -102,6 +117,7 @@
     this.club = el('g', { class: 'pv-club' }, f);
     this.faceLine = el('line', { class: 'pv-faceline', filter: 'url(#pv-glow)' }, f);
     this.ball = el('circle', { cx: IX + 17, cy: IY, r: 13, class: 'pv-ball' }, f);
+    this.ballImg = ballArt(this.ball, f);
     // the wedge's label sits outside the mirror and is turned back upright, so it always reads from your stance
     this.wlab = el('text', { class: 'pv-wlab', 'text-anchor': 'middle', 'dominant-baseline': 'middle', opacity: 0 }, this.g);
     this.drawHead('iron');
@@ -172,7 +188,7 @@
     var dth = rad((data.directionDeg != null ? data.directionDeg : face * 0.75 + path * 0.25) * EXAG);
     this.ballLine.setAttribute('x1', IX + 17); this.ballLine.setAttribute('y1', IY);
     this.ballLine.setAttribute('x2', IX + 17 + Math.cos(dth) * 210); this.ballLine.setAttribute('y2', IY + Math.sin(dth) * 210);
-    this.ball.setAttribute('cx', IX + 17); this.ball.setAttribute('cy', IY);
+    this.ball.setAttribute('cx', IX + 17); this.ball.setAttribute('cy', IY); syncBall(this.ball, this.ballImg);
 
     // the face-to-path wedge: between the path direction and the direction the face pointed
     var WR = 190;
@@ -296,6 +312,7 @@
     this.head = el('g', {}, this.club);
     this.loftLine = el('line', { class: 'pv-faceline', filter: 'url(#av-glow)', opacity: 0 }, g);
     this.ball = el('circle', { cx: BX, cy: GY - BR, r: BR, class: 'pv-ball' }, g);
+    this.ballImg = ballArt(this.ball, g);
     this.lowMark = el('g', { class: 'av-low', opacity: 0 }, g);      // on top, so the driver head can't hide it
     el('line', { x1: 0, y1: -70, x2: 0, y2: 0, class: 'av-lowline' }, this.lowMark);
     el('path', { d: 'M -9 12 L 9 12 L 0 0 Z', class: 'av-lowtri' }, this.lowMark);
@@ -332,7 +349,7 @@
     }
     var teed = kind === 'driver', hh = h.h * this.sc;
     var by = teed ? GY - hh - 2 : GY - BR;            // driver: ball teed so the face centre meets it
-    this.ball.setAttribute('cy', by.toFixed(1));
+    this.ball.setAttribute('cy', by.toFixed(1)); syncBall(this.ball, this.ballImg);
     this.tee.setAttribute('x1', BX); this.tee.setAttribute('x2', BX); this.tee.setAttribute('y1', (by + BR).toFixed(1)); this.tee.setAttribute('y2', GY + 6);
     this.tee.setAttribute('opacity', teed ? '1' : '0');
     var ix = BX - BR - 1, iy = by;                    // face meets the back of the ball at its centre height
