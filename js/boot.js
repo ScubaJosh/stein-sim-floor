@@ -36,7 +36,7 @@
 
     var page = (window.STEIN_TILE || SF.params.get('show') || location.pathname.split('/').pop() || '?');
     function diag(msg) {
-      try { console.error('[stein-floor] ' + page + ': ' + msg + ' | origin=' + location.origin + ' bc=' + ('BroadcastChannel' in window) + ' ls=' + (function () { try { localStorage.setItem('_t', '1'); return 'ok'; } catch (e) { return 'off'; } })() + ' v=' + SF.VERSION); } catch (e) { /* ignore */ }
+      try { console.error('[stein-floor] ' + page + ': ' + msg + ' | origin=' + location.origin + ' bc=' + ('BroadcastChannel' in window) + ' ls=' + (function () { try { localStorage.setItem('_t', '1'); return 'ok'; } catch (e) { return 'off'; } })() + ' v=' + SF.VERSION + ' sim=' + (SF.params.get('host') || '127.0.0.1') + (SF.settings && SF.settings.host && !/[?&]host=/.test(location.search) ? ' (settings)' : '')); } catch (e) { /* ignore */ }
     }
     function deliver(name, data, meta) {
       if (SF.debug) SF.debug(name, data);

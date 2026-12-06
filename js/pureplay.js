@@ -17,7 +17,19 @@
   orient(); window.addEventListener('resize', orient);
 
   /* ---------- small shared helpers ---------- */
-  SF.params = new URLSearchParams(location.search);
+  /* Options come from the page address (?host=…&target=…). Anything the address leaves out falls back
+     to stein-settings.js in the floor folder (copy stein-settings.example.js and rename it), so the
+     PurePlay address, your height and the like are typed once for every page. The address always wins. */
+  var URLP = new URLSearchParams(location.search);
+  SF.settings = (window.STEIN_SETTINGS && typeof window.STEIN_SETTINGS === 'object') ? window.STEIN_SETTINGS : {};
+  SF.params = {
+    get: function (k) {
+      if (URLP.has(k)) return URLP.get(k);
+      var v = SF.settings[k];
+      return v == null || v === '' ? null : String(v);
+    },
+    has: function (k) { return URLP.has(k) || (SF.settings[k] != null && SF.settings[k] !== ''); }
+  };
   SF.num = function (k, d) { var v = parseFloat(SF.params.get(k)); return isFinite(v) ? v : d; };
   SF.M_TO_YD = 1.0936133; SF.M_TO_FT = 3.2808399; SF.MS_TO_MPH = 2.2369363;
   SF.yd = function (m) { return m == null ? null : m * SF.M_TO_YD; };

@@ -2,6 +2,10 @@
 
 **Current version: 2.7** (also in `VERSION.txt`). Compare the `VERSION.txt` in your folder with the one on GitHub to know whether you're up to date.
 
+**Settings, typed once (`stein-settings.js`):** copy `stein-settings.example.js` in the floor folder, name the copy `stein-settings.js`, and fill in what you need: PurePlay's address (`host`) if OBS runs on a different PC, your `height` and `units` for the low point. Every page uses it; a source's own `?host=` still wins. Updates never include `stein-settings.js`, so unzipping a new version keeps yours. No file, or nothing filled in, works exactly as before (PurePlay on the same PC).
+
+**Running OBS on a second PC:** in PurePlay, Settings > Accessories > Allow apps from: *Your network*, and note the address it shows (reserve it in your router so it doesn't change). On the second PC put the floor folder, OBS and the floor projector, set `host` in `stein-settings.js` to that address, and approve the connection once on the sim screen. Use a wired network if you can; the connection is unencrypted, so home network only.
+
 **Docs (PDF, one per version, in `docs/`):** *Panels & Options* (setup, floor layout, every option), *Tile Reference* (a section per tile: address, every `?` / `&` option, OBS Interact keys, debug options and a picture) and *Animation Workbook* (every animation with screenshots). Each doc's version matches the code version; the newest PDFs are the ones with the highest version number.
 
 Floor projection for the Stein Golf sim bay. It works with Pureplay and runs as three OBS sources on the overhead (downward) projector:

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased (next version)
+- Settings file: `stein-settings.js` (copy `stein-settings.example.js`) holds PurePlay's address, port, your height and units once for every page, so OBS can run on a second PC without adding `host=` to each source. A source's own address still wins. Not included in updates, so yours is kept. With no file, nothing changes. The OBS log line shows which address a page uses (`sim=192.168.1.50 (settings)`).
+- `lowpoint` tile page added (`tiles/lowpoint.html`); the tile existed but had no page of its own.
 - Ball flight graphs, to scale (`spreadside`, `spreadtop`, and `spread` for both stacked):
   - Side: each shot's arc built from launch angle, peak height and descent angle to carry, roll on to total; the latest shot has its launch, peak and descent marked.
   - Above: each flight leaves on its start line and bends by Pureplay's curve from spin (estimated from the spin axis if missing), then rolls on along its heading; yardage lines across, left/right lines out from the target line, a ring round the group.

@@ -4,3 +4,6 @@ node_modules/
 # Pictures kept on this computer only (not shared on GitHub)
 assets/art/local/
 assets/sound/local/
+
+# Your own settings (copy stein-settings.example.js); never shared on GitHub or in updates
+stein-settings.js
