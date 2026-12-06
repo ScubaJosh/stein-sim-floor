@@ -429,3 +429,22 @@ body.preview-bg{background:#000}
 .pv-foot .pv-fin{color:#6FB7FF;transition:opacity .3s}
 .pv-foot span{white-space:nowrap}.pv-foot span:empty{display:none}
 .t-pathview .pv-foot{gap:3.5vw;font-size:4.2vh}
+/* spread: ball flights to scale (2.8) */
+.sp-ground{stroke:#EEECE2;stroke-opacity:.4;stroke-width:2}
+.sp-tick{stroke:#EEECE2;stroke-opacity:.35;stroke-width:2}
+.sp-tlab{fill:var(--dim);font-size:18px;letter-spacing:.06em}
+.sp-arc{fill:none;stroke-width:2.5;stroke-linecap:round}
+.sp-arc.on{stroke-width:5;filter:drop-shadow(0 0 4px currentColor)}
+.sp-roll{stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
+.sp-avg{stroke-width:4;stroke-linecap:round}
+.sp-cap{font-size:17px}
+.sp-leg{fill:var(--cream);font-size:18px;letter-spacing:.04em}
+.sp-both{display:flex;flex-direction:column}.sp-both .sp-half{flex:1;position:relative;min-height:0}.sp-both .sp-half svg{position:absolute;inset:0;width:100%;height:100%}
+.sp-yd{stroke:#EEECE2;stroke-opacity:.22;stroke-width:1.5}
+.sp-lat{stroke:#EEECE2;stroke-opacity:.14;stroke-width:1.5;stroke-dasharray:5 7}
+.sp-llab{fill:var(--dim);font-size:15px;letter-spacing:.06em}
+.sp-cap2{fill:var(--cream)!important;opacity:.8}
+.sp-apex{stroke:#EEECE2;stroke-opacity:.5;stroke-width:1.5;stroke-dasharray:4 5}
+.sp-pk{fill:#fff}
+.sp-ang{fill:none;stroke:#D9B46A;stroke-width:2.5}
+.sp-note{fill:#D9B46A;font-size:19px;font-weight:600;letter-spacing:.04em}

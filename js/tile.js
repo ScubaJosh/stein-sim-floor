@@ -44,6 +44,9 @@
       delivery:    '<div class="t-panel combo" id="d-delivery"></div>',
       putter:      '<div class="t-panel combo" id="d-putter"></div>',
       dispersion:  '<div class="t-gfx" id="d-disp"></div>',
+      spreadtop:   '<div class="t-gfx" id="d-sptop"></div>',
+      spreadside:  '<div class="t-gfx" id="d-spside"></div>',
+      spread:      '<div class="t-gfx sp-both" id="d-spread"></div>',
       session:     '<div class="t-panel" id="d-session"></div>',
       leaderboard: '<div class="t-panel" id="d-leader"></div>',
       longdrive:   '<div class="t-panel" id="d-ld"></div>',
@@ -52,7 +55,7 @@
       lastshot:    '<div class="t-panel" id="d-lastshot"></div>'
     };
     var GFX = { tracer: 1, path: 1, swingpath: 1, swingmotion: 1, swingattack: 1, strike: 1, spinaxis: 1, wind: 1, fairways: 1, gir: 1, scorecard: 1, gauge: 1,
-                speeds: 1, distance: 1, flight: 1, spins: 1, delivery: 1, putter: 1, dispersion: 1, session: 1, leaderboard: 1, longdrive: 1, ctp: 1, skins: 1, lastshot: 1 };
+                speeds: 1, distance: 1, flight: 1, spins: 1, delivery: 1, putter: 1, dispersion: 1, spreadtop: 1, spreadside: 1, spread: 1, session: 1, leaderboard: 1, longdrive: 1, ctp: 1, skins: 1, lastshot: 1 };
     var show = (window.STEIN_TILE || P.get('show') || 'club').toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     var html = show.map(function (k) {
       if (CELL[k]) return '<div class="cell t-cell" id="' + CELL[k][0] + '"><div class="k">' + CELL[k][1] + '</div><div class="v">—</div></div>';
