@@ -4,7 +4,7 @@
 - Ball flight graphs, to scale (`spreadside`, `spreadtop`, and `spread` for both stacked):
   - Side: each shot's arc built from launch angle, peak height and descent angle to carry, roll on to total; the latest shot has its launch, peak and descent marked.
   - Above: each flight leaves on its start line and bends by Pureplay's curve from spin (estimated from the spin axis if missing), then rolls on along its heading; yardage lines across, left/right lines out from the target line, a ring round the group.
-  - Club in hand, last 20 (`keep=`); `clubs=all` shows every club this session by colour. This session only. Zooms to fit, stretching height or width up to ×3 when the shots are flat or narrow (the caption says so).
+  - Club in hand, last 20 (`keep=`), starting fresh whenever you switch to a different club (`reset=0` keeps every shot with that club this session); `clubs=all` shows every club this session by colour. This session only. Zooms to fit, stretching height or width up to ×3 when the shots are flat or narrow (the caption says so).
 - Test keys: Shift + 1–9 fakes a driver with the same nine shapes as 1–9 (about 150 mph ball speed, 3° up, teed, 260 yds out), on every tile page, so the swing tiles, gauges and the rest can be shown with a driver.
 - Golf ball: Joshua's ball picture (`assets/art/ball.png`) replaces the plain white circle on `path`, `swingpath`, `swingmotion` and `swingattack`. `ballart=0` brings back the circle.
 - Swing tiles, for the Swing dashboard (each its own source, placed independently):

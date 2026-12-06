@@ -142,12 +142,18 @@
      stretched so they don't disappear, and the caption says by how much ("height ×2").
      ===================================================================== */
   var ALL = (SF.params.get('clubs') || '').toLowerCase() === 'all';
+  /* The club-in-hand graphs start fresh when you switch to a different club (picking the same club again,
+     as Pureplay does setting up each range ball, changes nothing). ?reset=0 keeps every shot with that
+     club this session instead. ?clubs=all never resets. */
+  var RESET = SF.params.get('reset') !== '0';
+  function clubSwitch(p, club) { if (club && club !== p.club) p.since = S.shotN; }
   var PAL = ['#3FE07A', '#6FB7FF', '#F3D58E', '#FF8A3D', '#C792EA', '#FF6B8B', '#4DD8C8', '#E8E3D3', '#B5E655', '#FFB86B', '#8FA8FF', '#FF9EE5', '#9BE0FF', '#E0C080'];
   function groups() {
     var p = cur(); if (!p) return [];
     var clubs = ALL ? Object.keys(p.hist) : (p.club && p.hist[p.club] ? [p.club] : []);
+    var since = !ALL && RESET ? (p.since || 0) : 0;
     var G = clubs.map(function (c) {
-      var L = p.hist[c].filter(function (x) { return x.c != null; }); if (!L.length) return null;
+      var L = p.hist[c].filter(function (x) { return x.c != null && x.n > since; }); if (!L.length) return null;
       var avg = function (f) { var v = L.map(f).filter(function (x) { return x != null && isFinite(x); }); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; };
       var sd = function (f, m) { var v = L.map(f).filter(function (x) { return x != null; }); return v.length > 1 ? Math.sqrt(v.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / (v.length - 1)) : 0; };
       var mc = avg(function (x) { return x.c; }), mo = avg(function (x) { return latAt(x, x.c); });
@@ -454,10 +460,10 @@
       case 'player.left': S.order = S.order.filter(function (id) { return id !== d.playerId; }); renderLeaderboard(); break;
       case 'hole.started': S.hole = { number: d.holeNumber, par: d.par }; break;
       case 'turn.changed': S.active = d.currentPlayerId; renderAll(); break;
-      case 'player.club_changed': P(d.playerId).club = d.current; if (d.playerId === S.active) { renderDispersion(); renderSpread(); } break;
+      case 'player.club_changed': clubSwitch(P(d.playerId), d.current); P(d.playerId).club = d.current; if (d.playerId === S.active) { renderDispersion(); renderSpread(); } break;
       case 'wagers.updated': S.wagers = d.wagers; renderLongDrive(); renderCtp(); renderSkins(); break;
       case 'shot.initialized':
-        S.active = d.playerId; p = P(d.playerId); if (d.club) p.club = d.club;
+        S.active = d.playerId; p = P(d.playerId); if (d.club) { clubSwitch(p, d.club); p.club = d.club; }
         sh = shot(d.shotId); sh.clubName = d.club || p.club; sh.strokeNumber = d.strokeNumber; sh.playerId = d.playerId;
         renderDispersion(); renderSession(); renderLeaderboard(); renderSpread();
         break;
