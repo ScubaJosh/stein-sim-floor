@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased (next version)
+
+## 2.8 — 2026-12-05
+
+Swing dashboard release: swing tiles, low point, ball flight graphs, driver test keys, and a settings file for running OBS on a second PC.
 - Settings file: `stein-settings.js` (copy `stein-settings.example.js`) holds PurePlay's address, port, your height and units once for every page, so OBS can run on a second PC without adding `host=` to each source. A source's own address still wins. Not included in updates, so yours is kept. With no file, nothing changes. The OBS log line shows which address a page uses (`sim=192.168.1.50 (settings)`).
 - `lowpoint` tile page added (`tiles/lowpoint.html`); the tile existed but had no page of its own.
 - Ball flight graphs, to scale (`spreadside`, `spreadtop`, and `spread` for both stacked):
