@@ -207,9 +207,23 @@
     return SF.clubName(G[0].club) + ' · ' + G[0].L.length + (G[0].L.length === 1 ? ' shot' : ' shots');
   }
 
+  /* The latest shot's club, from Joshua's side-view pictures, standing at the tee with its face at the ball
+     (drawn at its own loft; ?clubart=0 leaves it off). Sits beside the overhead and face-on art, not in place of it. */
+  function teeClub(G, X0, Y0, newest) {
+    var A = SF.sideArt, OK = SF.sideArtOK || {}, club = null;
+    if (!A || !SF.visual) return '';
+    G.forEach(function (g) { g.L.forEach(function (x) { if (x.n === newest) club = g.club; }); });
+    var k = SF.visual.headFor(club); if (!A[k] || !OK[k]) return '';
+    var a = A[k], fl = Math.hypot(a.bot[0] - a.top[0], a.bot[1] - a.top[1]), sc = (k === 'driver' ? 30 : k === 'putter' ? 16 : 26) / fl * (k === 'iron' || k === 'wedge' ? 1.35 : 1);
+    // leading edge just behind the tee, sole on the ground
+    var tx = X0 - 6 - a.bot[0] * sc, ty = Y0 - a.sole[1] * sc;
+    return '<image href="' + SF.artBase + 'assets/art/clubs/side/' + k + '.png" width="' + a.w + '" height="' + a.h + '" transform="translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') scale(' + sc.toFixed(4) + ')" class="sp-club"/>';
+  }
+  document.addEventListener('sf-sideart', function () { try { renderSpread(); } catch (e) { /* not ready yet */ } });
+
   /* side view: frame 600 x 400, tee at the left on the ground, target to the right */
   function sideSvg(G) {
-    var VB = '0 0 600 400', X0 = 40, Y0 = 300, W = 520, Hh = 205;
+    var VB = '0 0 600 400', X0 = 95, Y0 = 300, W = 470, Hh = 205;   // room at the left for the club at the tee
     if (!G.length) return emptySvg(VB, 'Ball flight · side', 'Hit a few shots and they show here');
     var maxD = 0, maxA = 0;
     G.forEach(function (g) { g.L.forEach(function (x) { maxD = Math.max(maxD, x.t || x.c); maxA = Math.max(maxA, x.ap || 0); }); });
@@ -253,7 +267,7 @@
       // average carry marked under the ground
       s += '<line x1="' + (X0 + g.carry * kx).toFixed(1) + '" y1="' + (Y0 + 4) + '" x2="' + (X0 + g.carry * kx).toFixed(1) + '" y2="' + (Y0 + 18) + '" class="sp-avg" style="stroke:' + g.col + '"/>';
     });
-    s += '</g>' + ticks + notes;
+    s += teeClub(G, X0, Y0, newest) + '</g>' + ticks + notes;
     s += '<text class="pn-svgtitle" x="300" y="34" text-anchor="middle">' + esc(title(G, 'Side')) + '</text>';
     s += caption(G, m > 1 ? 'height ×' + m : '', 600, 394);
     if (ALL) s += legend(G, 600);

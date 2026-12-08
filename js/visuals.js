@@ -312,6 +312,19 @@
     wedge:  { body: 'M0 -27 L 1 24 Q -3 30 -15 30 L -26 27 Q -30 0 -16 -25 Z', fill: 'url(#av-steel)', hosel: [-11, -25], h: 27 },
     putter: { body: 'M0 -14 L 0 14 L -30 14 L -30 -14 Z', fill: 'url(#av-steel)', hosel: [-15, -14], h: 14 }
   };
+  /* Joshua's side-view pictures (assets/art/clubs/side/*.png), seen from the side with the target to the right.
+     top / bot = the face line (top of the face, leading edge) in image pixels, loft = that line's lean from
+     vertical as drawn, sole = the lowest point. len = face length to draw, in frame units. These sit beside the
+     overhead and face-on pictures, not in place of them. If one fails to load, the drawn head is used. */
+  var SIDEART = {"driver": {"w": 720, "h": 672, "top": [685.3, 375.6], "bot": [723.5, 644.5], "loft": 8.1, "sole": [626.5, 670.1], "len": 84}, "wood": {"w": 720, "h": 673, "top": [678.1, 407.6], "bot": [721.7, 640.5], "loft": 10.6, "sole": [647.6, 671.8], "len": 74}, "hybrid": {"w": 608, "h": 720, "top": [497.4, 455.8], "bot": [531.9, 693.6], "loft": 8.3, "sole": [395.4, 718.6], "len": 72}, "iron": {"w": 382, "h": 720, "top": [46.0, 303.9], "bot": [204.6, 706.2], "loft": 21.5, "sole": [147.6, 718.6], "len": 96}, "wedge": {"w": 479, "h": 720, "top": [39.6, 311.9], "bot": [303.6, 704.4], "loft": 33.9, "sole": [246.4, 718.6], "len": 96}, "putter": {"w": 720, "h": 720, "top": [708.5, 501.8], "bot": [718.8, 699.4], "loft": 3.0, "sole": [587.8, 718.5], "len": 36}};
+  var sideOK = {};
+  if (SF.params.get('clubart') !== '0') Object.keys(SIDEART).forEach(function (k) {
+    sideOK[k] = false;
+    var img = new Image();
+    img.onload = function () { sideOK[k] = true; document.dispatchEvent(new Event('sf-sideart')); };
+    img.src = BASE + 'assets/art/clubs/side/' + k + '.png';
+  });
+  SF.sideArt = SIDEART; SF.sideArtOK = sideOK; SF.artBase = BASE;
   var GY = 300, BX = 330, BR = 20;                // ground line and ball in the side frame (viewBox 600 x 400)
   // static loft per head: the shaft leans forward by (static - dynamic loft), so hands-ahead shows as it does
   var STATIC = { driver: 10.5, wood: 15, hybrid: 21, iron: 34, wedge: 52, putter: 3 };
@@ -346,14 +359,28 @@
     this.loftLine = el('line', { class: 'pv-faceline', filter: 'url(#av-glow)', opacity: 0 }, g);
     this.ball = el('circle', { cx: BX, cy: GY - BR, r: BR, class: 'pv-ball' }, g);
     this.ballImg = ballArt(this.ball, g);
+    var me = this;
+    document.addEventListener('sf-sideart', function () { if (me.last) me.show(me.last); });
     this.lowMark = el('g', { class: 'av-low', opacity: 0 }, g);      // on top, so the driver head can't hide it
     el('line', { x1: 0, y1: -70, x2: 0, y2: 0, class: 'av-lowline' }, this.lowMark);
     el('path', { d: 'M -9 12 L 9 12 L 0 0 Z', class: 'av-lowtri' }, this.lowMark);
   }
   AttackView.prototype.drawHead = function (kind) {
-    if (this.kind === kind) return;
-    this.kind = kind;
+    var useArt = !!(SIDEART[kind] && sideOK[kind]);
+    if (this.kind === kind && this.art === useArt) return;
+    this.kind = kind; this.art = useArt;
     var h = SIDE[kind], c = this.head; c.innerHTML = '';
+    this.shaft.style.display = useArt ? 'none' : '';       // the picture has its own shaft
+    if (useArt) {
+      var A = SIDEART[kind], fl = Math.hypot(A.bot[0] - A.top[0], A.bot[1] - A.top[1]);
+      this.sc = A.len / fl;
+      this.fc = [(A.top[0] + A.bot[0]) / 2, (A.top[1] + A.bot[1]) / 2];     // face centre, the head's origin
+      // inner group: picture moved so the face centre is at (0,0), scaled; the outer rotate sets the loft
+      this.artG = el('g', {}, c);
+      el('image', { href: BASE + 'assets/art/clubs/side/' + kind + '.png', width: A.w, height: A.h,
+        transform: 'scale(' + this.sc.toFixed(4) + ') translate(' + (-this.fc[0]).toFixed(1) + ' ' + (-this.fc[1]).toFixed(1) + ')' }, this.artG);
+      return;
+    }
     this.sc = kind === 'driver' ? 1.5 : 1.5 * BR / h.h;   // face half again as tall as the ball; driver teed
     c = el('g', { transform: 'scale(' + this.sc.toFixed(3) + ')' }, c);
     el('path', { d: h.body, fill: h.fill, class: 'av-head' }, c);
@@ -363,6 +390,7 @@
   /* data: { club, attackDeg, loftDeg, launchDeg } */
   AttackView.prototype.show = function (data) {
     var self = this, kind = headFor(data.club), h = SIDE[kind];
+    this.last = data;
     this.drawHead(kind);
     if (data.attackDeg == null) { this.root.classList.add('nodata'); return; }
     this.root.classList.remove('nodata');
@@ -381,12 +409,22 @@
       R = Math.max(250, Math.min(4000, Math.abs(dpx / Math.sin(a))));
     }
     var teed = kind === 'driver', hh = h.h * this.sc;
+    var artRot = 0;
+    if (this.art) {
+      var A = SIDEART[kind], Ld = loft == null ? A.loft : loft;
+      artRot = A.loft - Ld;                                    // turn the drawn face to the real dynamic loft
+      var rr = artRot * Math.PI / 180, sc0 = this.sc, fc = this.fc;
+      var lowY = function (p) { var vx = (p[0] - fc[0]) * sc0, vy = (p[1] - fc[1]) * sc0; return vx * Math.sin(rr) + vy * Math.cos(rr); };
+      hh = Math.max(lowY(A.sole), lowY(A.bot));                 // face centre down to the lowest point, once turned
+    }
     var by = teed ? GY - hh - 2 : GY - BR;            // driver: ball teed so the face centre meets it
     this.ball.setAttribute('cy', by.toFixed(1)); syncBall(this.ball, this.ballImg);
     this.tee.setAttribute('x1', BX); this.tee.setAttribute('x2', BX); this.tee.setAttribute('y1', (by + BR).toFixed(1)); this.tee.setAttribute('y2', GY + 6);
     this.tee.setAttribute('opacity', teed ? '1' : '0');
     var ix = BX - BR - 1, iy = by;                    // face meets the back of the ball at its centre height
     var dy = teed ? 0 : (GY - hh) - by;               // sole on the ground: the ball meets the lower half of the face
+    var Lt = Math.tan(rad(loft == null ? (this.art ? SIDEART[kind].loft : 0) : loft));
+    var dxs = this.art ? dy * Lt : 0;                    // slide along so the lofted face still touches the ball
     var ccx = ix - R * Math.sin(a), ccy = iy - R * Math.cos(a);   // centre above, so the arc bottoms out behind the ball when hitting up
     // a circle centred above: points are (ccx + R sin phi, ccy + R cos phi); at impact phi0 gives (ix, iy)
     var phi0 = Math.atan2(ix - ccx, iy - ccy);
@@ -416,14 +454,14 @@
     var hx0 = hs[0] * Math.cos(Lr) - hs[1] * Math.sin(Lr), hy0 = hs[0] * Math.sin(Lr) + hs[1] * Math.cos(Lr);
     this.shaft.setAttribute('x1', hx0.toFixed(1)); this.shaft.setAttribute('y1', (hy0 + dy).toFixed(1));
     this.shaft.setAttribute('x2', (hx0 + Math.sin(lean) * 270).toFixed(1)); this.shaft.setAttribute('y2', (hy0 + dy - Math.cos(lean) * 270).toFixed(1));
-    var head = this.head;
+    var head = this.head, artOn = this.art;
 
     var club = this.club;
     function place(s) {
       var p = at(s), tilt = -(loft == null ? 0 : loft);
       // the head rides the arc with its face laid back by the dynamic loft (loft is measured from vertical)
       club.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')');
-      head.setAttribute('transform', 'translate(0 ' + dy.toFixed(1) + ') rotate(' + tilt.toFixed(2) + ')');
+      head.setAttribute('transform', 'translate(' + dxs.toFixed(1) + ' ' + dy.toFixed(1) + ') rotate(' + (artOn ? artRot : tilt).toFixed(2) + ')');
     }
     var lowMark = this.lowMark, divot = this.divot;
     function lines(on) {

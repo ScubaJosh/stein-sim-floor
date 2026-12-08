@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased (next version)
+- Side-view club pictures (`assets/art/clubs/side/`: driver, wood, hybrid, iron, wedge, putter), Joshua's own art, alongside the overhead and face-on pictures (those stay on the top views and the strike map):
+  - `swingattack` now draws the real club instead of the drawn stand-ins: turned so its face sits at the shot's dynamic loft (so the shaft leans forward when loft is taken off), sole on the ground, driver teed, ball against the face. The drawn heads are still the fallback if a picture can't load; `clubart=0` uses them on purpose.
+  - The side ball-flight graph (`spreadside`, and the top half of `spread`) shows the latest shot's club standing at the tee.
 
 ## 2.8 — 2026-12-05
 
