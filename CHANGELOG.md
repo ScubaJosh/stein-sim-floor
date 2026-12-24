@@ -2,6 +2,10 @@
 
 ## Unreleased (next version)
 
+## 1.5.2b1 — 2026-12-24
+
+New numbering: the console, SteinDash, the voice caddie and the floor now share one version number, starting at 1.5.2b1 (b1 = beta 1). It comes after 2.8. Nothing on the floor changes, and the v2.8 PDFs still apply.
+
 ## 2.8 — 2026-12-05
 
 Swing dashboard release: swing tiles, low point, ball flight graphs, driver test keys, and a settings file for running OBS on a second PC.
