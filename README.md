@@ -1,12 +1,12 @@
 # Stein Sim Floor
 
-**Current version: 1.5.2b1** (newer than 2.8; all the Stein products now share one version number) (also in `VERSION.txt`). Compare the `VERSION.txt` in your folder with the one on GitHub to know whether you're up to date.
+**Current version: 1.5.2b3** (newer than 2.8; all the Stein products now share one version number) (also in `VERSION.txt`). Compare the `VERSION.txt` in your folder with the one on GitHub to know whether you're up to date.
 
-**Settings, typed once (`stein-settings.js`):** copy `stein-settings.example.js` in the floor folder, name the copy `stein-settings.js`, and fill in what you need: PurePlay's address (`host`) if OBS runs on a different PC, your `height` and `units` for the low point. Every page uses it; a source's own `?host=` still wins. Updates never include `stein-settings.js`, so unzipping a new version keeps yours. No file, or nothing filled in, works exactly as before (PurePlay on the same PC).
+**Settings, typed once (`stein-settings.js`):** copy `stein-settings.example.js` in the floor folder, name the copy `stein-settings.js`, and fill in what you need: the sim PC's address (`host`) if OBS runs on a different PC, your `height` and `units` for the low point. Every page uses it; a source's own `?host=` still wins. Updates never include `stein-settings.js`, so unzipping a new version keeps yours. No file, or nothing filled in, works with everything on the same PC.
 
-**Running OBS on a second PC:** in PurePlay, Settings > Accessories > Allow apps from: *Your network*, and note the address it shows (reserve it in your router so it doesn't change). On the second PC put the floor folder, OBS and the floor projector, set `host` in `stein-settings.js` to that address, and approve the connection once on the sim screen. Use a wired network if you can; the connection is unencrypted, so home network only.
+**Running OBS on a second PC:** find the sim PC's address: it's the number in the address the iPad uses, such as `192.168.1.23` (reserve it in your router so it doesn't change). On the second PC put the floor folder, OBS and the floor projector, and set `host` in `stein-settings.js` to that address. There is nothing to approve. Use a wired network if you can; the connection is unencrypted, so home network only.
 
-**Docs (PDF, one per version, in `docs/`):** *Panels & Options* (setup, floor layout, every option), *Tile Reference* (a section per tile: address, every `?` / `&` option, OBS Interact keys, debug options and a picture) and *Animation Workbook* (every animation with screenshots). The newest PDFs are the v2.8 ones, which also cover 1.5.2b1.
+**Docs (PDF, one per version, in `docs/`):** *Panels & Options* (setup, floor layout, every option), *Tile Reference* (a section per tile: address, every `?` / `&` option, OBS Interact keys, debug options and a picture) and *Animation Workbook* (every animation with screenshots). The newest PDFs are the v2.8 ones, which also cover 1.5.2b3, except that the floor now connects through the console (below).
 
 Floor projection for the Stein Golf sim bay. It works with Pureplay and runs as three OBS sources on the overhead (downward) projector:
 
@@ -17,22 +17,19 @@ Floor projection for the Stein Golf sim bay. It works with Pureplay and runs as 
 | **Single tiles** | Any one of those items on its own, so you can place each one anywhere | `tile.html?show=…` |
 | **Animations** | Hole intros, score celebrations (hole in one, albatross, eagle, birdie, par, bogey, double, triple+, snowman), drive celebrations (Good / Great / Amazing) and round summary, with sound | `fx.html` |
 
-It reads live from the sim's Accessory API (`ws://127.0.0.1:9770`, read-only). It cannot play shots or change anything in the game.
+It reads live from the console on the sim PC (`ws://127.0.0.1:8780/floor`, read-only), which passes on what PurePlay's Accessory API sends. It cannot play shots or change anything in the game.
 
-**One connection for everything.** However many tiles you add, the sim sees one app, **"Stein Floor"**. The first Stein source to load connects and passes events to the others. If that source is refreshed or removed, another takes over on its own with the saved key, so there is no new approval.
+**One connection for everything.** However many tiles you add, they share one connection to the console, and the console holds the only connection to PurePlay, shared with SteinDash and the voice caddie. So the console has to be running, and the floor needs no approval of its own: you can remove **"Stein Floor"** from PurePlay's Settings > Accessories. The first Stein source to load connects and passes events to the others. If that source is refreshed or removed, another takes over by itself.
+
+The floor can be turned off in the console, which blanks every source until you turn it on again. To use the floor without the console, set `direct: '1'` in `stein-settings.js`: it then connects to PurePlay as its own app, "Stein Floor", which takes a second place in PurePlay's list.
 
 ## One-time setup
 
 ### 1. Get the files on the sim PC
 Clone or download this repo onto the sim PC, for example `D:\stein-sim-floor-main` (the paths below assume that folder, with `fx.html` directly inside it).
 
-### 2. Turn on accessories in Pureplay
-**Settings > Accessories**
-- **Allow apps from:** *This PC*
-- **Ask about new apps:** on (for the first connection; you can turn it off after)
-- **Let Apps Change Aim and Club:** off. These pages only read.
-
-Press **Apply**.
+### 2. Start the console
+Start the console (`SteinDash.exe`) and approve it in PurePlay once, as its own guide explains. The floor has nothing to approve.
 
 ### 3. Build the floor scene in OBS
 Create a scene named **Floor** and add three sources.

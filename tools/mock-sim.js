@@ -1,5 +1,6 @@
 /* Stand-in for the sim's Accessory API, for testing without the game.
    Run:  npm install  then  npm run mock     (listens on ws://127.0.0.1:9770)
+   Then start the console, or open a floor page with ?direct=1.
    Speaks the same protocol: binary frames, hello → pair (asks for "approval" once) → subscribe → events. */
 'use strict';
 const { WebSocketServer } = require('ws');

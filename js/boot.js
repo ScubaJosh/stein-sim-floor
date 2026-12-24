@@ -2,7 +2,7 @@
 
    All Stein Floor sources (data panel, each tile, animations) run at the same time in OBS.
    They elect a "leader" among themselves over a BroadcastChannel: the leader connects to the
-   sim (or plays the demo round) and passes every event to the others. The leader sends a
+   console (or plays the demo round) and passes every event to the others. The leader sends a
    heartbeat every second; if it stops (source closed or refreshed), another source takes over
    within a few seconds using the saved key, so there is no new approval. If two sources ever
    both lead, the one with the lower id keeps the job and the other steps down.
@@ -23,7 +23,15 @@
     var myId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     var isLeader = false, ch = null, source = null, beatTimer = null, lastBeat = 0;
     var cache = [], lastStatus = null, followLogged = false;
-    var baseStatus = SF.status;
+    var baseStatus = SF.status, off = false;
+
+    // Turned off in the console: every source goes blank until it's turned on again.
+    function blank(on) { off = !!on; document.documentElement.style.visibility = off ? 'hidden' : ''; }
+    SF.setOff = function (on) {
+      if (!!on === off) return;
+      blank(on);
+      if (ch && isLeader) ch.postMessage({ t: 'off', on: off });
+    };
 
     if (SF.params.get('bg') === 'black') document.body.classList.add('preview-bg');
     if (SF.params.get('status') === '0') { var s = document.getElementById('status'); if (s) s.style.display = 'none'; }
@@ -86,7 +94,7 @@
     function lead() {
       if (isLeader) return;
       isLeader = true;
-      diag(shared ? 'leading (connecting for everyone as "Stein Floor")' : 'sharing unavailable, connecting on its own');
+      diag(shared ? 'leading (connecting for everyone)' : 'sharing unavailable, connecting on its own');
       SF.status = function (text, kind) {
         lastStatus = [text, kind];
         baseStatus(text, kind);
@@ -152,15 +160,17 @@
         return;
       }
       if (m.t === 'sync') {
-        if (isLeader) { beat(); ch.postMessage({ t: 'replay', to: m.from, events: cache, status: lastStatus }); }
+        if (isLeader) { beat(); ch.postMessage({ t: 'replay', to: m.from, events: cache, status: lastStatus, off: off }); }
         return;
       }
       if (isLeader) return;
       if (!followLogged && (m.t === 'ev' || m.t === 'replay' || m.t === 'status')) { followLogged = true; diag('following the leader (sharing works)'); }
       if (m.t === 'ev') { lastBeat = Date.now(); remember(m.name, m.data, m.refresh ? { requestId: 'turns' } : null); deliver(m.name, m.data); }
+      else if (m.t === 'off') { lastBeat = Date.now(); blank(m.on); }
       else if (m.t === 'status') { lastBeat = Date.now(); baseStatus(m.text, m.kind); }
       else if (m.t === 'replay' && m.to === myId) {
         lastBeat = Date.now();
+        blank(m.off);
         if (m.status) baseStatus(m.status[0], m.status[1]);
         cache = (m.events || []).slice();
         cache.forEach(function (ev) { deliver(ev[0], ev[1], { replay: true }); });
