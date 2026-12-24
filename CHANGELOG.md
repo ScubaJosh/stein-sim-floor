@@ -2,6 +2,12 @@
 
 ## Unreleased (next version)
 
+## 1.5.2b3 — 2026-12-24
+
+- **One PurePlay connection.** The floor now connects to the console on the sim PC (`ws://<host>:8780/floor`) instead of to PurePlay, so PurePlay sees one app for SteinDash, the voice caddie and the floor. The console has to be running (1.5.2b3 or newer). There is nothing to approve, and "Stein Floor" can be removed from PurePlay's Accessories.
+- `host` in `stein-settings.js` still means the sim PC, so a settings file from before works as it is. `port` is only used with `direct`. New: `consolePort` (8780) and `direct: '1'`, which connects to PurePlay without the console.
+- The floor goes blank while it's turned off in the console.
+
 ## 1.5.2b1 — 2026-12-24
 
 New numbering: the console, SteinDash, the voice caddie and the floor now share one version number, starting at 1.5.2b1 (b1 = beta 1). It comes after 2.8. Nothing on the floor changes, and the v2.8 PDFs still apply.

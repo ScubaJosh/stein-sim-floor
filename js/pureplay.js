@@ -1,9 +1,12 @@
-/* Stein Sim Floor — connection to the sim's Accessory API (WebSocket, protocol v1).
+/* Stein Sim Floor — connection to the console on the sim PC (WebSocket, PurePlay's Accessory API v1).
+   The console holds the one connection to PurePlay and passes every event on, in PurePlay's own
+   format, at ws://<sim PC>:8780/floor. With direct=1 the floor connects to PurePlay by itself instead,
+   as its own app there; it never does that on its own.
    Classic script (not a module) so it loads from file:// inside an OBS Browser Source. */
 (function (SF) {
   'use strict';
 
-  SF.VERSION = '1.5.2b1';
+  SF.VERSION = '1.5.2b3';
 
   /* Portrait: a source taller than it is wide (the strip above the mat, the strip behind the border)
      gets the "portrait" class, so titles wrap and birds fly away from the golfer instead of across. */
@@ -60,34 +63,39 @@
      opts: { key, name, onEvent(name, data, msg), onRestart() } */
   SF.connect = function (opts) {
     var host = SF.params.get('host') || '127.0.0.1';  // 127.0.0.1, not localhost: the sim is IPv4-only
-    var port = SF.num('port', 9770);
+    var direct = SF.params.get('direct') === '1';
+    var port = direct ? SF.num('port', 9770) : SF.num('consolePort', 8780);
+    var url = 'ws://' + host + ':' + port + (direct ? '/' : '/floor');
+    var who = direct ? 'Sim' : 'Console';
     var tokenKey = 'steinfloor_token_' + opts.key;
     var ws, timer, refreshTimer, backoff = 1000, lastSeq = 0, serverId = null, retryAfter = 0;
 
     function getToken() {
+      if (!direct) return null;                 // the console is already approved in PurePlay
       if (SF.params.get('token')) return SF.params.get('token');
       try { return localStorage.getItem(tokenKey); } catch (e) { return null; }
     }
     function setToken(t) {
+      if (!direct) return;
       try { if (t) localStorage.setItem(tokenKey, t); else localStorage.removeItem(tokenKey); } catch (e) { /* storage off */ }
     }
     function send(obj) { try { ws.send(JSON.stringify(obj)); } catch (e) { /* socket gone */ } }
 
-    var stopped = false;
-    function retry(ms) {
+    var stopped = false, quiet = false;
+    function retry(ms, text) {
       if (stopped) return;
       clearTimeout(timer);
       var wait = ms || backoff;
-      SF.status('Sim not reachable — retrying in ' + Math.round(wait / 1000) + 's', 'wait');
+      SF.status(text || who + ' not reachable — retrying in ' + Math.round(wait / 1000) + 's', 'wait');
       timer = setTimeout(open, wait);
-      backoff = Math.min(backoff * 2, 30000);
+      backoff = Math.min(backoff * 2, direct ? 30000 : 5000);
     }
 
     function open() {
-      SF.status('Connecting to sim at ' + host + ':' + port + '…', 'wait');
+      if (!quiet) SF.status('Connecting to ' + who.toLowerCase() + ' at ' + host + ':' + port + '…', 'wait');
       retryAfter = 0;
       try {
-        ws = new WebSocket('ws://' + host + ':' + port + '/', 'binary'); // "binary" is the only subprotocol offered
+        ws = new WebSocket(url, 'binary'); // "binary" is the only subprotocol offered
       } catch (e) { retry(); return; }
       ws.binaryType = 'arraybuffer';
 
@@ -107,7 +115,8 @@
             break;
           case 'paired':
             setToken(m.data.token);
-            backoff = 1000;
+            backoff = 1000; quiet = false;
+            if (SF.setOff) SF.setOff(false);
             SF.status('Connected', 'ok');
             send({ type: 'subscribe', id: 'sub', data: { snapshot: true } });
             break;
@@ -135,6 +144,10 @@
 
       ws.onclose = function (e) {
         if (stopped) return;
+        if (SF.setOff) SF.setOff(e.code === 4410);
+        quiet = e.code === 4410 || e.code === 4503;                              // the console is there: don't flicker between two messages
+        if (e.code === 4410) { retry(2000, 'Turned off in the console'); return; }
+        if (e.code === 4503) { retry(2000, 'Waiting for PurePlay'); return; }
         if (e.code === 4401) { setToken(null); retry(1000); return; }           // token rejected / app removed
         if (e.code === 4403) { SF.status('The sim refused this app. Check Settings > Accessories, then refresh this source.', 'err'); return; }
         if (e.code === 4408) { SF.status('Approval timed out — asking again shortly', 'wait'); retry(5000); return; }
